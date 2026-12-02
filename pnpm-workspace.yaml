@@ -67,10 +67,10 @@ catalog:
   # provider, so neither is reachable; the floor is for the same reason as the
   # one above.
   #
-  # 1.7 needs `account.issuer` — migration 0028. Below that migration the
-  # library refuses every write to the table, so the two move together: do not
-  # raise this into 1.7 territory on a checkout that lacks 0028, and do not
-  # lower it below 1.7 now that 0028 has run.
+  # 1.7.0–1.7.2 required `account.issuer` (migration 0028); 1.7.3 removed it
+  # again, and a required column the library never writes fails every insert
+  # into the table. Migration 0032 drops it, so the two move together: do not
+  # go below 1.7.3 now that 0032 has run.
   better-auth: ^1.7.7
   class-variance-authority: ^0.7
   clsx: ^2

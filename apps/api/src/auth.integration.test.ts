@@ -48,20 +48,22 @@ describeDb("auth flow", () => {
     expect(portfolio.id).toBeTruthy();
   });
 
-  // The value migration 0028 backfills onto pre-1.7 rows has to be the value
-  // better-auth itself writes, or a migrated account is a different identity
-  // from a fresh one under the (issuer, account_id) uniqueness better-auth
-  // declares. This asserts the literal rather than trusting the upgrade guide:
-  // if better-auth ever changes what `createLocalAccountIssuer("credential")`
-  // produces, the backfill in 0028 is wrong and this fails.
-  it("writes the issuer that migration 0028 backfills onto legacy rows", async () => {
+  // better-auth 1.7.3+ keys accounts by (provider_id, account_id) and writes no
+  // issuer; migration 0032 drops the column 0028 added. A required column the
+  // library never writes would fail the sign-up above, so this pins the shape
+  // it does write: one credential row per user, keyed by the user id.
+  it("writes a credential account keyed by the user id", async () => {
     const rows = await tdb.db
-      .select({ issuer: account.issuer, providerId: account.providerId })
+      .select({
+        providerId: account.providerId,
+        accountId: account.accountId,
+        userId: account.userId,
+      })
       .from(account);
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
       expect(row.providerId).toBe("credential");
-      expect(row.issuer).toBe("local:credential");
+      expect(row.accountId).toBe(row.userId);
     }
   });
 

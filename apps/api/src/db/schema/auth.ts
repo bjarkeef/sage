@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, jsonb, numeric, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, jsonb, numeric } from "drizzle-orm/pg-core";
 
 /** Per-user toggles for optional overview-page sections. All default to
  *  shown (`true`); stored as a nullable partial so unset keys fall back to
@@ -68,38 +68,23 @@ export const session = pgTable("session", {
     .references(() => user.id, { onDelete: "cascade" }),
 });
 
-export const account = pgTable(
-  "account",
-  {
-    id: text("id").primaryKey(),
-    accountId: text("account_id").notNull(),
-    providerId: text("provider_id").notNull(),
-    /** Which authority vouches for this identity. Required by better-auth
-     *  since 1.7, which scopes account identity by it rather than by
-     *  `providerId` alone. Sage configures `emailAndPassword` and no social
-     *  providers, so every row is better-auth's own
-     *  `createLocalAccountIssuer("credential")` — the literal `local:credential`.
-     *  Not nullable: better-auth's schema declares `issuer: z.string()`, and a
-     *  null here makes it reject every write on the table. */
-    issuer: text("issuer").notNull(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    accessToken: text("access_token"),
-    refreshToken: text("refresh_token"),
-    idToken: text("id_token"),
-    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
-    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
-    scope: text("scope"),
-    password: text("password"),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  // better-auth declares this index itself (`fields: ["issuer", "accountId"],
-  // unique: true`). It is what "account identity is scoped by issuer" means:
-  // the same account id from two different authorities is two identities.
-  (t) => [unique("account_issuer_account_id").on(t.issuer, t.accountId)],
-);
+export const account = pgTable("account", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+  refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const verification = pgTable("verification", {
   id: text("id").primaryKey(),

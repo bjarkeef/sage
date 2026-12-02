@@ -23,7 +23,9 @@ here.
   dependency tree, including remote code execution in Next.js image
   optimization and `use cache` (now 16.4.6), and OAuth sign-in-as-another-user
   in better-auth (now 1.7.29; Sage configures no OAuth provider). Hono is now
-  4.13.23. Self-hosters should rebuild their images.
+  4.13.23. Self-hosters should rebuild their images. The API runs migration
+  0032 on start, which drops the `account.issuer` column that better-auth
+  1.7.0–1.7.2 required and later versions removed.
 
 ### Removed
 
