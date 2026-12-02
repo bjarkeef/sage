@@ -161,6 +161,7 @@ async function main() {
       {
         allowSignup: env.ALLOW_SIGNUP,
         demoMode: env.DEMO_MODE,
+        demoOperator: env.DEMO_OPERATOR,
         trustProxy: env.TRUST_PROXY,
         // Sanitised HERE, at the composition root: the route is given booleans
         // for key presence, never the key values, so the System card cannot

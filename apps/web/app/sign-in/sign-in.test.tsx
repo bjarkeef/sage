@@ -154,6 +154,24 @@ describe("SignInPage on the public demo", () => {
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
   });
 
+  it("gives the privacy notice before the button, naming the operator when there is one", async () => {
+    vi.mocked(api.getPublicConfig).mockResolvedValue({
+      allowSignup: false,
+      hasAccounts: true,
+      demo: true,
+      demoOperator: "Example ApS, privacy@example.com",
+      mode: "invite_only",
+    });
+    renderWithClient(<SignInPage />);
+    await screen.findByRole("button", { name: "Explore the demo" });
+    expect(screen.getByText("Privacy")).toBeInTheDocument();
+    expect(screen.getByText(/Entering sets two cookies/)).toBeInTheDocument();
+    expect(screen.getByText(/held in memory for about a minute/)).toBeInTheDocument();
+    expect(
+      screen.getByText("This demo is run by Example ApS, privacy@example.com."),
+    ).toBeInTheDocument();
+  });
+
   it("enters the demo and goes to the overview", async () => {
     renderWithClient(<SignInPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Explore the demo" }));

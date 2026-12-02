@@ -18,12 +18,14 @@ export default function SignInPage() {
   const [submitting, setSubmitting] = React.useState(false);
   const [allowSignup, setAllowSignup] = React.useState(true);
   const [demo, setDemo] = React.useState(false);
+  const [demoOperator, setDemoOperator] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     void getPublicConfig()
       .then((c) => {
         setAllowSignup(c.allowSignup);
         setDemo(c.demo);
+        setDemoOperator(c.demoOperator ?? null);
         // Nobody has claimed this instance yet, so there is no account to sign
         // in to. Greeting the very first visitor with "Welcome back" and a
         // sign-in form, with registration as a small link underneath, was the
@@ -48,7 +50,7 @@ export default function SignInPage() {
     router.refresh();
   }
 
-  if (demo) return <DemoEntry />;
+  if (demo) return <DemoEntry operator={demoOperator} />;
 
   return (
     <AuthShell
