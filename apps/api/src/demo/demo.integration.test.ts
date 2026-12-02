@@ -3,7 +3,7 @@ import { count, eq } from "drizzle-orm";
 import { describeDb, withTestDb, testEnv, type TestDb } from "../testing";
 import { createApp, DEMO_LIMITS } from "../app";
 import { createAuth } from "../auth";
-import { apiToken, portfolio, session, transaction, user } from "../db/schema";
+import { apiToken, assetProfile, portfolio, session, transaction, user } from "../db/schema";
 import { DEMO_EMAIL, DEMO_NAME, DEMO_READ_ONLY } from "./constants";
 import { DEMO_HOLDINGS, deleteDemoAccount, resetDemo } from "./seed";
 import { demoFakeProvider, fixedFx } from "./fixtures";
@@ -151,6 +151,15 @@ describeDb("demo mode", () => {
       for (const r of rows) {
         expect(r.ipAddress ?? "").toBe("");
         expect(r.userAgent ?? "").toBe("");
+      }
+    });
+
+    it("fetches every holding's profile, so Diversification is filled for the first visitor", async () => {
+      const rows = await tdb.db
+        .select({ symbol: assetProfile.symbol, sector: assetProfile.sector })
+        .from(assetProfile);
+      for (const h of DEMO_HOLDINGS) {
+        expect(rows.find((r) => r.symbol === h.symbol)?.sector, h.symbol).toBe("Test sector");
       }
     });
 

@@ -25,6 +25,7 @@ import {
 } from "../db/schema";
 import { TOKEN_PREFIX, hashToken } from "../services/api-tokens";
 import { ensureInstrument } from "../lib/ensure-instrument";
+import { backfillProfiles } from "../market-data/asset-profile-cache";
 import { syncDividends } from "../market-data/dividend-sync";
 import { syncCustomIncome } from "../services/custom-income-sync";
 import { reconcileDividends } from "../services/dividend-reconciliation";
@@ -467,8 +468,16 @@ export async function resetDemo(deps: ResetDemoDeps): Promise<ResetDemoResult> {
   }
 
   // The work a visitor's first page would otherwise trigger, awaited here so
-  // the reset finishes with nothing left running: each holding's real payment
-  // history, the savings account's interest, and the dividends received.
+  // the reset finishes with nothing left running: each holding's profile
+  // (without it Diversification reads "Unknown" until someone has opened it
+  // once), its real payment history, the savings account's interest, and the
+  // dividends received.
+  const profiles = await backfillProfiles(
+    db,
+    provider,
+    DEMO_HOLDINGS.map((h) => h.symbol),
+  );
+  if (profiles.failed > 0) log(`profiles: ${profiles.failed} of ${DEMO_HOLDINGS.length} failed`);
   for (const h of DEMO_HOLDINGS) {
     await syncDividends(db, [provider], h.symbol).catch((err: unknown) => {
       log(

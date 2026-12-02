@@ -1,5 +1,6 @@
 import { Decimal, Money } from "@sage/core";
 import type {
+  AssetProfile,
   IHistoricalFxRateService,
   PriceBar,
   Quote,
@@ -38,6 +39,7 @@ export function demoFakeProvider(today: Date): FakeMarketDataProvider {
   const history: Record<string, PriceBar[]> = {};
   const quotes: Record<string, Quote> = {};
   const search: Record<string, SearchResult[]> = {};
+  const profiles: Record<string, AssetProfile> = {};
   for (const h of DEMO_HOLDINGS) {
     history[h.symbol] = fakeBars(h.symbol, h.currency, "2021-12-01", to);
     const last = history[h.symbol]!.at(-1)!;
@@ -56,8 +58,30 @@ export function demoFakeProvider(today: Date): FakeMarketDataProvider {
         assetType: h.symbol.endsWith(".AS") ? "etf" : "stock",
       },
     ];
+    profiles[h.symbol] = {
+      ...search[h.symbol]![0]!,
+      currency: h.currency,
+      sector: "Test sector",
+      industry: null,
+      marketCap: null,
+      peRatio: null,
+      beta: null,
+      fiftyTwoWeekHigh: null,
+      fiftyTwoWeekLow: null,
+      dividendYield: null,
+      payoutRatio: null,
+      trailingAnnualDividend: null,
+      website: null,
+      description: null,
+      ceo: null,
+      fullTimeEmployees: null,
+      ipoDate: null,
+      country: "United States",
+      countryIso: "US",
+      fund: null,
+    };
   }
-  return new FakeMarketDataProvider({ history, quotes, search });
+  return new FakeMarketDataProvider({ history, quotes, search, profiles });
 }
 
 /** Spot and historical rates that never move. */
