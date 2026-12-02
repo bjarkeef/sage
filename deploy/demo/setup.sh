@@ -20,6 +20,9 @@
 #                             the end)
 #   DEMO_WEB_PORT=3000        local ports for that proxy; change them if
 #   DEMO_API_PORT=3001        something on the machine already uses them
+#   DEMO_BUILD_CACHE_MAX=3gb  after a build, trim Docker's build cache (shared
+#                             by every build on the machine) to this size,
+#                             oldest first; off leaves it alone
 #
 # Run as root. Safe to re-run: it keeps an existing .env and its secrets.
 set -euo pipefail
@@ -131,6 +134,33 @@ if grep -qE '^COMPOSE_PROFILES=.*caddy' .env; then
   echo "==> reload Caddy"
   "${compose[@]}" up -d --no-deps --force-recreate --wait caddy
 fi
+
+# Each re-run rebuilds the images, and Docker keeps what the last build left
+# behind: on a 2 vCPU box with a small disk, three redeploys in a day took it
+# from 49% to 62%. Only after the build above succeeded, so a failed deploy
+# keeps everything it might need to be retried or rolled back.
+echo "==> tidy Docker"
+project="$("${compose[@]}" config 2> /dev/null | sed -n 's/^name: //p;T;q' || true)"
+# Superseded images of this stack only: the label is how Compose marks the
+# images it built, so nothing another project built is touched.
+if [[ -n "$project" ]]; then
+  docker image prune -f --filter "label=com.docker.compose.project=$project" > /dev/null
+fi
+# Build cache has no owner: Docker keeps one cache for every build on the
+# machine. So it is trimmed, never wiped: the oldest entries go until it fits
+# DEMO_BUILD_CACHE_MAX, which leaves this stack's latest build (the next
+# redeploy's head start) and anything recent another project built. It only
+# ever removes cache, which a build recreates; never an image, container or
+# volume. DEMO_BUILD_CACHE_MAX=off leaves the cache alone.
+cache_max="${DEMO_BUILD_CACHE_MAX:-3gb}"
+if [[ "$cache_max" != "off" ]]; then
+  if docker builder prune --help 2> /dev/null | grep -q -- '--max-used-space'; then
+    docker builder prune -f --max-used-space "$cache_max" > /dev/null
+  else
+    docker builder prune -f --keep-storage "$cache_max" > /dev/null
+  fi
+fi
+docker system df
 
 echo "==> seed the demo portfolio"
 "${compose[@]}" exec -T api sage demo reset
