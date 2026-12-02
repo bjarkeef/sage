@@ -24,6 +24,30 @@ describe("rateLimit", () => {
     expect((await app.request("/", from("1.1.1.1"))).status).toBe(200);
   });
 
+  it("forgets an address once its window ends", async () => {
+    let t = 0;
+    let size = () => -1;
+    const app = appWith({
+      limit: 5,
+      windowMs: 60_000,
+      trustProxy: true,
+      now: () => t,
+      sweep: false,
+      onSize: (s) => (size = s),
+    });
+    await app.request("/", from("1.1.1.1"));
+    t = 30_000;
+    await app.request("/", from("2.2.2.2"));
+    expect(size()).toBe(2);
+    t = 61_000;
+    await app.request("/", from("3.3.3.3"));
+    // 1.1.1.1's window has ended; 2.2.2.2's has not.
+    expect(size()).toBe(2);
+    t = 200_000;
+    await app.request("/", from("3.3.3.3"));
+    expect(size()).toBe(1);
+  });
+
   it("counts each client separately", async () => {
     const app = appWith({ limit: 1, windowMs: 60_000, trustProxy: true, now: () => 0 });
     expect((await app.request("/", from("1.1.1.1"))).status).toBe(200);

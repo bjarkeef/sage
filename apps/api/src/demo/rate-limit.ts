@@ -11,6 +11,10 @@ export interface RateLimitOptions {
    *  flood of distinct addresses cannot grow memory without bound. */
   maxClients?: number;
   now?: () => number;
+  /** Sweep finished windows on a timer as well (default true). */
+  sweep?: boolean;
+  /** For tests: reports how many clients are tracked right now. */
+  onSize?: (size: () => number) => void;
 }
 
 /**
@@ -46,8 +50,26 @@ export function rateLimit(opts: RateLimitOptions): MiddlewareHandler {
   const maxClients = opts.maxClients ?? 10_000;
   const windows = new Map<string, { start: number; count: number }>();
 
+  // An address is personal data, so a finished window is forgotten as soon as
+  // it ends, not whenever the map next fills up. Map keeps insertion order and
+  // a renewed window is re-inserted, so expired entries are always at the
+  // front: dropping them stops at the first live one.
+  const forgetExpired = (t: number) => {
+    for (const [key, w] of windows) {
+      if (t - w.start < opts.windowMs) break;
+      windows.delete(key);
+    }
+  };
+  opts.onSize?.(() => windows.size);
+  // Also on a timer, so a quiet demo forgets its last visitors too. unref()
+  // keeps the timer from holding the process open.
+  if (opts.sweep !== false) {
+    setInterval(() => forgetExpired(now()), opts.windowMs).unref();
+  }
+
   return async (c, next) => {
     const t = now();
+    forgetExpired(t);
     const key = clientAddress(c, opts.trustProxy);
     let w = windows.get(key);
     if (!w || t - w.start >= opts.windowMs) {
