@@ -2,8 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithClient } from "../../lib/test/render-with-client";
 
+const replace = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace }),
 }));
 vi.mock("../../lib/api", () => ({
   getPublicConfig: vi.fn(),
@@ -21,6 +22,7 @@ beforeEach(() => {
   vi.mocked(api.getPublicConfig).mockResolvedValue({
     allowSignup: true,
     hasAccounts: true,
+    demo: false,
     mode: "open",
   });
   vi.mocked(authClient.signUp.email).mockResolvedValue({ error: null });
@@ -79,11 +81,26 @@ describe("SignUpPage", () => {
     vi.mocked(api.getPublicConfig).mockResolvedValue({
       allowSignup: false,
       hasAccounts: true,
+      demo: false,
       mode: "invite_only",
     });
     renderWithClient(<SignUpPage />);
     expect(await screen.findByText("Registration closed")).toBeInTheDocument();
     expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
     expect(screen.getByText(/ALLOW_SIGNUP=true/)).toBeInTheDocument();
+  });
+});
+
+describe("SignUpPage on the public demo", () => {
+  it("sends visitors to the demo's front door, which is on sign-in", async () => {
+    vi.mocked(api.getPublicConfig).mockResolvedValue({
+      allowSignup: false,
+      hasAccounts: true,
+      demo: true,
+      mode: "invite_only",
+    });
+    renderWithClient(<SignUpPage />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/sign-in"));
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
   });
 });

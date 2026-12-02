@@ -3,13 +3,15 @@ import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithClient } from "../../lib/test/render-with-client";
 
 const replace = vi.fn();
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace }),
+  useRouter: () => ({ push, refresh: vi.fn(), replace }),
 }));
 vi.mock("../../lib/api", () => ({
   getPublicConfig: vi
     .fn()
-    .mockResolvedValue({ allowSignup: true, hasAccounts: true, mode: "open" }),
+    .mockResolvedValue({ allowSignup: true, hasAccounts: true, demo: false, mode: "open" }),
+  enterDemo: vi.fn(),
 }));
 vi.mock("../../lib/auth-client", () => ({
   authClient: { signIn: { email: vi.fn() } },
@@ -24,6 +26,7 @@ beforeEach(() => {
   vi.mocked(api.getPublicConfig).mockResolvedValue({
     allowSignup: true,
     hasAccounts: true,
+    demo: false,
     mode: "open",
   });
   vi.mocked(authClient.signIn.email).mockResolvedValue({ error: null });
@@ -37,6 +40,7 @@ describe("SignInPage", () => {
     vi.mocked(api.getPublicConfig).mockResolvedValue({
       allowSignup: true,
       hasAccounts: false,
+      demo: false,
       mode: "open",
     });
 
@@ -59,6 +63,7 @@ describe("SignInPage", () => {
     vi.mocked(api.getPublicConfig).mockResolvedValue({
       allowSignup: false,
       hasAccounts: false,
+      demo: false,
       mode: "invite_only",
     });
 
@@ -116,6 +121,7 @@ describe("SignInPage", () => {
     vi.mocked(api.getPublicConfig).mockResolvedValue({
       allowSignup: false,
       hasAccounts: true,
+      demo: false,
       mode: "invite_only",
     });
     renderWithClient(<SignInPage />);
@@ -126,5 +132,42 @@ describe("SignInPage", () => {
   it("offers sign-up when the instance is open", async () => {
     renderWithClient(<SignInPage />);
     expect(await screen.findByRole("link", { name: "Sign up" })).toBeInTheDocument();
+  });
+});
+
+describe("SignInPage on the public demo", () => {
+  beforeEach(() => {
+    vi.mocked(api.getPublicConfig).mockResolvedValue({
+      allowSignup: false,
+      hasAccounts: true,
+      demo: true,
+      mode: "invite_only",
+    });
+    vi.mocked(api.enterDemo).mockResolvedValue(undefined);
+  });
+
+  it("offers one button, says the portfolio is invented, and asks for no password", async () => {
+    renderWithClient(<SignInPage />);
+    expect(await screen.findByRole("button", { name: "Explore the demo" })).toBeInTheDocument();
+    expect(screen.getByText(/an investor we made up/i)).toBeInTheDocument();
+    expect(screen.getByText(/read-only/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+  });
+
+  it("enters the demo and goes to the overview", async () => {
+    renderWithClient(<SignInPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Explore the demo" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+    expect(api.enterDemo).toHaveBeenCalledOnce();
+  });
+
+  it("says so when the demo is being rebuilt", async () => {
+    vi.mocked(api.enterDemo).mockRejectedValue(
+      new Error("The demo is being rebuilt. Try again in a minute."),
+    );
+    renderWithClient(<SignInPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Explore the demo" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/being rebuilt/);
+    expect(push).not.toHaveBeenCalled();
   });
 });

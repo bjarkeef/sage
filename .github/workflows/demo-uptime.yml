@@ -1,0 +1,43 @@
+name: Demo uptime
+
+# Is the public demo up, and still a demo? Advisory: GitHub emails the owner
+# when a scheduled run fails. Dormant until the repository variable
+# DEMO_URL (e.g. https://demo.trysage.eu) and DEMO_API_URL are set, so forks
+# and a repo without a demo never run it.
+on:
+  schedule:
+    - cron: "17 */2 * * *" # every two hours, off the hour
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: vars.DEMO_URL != '' && vars.DEMO_API_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DEMO_URL: ${{ vars.DEMO_URL }}
+      DEMO_API_URL: ${{ vars.DEMO_API_URL }}
+    steps:
+      - name: API answers and has its database
+        run: curl -fsS --retry 3 --retry-delay 20 "$DEMO_API_URL/health" | grep -q '"ok"'
+
+      # The one property the demo cannot lose: if this ever reports false, the
+      # instance is running as an ordinary Sage with the demo's shared account.
+      - name: API still runs in demo mode with sign-up closed
+        run: |
+          config="$(curl -fsS --retry 3 --retry-delay 20 "$DEMO_API_URL/public-config")"
+          echo "$config"
+          echo "$config" | grep -q '"demo":true'
+          echo "$config" | grep -q '"allowSignup":false'
+
+      - name: Web app serves the front door
+        run: curl -fsS --retry 3 --retry-delay 20 -o /dev/null "$DEMO_URL/sign-in"
+
+      - name: The demo account can be entered
+        run: |
+          status="$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H "Origin: $DEMO_URL" "$DEMO_API_URL/api/auth/demo/sign-in")"
+          echo "demo sign-in: $status"
+          test "$status" = "200"

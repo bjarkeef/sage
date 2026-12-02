@@ -1,0 +1,88 @@
+# The public read-only demo: the stock stack plus Caddy for HTTPS.
+# See docs/DEPLOYMENT.md, "Running a public demo", and setup.sh beside this.
+#
+#   docker compose -f docker-compose.yml -f deploy/demo/docker-compose.demo.yml up -d --build
+#
+# Paths are relative to the repository root (the first file's directory).
+#
+# On a machine that already runs other things, the demo keeps to itself: its
+# own Compose project name (so its containers, network and volumes never mix
+# with another Sage), host ports bound to localhost only and movable with
+# DEMO_WEB_PORT / DEMO_API_PORT, and Caddy behind the "caddy" profile, so a
+# reverse proxy the machine already has can serve the two hosts instead.
+name: ${DEMO_PROJECT:-sage-demo}
+
+# Docker keeps container logs forever by default. A box nobody watches would
+# fill its disk eventually, and a demo has no reason to keep a long tail of
+# anything a visitor caused.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# A public demo is the part of a machine strangers can reach, so it gets less
+# than the stock stack: no privilege escalation, no Linux capabilities for the
+# two Node processes (they already run as an unprivileged user on ports above
+# 1024), and a ceiling on memory and processes, so a bad night cannot starve
+# whatever else shares the machine.
+x-hardened: &hardened
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 256
+
+services:
+  db:
+    logging: *logging
+    # Postgres keeps its capabilities: its entrypoint needs them to drop from
+    # root to the postgres user.
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${DEMO_DB_MEMORY:-512m}
+    # Nothing outside the stack needs the database, and a host that already
+    # runs Postgres has 5432 taken.
+    ports: !reset []
+  web:
+    <<: *hardened
+    logging: *logging
+    mem_limit: ${DEMO_WEB_MEMORY:-512m}
+    # Only the reverse proxy talks to these; nothing but 80 and 443 faces the
+    # internet.
+    ports: !override
+      - "127.0.0.1:${DEMO_WEB_PORT:-3000}:3000"
+  api:
+    <<: *hardened
+    logging: *logging
+    # The nightly reset holds five years of prices for fifteen symbols.
+    mem_limit: ${DEMO_API_MEMORY:-1g}
+    ports: !override
+      - "127.0.0.1:${DEMO_API_PORT:-3001}:3001"
+  caddy:
+    # Started only with COMPOSE_PROFILES=caddy (setup.sh sets it unless
+    # DEMO_PROXY=none). Leave it off when another proxy already holds 80/443.
+    profiles: [caddy]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DEMO_HOST: ${DEMO_HOST:?set DEMO_HOST in .env}
+      DEMO_API_HOST: ${DEMO_API_HOST:?set DEMO_API_HOST in .env}
+    volumes:
+      - ./deploy/demo/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

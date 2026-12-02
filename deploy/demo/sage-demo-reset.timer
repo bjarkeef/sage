@@ -1,0 +1,11 @@
+[Unit]
+Description=Rebuild the Sage demo every night
+
+[Timer]
+# Quietest hour for a European audience. Persistent: a reset missed while the
+# server was down runs at the next boot.
+OnCalendar=*-*-* 03:30:00 Europe/Copenhagen
+Persistent=true
+
+[Install]
+WantedBy=timers.target

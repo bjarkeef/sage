@@ -24,9 +24,16 @@ export default function SignUpPage() {
 
   React.useEffect(() => {
     void getPublicConfig()
-      .then((c) => setAllowSignup(c.allowSignup))
+      .then((c) => {
+        // The demo has no accounts to create; its front door is on sign-in.
+        if (c.demo) {
+          router.replace("/sign-in");
+          return;
+        }
+        setAllowSignup(c.allowSignup);
+      })
       .catch(() => setAllowSignup(true));
-  }, []);
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

@@ -1,0 +1,29 @@
+# HTTPS for the public demo. Certificates come from Let's Encrypt on first
+# request, once DNS for both hosts points at this server.
+#
+# No `log` directive on purpose: Caddy keeps no access log unless asked, and
+# the demo has no reason to record who visits. Errors still go to stderr.
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+{$DEMO_HOST} {
+	import common
+	header X-Frame-Options "DENY"
+	reverse_proxy web:3000
+}
+
+# Caddy sets X-Forwarded-For to the connecting address and does not trust one
+# a client sends (no trusted_proxies here), which is what TRUST_PROXY=true on
+# the API relies on for its per-client rate limit.
+{$DEMO_API_HOST} {
+	import common
+	reverse_proxy api:3001
+}

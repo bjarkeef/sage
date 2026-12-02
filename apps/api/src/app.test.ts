@@ -43,7 +43,12 @@ describe("response compression", () => {
     // worse than an uncompressed one, and `res.json()` cannot tell us here —
     // `app.request` builds the Response directly, with no transport to decode.
     const body = gunzipSync(Buffer.from(await res.arrayBuffer())).toString("utf8");
-    expect(JSON.parse(body)).toEqual({ allowSignup: true, hasAccounts: true, mode: "open" });
+    expect(JSON.parse(body)).toEqual({
+      allowSignup: true,
+      hasAccounts: true,
+      demo: false,
+      mode: "open",
+    });
   });
 
   it("leaves the body alone when the client does not accept an encoding", async () => {
@@ -51,7 +56,12 @@ describe("response compression", () => {
       "/public-config",
     );
     expect(res.headers.get("content-encoding")).toBeNull();
-    expect(await res.json()).toEqual({ allowSignup: true, hasAccounts: true, mode: "open" });
+    expect(await res.json()).toEqual({
+      allowSignup: true,
+      hasAccounts: true,
+      demo: false,
+      mode: "open",
+    });
   });
 
   /** Drives the first-visitor redirect to /sign-up. The shared fake db has no
@@ -66,7 +76,12 @@ describe("response compression", () => {
       "/public-config",
     );
 
-    expect(await res.json()).toEqual({ allowSignup: true, hasAccounts: false, mode: "open" });
+    expect(await res.json()).toEqual({
+      allowSignup: true,
+      hasAccounts: false,
+      demo: false,
+      mode: "open",
+    });
   });
 
   /** Unauthenticated and hit on every page load, and it answered without
@@ -85,7 +100,12 @@ describe("response compression", () => {
     );
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ allowSignup: true, hasAccounts: true, mode: "open" });
+    expect(await res.json()).toEqual({
+      allowSignup: true,
+      hasAccounts: true,
+      demo: false,
+      mode: "open",
+    });
   });
 
   // /public-config is ~40 bytes, far under the middleware's 1 kB default
@@ -108,7 +128,12 @@ describe("GET /public-config", () => {
       "/public-config",
     );
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ allowSignup: true, hasAccounts: true, mode: "open" });
+    expect(await res.json()).toEqual({
+      allowSignup: true,
+      hasAccounts: true,
+      demo: false,
+      mode: "open",
+    });
   });
 
   it("reports closed signup when configured", async () => {
@@ -125,6 +150,7 @@ describe("GET /public-config", () => {
     expect(await res.json()).toEqual({
       allowSignup: false,
       hasAccounts: true,
+      demo: false,
       mode: "invite_only",
     });
   });

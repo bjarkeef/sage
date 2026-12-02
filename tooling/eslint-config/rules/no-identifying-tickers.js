@@ -87,6 +87,15 @@ const ALLOWED = new Set([
   // invitation to reintroduce the thing it used to permit.
   "SP500TR.INDX",
   "IWDA.L",
+  // Real, and load-bearing: the public demo's invented portfolio
+  // (apps/api/src/demo/seed.ts). A demo needs live prices and real dividend
+  // histories, so its holdings must be real listings; widely held ones, chosen
+  // for the shapes they show (a EUR-listed fund paying USD, a CHF line, an
+  // annual payer). The combination belongs to nobody.
+  "VWRL.AS",
+  "VHYL.AS",
+  "ALV.DE",
+  "NESN.SW",
 ]);
 
 /**

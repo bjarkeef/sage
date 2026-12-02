@@ -1,0 +1,10 @@
+[Unit]
+Description=Rebuild the Sage demo's invented portfolio
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# setup.sh rewrites this to the checkout it installed (SAGE_DIR).
+WorkingDirectory=/opt/sage-demo
+ExecStart=/usr/bin/docker compose -f docker-compose.yml -f deploy/demo/docker-compose.demo.yml exec -T api sage demo reset

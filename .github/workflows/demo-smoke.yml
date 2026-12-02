@@ -1,0 +1,91 @@
+name: Demo smoke
+
+# Builds the public demo the way deploy/demo/setup.sh runs it (the demo
+# Compose override, hardened containers, no Caddy) and seeds it with
+# `sage demo reset` against live Yahoo and ECB data. That seed is the one
+# thing no unit test can check: that every ticker in the invented portfolio
+# still resolves, in the currency the seed expects, with five years of prices.
+#
+# It reaches the internet, so it runs only when the demo's own files change,
+# plus on demand, rather than turning unrelated PRs red when Yahoo has a bad
+# minute.
+
+on:
+  pull_request:
+    paths:
+      - apps/api/src/demo/**
+      - deploy/demo/**
+      - apps/api/Dockerfile
+      - apps/web/Dockerfile
+      - docker-compose.yml
+      - .github/workflows/demo-smoke.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COMPOSE_FILES: -f docker-compose.yml -f deploy/demo/docker-compose.demo.yml
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configure environment
+        run: |
+          cp .env.example .env
+          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i '/^ALLOW_SIGNUP=/d' .env
+          cat >> .env <<ENV
+          ALLOW_SIGNUP=false
+          DEMO_MODE=true
+          DEMO_MCP_TOKEN=sage_pat_$(openssl rand -hex 24)
+          DEMO_HOST=demo.example.org
+          DEMO_API_HOST=api.demo.example.org
+          COMPOSE_PROFILES=
+          ENV
+
+      - name: Build and start the stack
+        run: docker compose $COMPOSE_FILES up -d --build --wait
+
+      - name: Says it is a demo, and is closed until seeded
+        run: |
+          curl --fail --silent --show-error http://localhost:3001/public-config \
+            | jq -e '.demo == true and .allowSignup == false'
+          status=$(curl --silent -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Origin: http://localhost:3000' http://localhost:3001/api/auth/demo/sign-in)
+          test "$status" = 503
+
+      - name: Seed from live market data
+        run: docker compose $COMPOSE_FILES exec -T api sage demo reset
+
+      - name: A visitor gets in, sees the portfolio, and cannot change it
+        run: |
+          jar=$(mktemp)
+          curl --fail --silent --show-error -c "$jar" -X POST \
+            -H 'Origin: http://localhost:3000' \
+            http://localhost:3001/api/auth/demo/sign-in -o /dev/null
+          # Every holding priced: a ticker that stopped resolving shows up here.
+          curl --fail --silent --show-error -b "$jar" http://localhost:3001/portfolio > portfolio.json
+          jq -r '.positions[] | "\(.symbol)\t\(.marketValue.amount // "NO PRICE") \(.marketValue.currency // "")"' portfolio.json
+          jq -e '(.positions | length) >= 14 and all(.positions[]; .marketValue != null)' portfolio.json
+          status=$(curl --silent -o /dev/null -w '%{http_code}' -b "$jar" -X PUT \
+            -H 'Content-Type: application/json' -H 'Origin: http://localhost:3000' \
+            -d '{}' http://localhost:3001/goal)
+          test "$status" = 403
+          curl --fail --silent --show-error --location -o /dev/null http://localhost:3000
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: docker compose $COMPOSE_FILES ps; docker compose $COMPOSE_FILES logs --no-color --tail=150
+
+      - name: Tear down
+        if: always()
+        run: docker compose $COMPOSE_FILES down -v

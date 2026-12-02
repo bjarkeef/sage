@@ -16,6 +16,8 @@ export const testEnv: Env = {
   AUTH_BASE_URL: "http://localhost:3001",
   WEB_ORIGIN: "http://localhost:3000",
   ALLOW_SIGNUP: true,
+  DEMO_MODE: false,
+  TRUST_PROXY: false,
   TWELVEDATA_CREDITS_PER_MINUTE: 8,
 };
 
