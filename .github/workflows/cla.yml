@@ -67,4 +67,7 @@ jobs:
           custom-allsigned-prcomment: "All contributors have signed the CLA. Thank you."
           # The copyright holder does not sign an agreement with themselves, and
           # bots cannot hold copyright. `*[bot]` covers dependabot/renovate.
-          allowlist: bjarkeef,*[bot]
+          # `claude` is the account behind commits authored as
+          # noreply@anthropic.com: work done by Claude Code for the maintainer,
+          # which is not a GitHub App and so does not match `*[bot]`.
+          allowlist: bjarkeef,claude,*[bot]
