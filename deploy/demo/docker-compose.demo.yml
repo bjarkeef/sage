@@ -21,20 +21,42 @@ x-logging: &logging
     max-size: "10m"
     max-file: "3"
 
+# A public demo is the part of a machine strangers can reach, so it gets less
+# than the stock stack: no privilege escalation, no Linux capabilities for the
+# two Node processes (they already run as an unprivileged user on ports above
+# 1024), and a ceiling on memory and processes, so a bad night cannot starve
+# whatever else shares the machine.
+x-hardened: &hardened
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  pids_limit: 256
+
 services:
   db:
     logging: *logging
+    # Postgres keeps its capabilities: its entrypoint needs them to drop from
+    # root to the postgres user.
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${DEMO_DB_MEMORY:-512m}
     # Nothing outside the stack needs the database, and a host that already
     # runs Postgres has 5432 taken.
     ports: !reset []
   web:
+    <<: *hardened
     logging: *logging
+    mem_limit: ${DEMO_WEB_MEMORY:-512m}
     # Only the reverse proxy talks to these; nothing but 80 and 443 faces the
     # internet.
     ports: !override
       - "127.0.0.1:${DEMO_WEB_PORT:-3000}:3000"
   api:
+    <<: *hardened
     logging: *logging
+    # The nightly reset holds five years of prices for fifteen symbols.
+    mem_limit: ${DEMO_API_MEMORY:-1g}
     ports: !override
       - "127.0.0.1:${DEMO_API_PORT:-3001}:3001"
   caddy:

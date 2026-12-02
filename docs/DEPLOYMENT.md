@@ -306,7 +306,12 @@ proxy already holds 80 and 443, run setup with `DEMO_PROXY=none`: Caddy stays
 off, and the script prints the two local upstreams to add to that proxy. Move
 them with `DEMO_WEB_PORT` / `DEMO_API_PORT` if 3000 or 3001 are taken. That
 proxy must terminate HTTPS for both hosts, append the client's address to
-`X-Forwarded-For`, and should not log visitors' addresses. Put a firewall in
+`X-Forwarded-For`, and should not log visitors' addresses.
+
+The demo's containers are also tighter than the stock stack's: no privilege
+escalation, no Linux capabilities for the web and API processes, and limits on
+memory (`DEMO_WEB_MEMORY`, `DEMO_API_MEMORY`, `DEMO_DB_MEMORY`) and process
+count, so a bad night stays inside the demo. Put a firewall in
 front that allows 22, 80 and 443 only — on Hetzner a Cloud Firewall, since
 Docker's own iptables rules bypass `ufw`.
 
