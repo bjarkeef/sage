@@ -13,8 +13,13 @@ import { AuthShell } from "./auth-shell";
  * server refuses anything that would change it. The copy says up front that
  * the portfolio is invented and that nothing is saved, so nobody mistakes it
  * for a real person's book or wonders where their edits went.
+ *
+ * It also carries the demo's privacy notice. Entering sets cookies and the
+ * server briefly holds the visitor's address, so this is said before the
+ * button, not on a page nobody opens. Every sentence describes what demo mode
+ * and deploy/demo actually do; change one and change the other.
  */
-export function DemoEntry() {
+export function DemoEntry({ operator = null }: { operator?: string | null }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [error, setError] = React.useState("");
@@ -54,6 +59,22 @@ export function DemoEntry() {
           update daily. Look around as much as you like: the demo is read-only, so nothing you try
           is saved, and it is rebuilt every night. Nothing in it is financial advice.
         </p>
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Privacy</summary>
+          <div className="mt-2 space-y-2">
+            <p>
+              Entering sets two cookies, both needed to sign you in to the shared account. Neither
+              holds anything about you, and your browser deletes both when it closes.
+            </p>
+            <p>
+              The demo stores no IP address or browser details with the session, keeps no access
+              log, and leaves addresses out of its error logs. To limit request rates, your address
+              is held in memory for about a minute, then dropped. There is no analytics, and nothing
+              is loaded from any other site.
+            </p>
+            {operator && <p>This demo is run by {operator}.</p>}
+          </div>
+        </details>
         {error && (
           <p role="alert" className="text-sm text-loss">
             {error}

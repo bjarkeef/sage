@@ -70,6 +70,7 @@ function demoApp(tdb: TestDb): App {
   return createApp(tdb.db, demoFakeProvider(today), auth, undefined, fixedFx(), undefined, {
     allowSignup: false,
     demoMode: true,
+    demoOperator: "Example ApS",
     trustProxy: true,
   });
 }
@@ -108,7 +109,11 @@ describeDb("demo mode", () => {
 
   it("says it is a demo in the public config", async () => {
     const res = await app.request("/public-config", { headers: { "x-forwarded-for": nextIp() } });
-    expect(await res.json()).toMatchObject({ demo: true, allowSignup: false });
+    expect(await res.json()).toMatchObject({
+      demo: true,
+      allowSignup: false,
+      demoOperator: "Example ApS",
+    });
   });
 
   it("answers the demo sign-in with 503 until the demo is seeded", async () => {
@@ -299,6 +304,8 @@ describeDb("outside demo mode", () => {
     });
     expect(res.status).toBe(404);
     const config = await app.request("/public-config");
-    expect(await config.json()).toMatchObject({ demo: false });
+    const body = (await config.json()) as Record<string, unknown>;
+    expect(body).toMatchObject({ demo: false });
+    expect(body).not.toHaveProperty("demoOperator");
   });
 });

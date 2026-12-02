@@ -325,6 +325,12 @@ Two settings matter beyond the usual four URLs:
   entry, which Caddy sets. Never set it without such a proxy in front: the
   header is otherwise whatever the client chose.
 
+The demo's entry page carries a short privacy notice: the two session
+cookies, no stored addresses or browser details, the minute-long rate-limit
+memory. `DEMO_OPERATOR` (for example `"Example ApS, privacy@example.com"`) names
+who runs the demo in that notice. Set it: visitors are owed the name of whoever
+processes their address.
+
 A demo has no MCP access by default. `DEMO_MCP_TOKEN=generate` at setup is
 an opt-in for operators who want one: it publishes a single read-only token for
 the demo account at `https://<api host>/mcp`, which reads the invented

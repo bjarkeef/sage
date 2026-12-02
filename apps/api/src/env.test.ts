@@ -210,12 +210,14 @@ describe("parseEnv", () => {
         TRUST_PROXY: "true",
         AUTH_COOKIE_DOMAIN: "demo.example.org",
         DEMO_MCP_TOKEN: token,
+        DEMO_OPERATOR: "  Example ApS  ",
       });
       expect(env).toMatchObject({
         DEMO_MODE: true,
         TRUST_PROXY: true,
         AUTH_COOKIE_DOMAIN: "demo.example.org",
         DEMO_MCP_TOKEN: token,
+        DEMO_OPERATOR: "Example ApS",
       });
     });
 

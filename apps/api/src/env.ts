@@ -63,6 +63,13 @@ const EnvSchema = z
      */
     DEMO_MCP_TOKEN: z.string().optional(),
     /**
+     * Who runs this demo, named in its privacy notice, e.g. "Example ApS,
+     * privacy@example.com". A public demo processes visitors' addresses (for
+     * rate limiting) and sets cookies, so visitors are owed the name of whoever
+     * does that. Shown only in demo mode.
+     */
+    DEMO_OPERATOR: z.string().trim().min(1).max(200).optional(),
+    /**
      * Share the session cookie across subdomains, e.g. `sage.example.com` when
      * the web app is `sage.example.com` and the API `api.sage.example.com`.
      * The web app reads the session cookie on its own host, so with the API on

@@ -39,6 +39,8 @@ export type PublicConfigDTO = {
   /** The public read-only demo: a one-click demo sign-in instead of the form,
    *  and a banner saying nothing here is saved. */
   demo: boolean;
+  /** Who runs the demo, for its privacy notice. Only sent in demo mode. */
+  demoOperator?: string | null;
   mode: "open" | "invite_only";
 };
 

@@ -7,6 +7,8 @@
 #     bash setup.sh
 #
 # Optional:
+#   DEMO_OPERATOR="Example ApS, privacy@example.com"
+#                             who runs the demo, named in its privacy notice
 #   DEMO_MCP_TOKEN=generate   publish a read-only MCP token for the demo
 #                             (printed at the end; it is meant to be public)
 #   SAGE_REF=main             branch or tag to deploy
@@ -107,6 +109,7 @@ ALLOW_SIGNUP=false
 DEMO_MODE=true
 TRUST_PROXY=true
 DEMO_MCP_TOKEN=$mcp_token
+DEMO_OPERATOR="${DEMO_OPERATOR:-}"
 
 POSTGRES_USER=sage
 POSTGRES_PASSWORD=$pg_password

@@ -55,6 +55,8 @@ export type CreateAppOptions = {
   /** The public read-only demo (DEMO_MODE): writes refused, a one-click demo
    *  sign-in, per-client rate limits. Default false. */
   demoMode?: boolean;
+  /** Named in the demo's privacy notice (DEMO_OPERATOR). */
+  demoOperator?: string;
   /** Behind a reverse proxy: take the client address from X-Forwarded-For
    *  (TRUST_PROXY). Only the demo's rate limits read it. */
   trustProxy?: boolean;
@@ -187,6 +189,8 @@ export function createApp(
       // The web app swaps the sign-in form for the demo button, and shows the
       // read-only banner, when this is set.
       demo: options.demoMode ?? false,
+      // Only a demo has a privacy notice to put a name in.
+      ...(options.demoMode ? { demoOperator: options.demoOperator ?? null } : {}),
       // Deployment posture for docs/ops — not a security boundary.
       mode: allowSignup ? "open" : "invite_only",
     });
