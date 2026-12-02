@@ -285,18 +285,28 @@ current without anyone touching it. The command deletes the demo account and
 builds it again in seconds; it does every provider fetch first, so an outage
 leaves yesterday's demo standing. A systemd timer runs it nightly.
 
-**Setting one up** on a fresh Ubuntu 24.04 server, with DNS for both hosts
-already pointing at it:
+**Setting one up** on an Ubuntu 24.04 server, with DNS for both hosts already
+pointing at it:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/bjarkeef/sage/main/deploy/demo/setup.sh
 DEMO_HOST=demo.example.org DEMO_API_HOST=api.demo.example.org bash setup.sh
 ```
 
-It installs Docker, clones Sage to `/opt/sage`, writes a `.env` with fresh
-secrets, starts the stack behind Caddy (HTTPS from Let's Encrypt, no access
-log), seeds the demo and installs the nightly timer. The web and API ports are
-bound to loopback; only Caddy's 80 and 443 face the internet. Put a firewall in
+It installs Docker if it is missing, clones Sage to `/opt/sage-demo`, writes a
+`.env` with fresh secrets, starts the stack behind Caddy (HTTPS from Let's
+Encrypt, no access log), seeds the demo and installs the nightly timer. The web
+and API ports are bound to loopback and the database has no host port at all;
+only Caddy's 80 and 443 face the internet.
+
+**On a machine that already runs other things**, the demo keeps to itself. It
+runs as its own Compose project (`sage-demo`), so its containers, network and
+database volume never mix with another Sage on the same machine. If a reverse
+proxy already holds 80 and 443, run setup with `DEMO_PROXY=none`: Caddy stays
+off, and the script prints the two local upstreams to add to that proxy. Move
+them with `DEMO_WEB_PORT` / `DEMO_API_PORT` if 3000 or 3001 are taken. That
+proxy must terminate HTTPS for both hosts, append the client's address to
+`X-Forwarded-For`, and should not log visitors' addresses. Put a firewall in
 front that allows 22, 80 and 443 only — on Hetzner a Cloud Firewall, since
 Docker's own iptables rules bypass `ufw`.
 
@@ -315,8 +325,9 @@ account, so people can point an agent at `https://<api host>/mcp`. It reads the
 invented portfolio and nothing else. Leave it out and the demo has no MCP
 access.
 
-Updating the demo: `cd /opt/sage && git pull && docker compose -f
-docker-compose.yml -f deploy/demo/docker-compose.demo.yml up -d --build`.
+Updating the demo: run `setup.sh` again, with `SAGE_REF` set to the branch or
+tag to deploy. It keeps the existing `.env` and its secrets, rebuilds, and
+reseeds.
 `.github/workflows/demo-uptime.yml` checks every two hours that it is up, still
 in demo mode, and enterable, once the repository variables `DEMO_URL` and
 `DEMO_API_URL` are set.

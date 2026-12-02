@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# One-time setup of a public Sage demo on a fresh Ubuntu 24.04 server.
+# One-time setup of a public Sage demo on an Ubuntu 24.04 server: a fresh
+# one, or a machine that already runs other things.
 # See docs/DEPLOYMENT.md, "Running a public demo".
 #
 #   DEMO_HOST=demo.example.org DEMO_API_HOST=api.demo.example.org \
@@ -9,6 +10,14 @@
 #   DEMO_MCP_TOKEN=generate   publish a read-only MCP token for the demo
 #                             (printed at the end; it is meant to be public)
 #   SAGE_REF=main             branch or tag to deploy
+#   SAGE_DIR=/opt/sage-demo   where the checkout and its .env live
+#   DEMO_PROXY=caddy          caddy: run Caddy for HTTPS on 80/443 (a machine
+#                             with nothing else on those ports). none: leave
+#                             80/443 alone and point the proxy the machine
+#                             already has at the two local ports (printed at
+#                             the end)
+#   DEMO_WEB_PORT=3000        local ports for that proxy; change them if
+#   DEMO_API_PORT=3001        something on the machine already uses them
 #
 # Run as root. Safe to re-run: it keeps an existing .env and its secrets.
 set -euo pipefail
@@ -16,7 +25,18 @@ set -euo pipefail
 : "${DEMO_HOST:?set DEMO_HOST, e.g. demo.example.org}"
 : "${DEMO_API_HOST:?set DEMO_API_HOST, e.g. api.demo.example.org}"
 SAGE_REF="${SAGE_REF:-main}"
-DIR=/opt/sage
+DIR="${SAGE_DIR:-/opt/sage-demo}"
+DEMO_PROXY="${DEMO_PROXY:-caddy}"
+DEMO_WEB_PORT="${DEMO_WEB_PORT:-3000}"
+DEMO_API_PORT="${DEMO_API_PORT:-3001}"
+case "$DEMO_PROXY" in
+  caddy) profiles=caddy ;;
+  none) profiles= ;;
+  *)
+    echo "DEMO_PROXY must be caddy or none" >&2
+    exit 1
+    ;;
+esac
 
 if [[ $EUID -ne 0 ]]; then
   echo "run as root" >&2
@@ -30,11 +50,16 @@ if [[ "$DEMO_API_HOST" != *".$DEMO_HOST" ]]; then
   exit 1
 fi
 
-echo "==> packages"
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -q
-apt-get install -y -q ca-certificates curl git openssl unattended-upgrades docker.io docker-compose-v2
-systemctl enable --now docker unattended-upgrades
+# On a machine that already has Docker, leave its packages alone.
+if docker compose version > /dev/null 2>&1; then
+  echo "==> packages: Docker Compose already installed, skipping"
+else
+  echo "==> packages"
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -q
+  apt-get install -y -q ca-certificates curl git openssl unattended-upgrades docker.io docker-compose-v2
+  systemctl enable --now docker unattended-upgrades
+fi
 
 echo "==> source ($SAGE_REF)"
 if [[ ! -d $DIR/.git ]]; then
@@ -58,6 +83,9 @@ if [[ ! -f .env ]]; then
 # Written by deploy/demo/setup.sh. Holds secrets: never commit or share.
 DEMO_HOST=$DEMO_HOST
 DEMO_API_HOST=$DEMO_API_HOST
+COMPOSE_PROFILES=$profiles
+DEMO_WEB_PORT=$DEMO_WEB_PORT
+DEMO_API_PORT=$DEMO_API_PORT
 
 BETTER_AUTH_SECRET=$(openssl rand -hex 32)
 AUTH_BASE_URL=https://$DEMO_API_HOST
@@ -87,12 +115,23 @@ echo "==> seed the demo portfolio"
 "${compose[@]}" exec -T api sage demo reset
 
 echo "==> nightly reset"
-install -m 0644 deploy/demo/sage-demo-reset.service /etc/systemd/system/
+sed "s|^WorkingDirectory=.*|WorkingDirectory=$DIR|" deploy/demo/sage-demo-reset.service \
+  > /etc/systemd/system/sage-demo-reset.service
+chmod 0644 /etc/systemd/system/sage-demo-reset.service
 install -m 0644 deploy/demo/sage-demo-reset.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now sage-demo-reset.timer
 
 echo
+if [[ -z "$profiles" ]]; then
+  web_port="$(grep -E '^DEMO_WEB_PORT=' .env | cut -d= -f2-)"
+  api_port="$(grep -E '^DEMO_API_PORT=' .env | cut -d= -f2-)"
+  echo "Point your existing reverse proxy at the demo, with HTTPS on both hosts:"
+  echo "  https://$DEMO_HOST     -> http://127.0.0.1:${web_port:-3000}"
+  echo "  https://$DEMO_API_HOST -> http://127.0.0.1:${api_port:-3001}"
+  echo "It must append the client's address to X-Forwarded-For (the rate limit"
+  echo "keys on the last entry), and should not log visitors' addresses."
+fi
 echo "Done. Open https://$DEMO_HOST once DNS for both hosts points here."
 token="$(grep -E '^DEMO_MCP_TOKEN=' .env | cut -d= -f2-)"
 if [[ -n "$token" ]]; then
