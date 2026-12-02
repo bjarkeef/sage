@@ -14,11 +14,6 @@ name: README screenshots
 
 on:
   workflow_dispatch:
-  # TEMPORARY, for the PR that adds this workflow: a workflow can only be
-  # dispatched once it is on main. Removed before merge.
-  pull_request:
-    paths:
-      - .github/workflows/readme-screenshots.yml
 
 permissions:
   contents: write
@@ -34,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.head_ref || github.ref_name }}
+          ref: ${{ github.ref_name }}
 
       - name: Configure environment
         run: |
@@ -86,7 +81,7 @@ jobs:
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m 'docs: re-take the README screenshots from the demo portfolio'
-          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
 
       - name: Diagnostics on failure
         if: failure()
