@@ -17,6 +17,14 @@ here.
   `NEXT_PUBLIC_LOGO_DEV_TOKEN`, logos will show initials after upgrading
   until each user turns them on; the variable now only supplies a default key.
 
+### Security
+
+- Dependencies updated to clear every critical advisory in the production
+  dependency tree, including remote code execution in Next.js image
+  optimization and `use cache` (now 16.4.6), and OAuth sign-in-as-another-user
+  in better-auth (now 1.7.29; Sage configures no OAuth provider). Hono is now
+  4.13.23. Self-hosters should rebuild their images.
+
 ### Removed
 
 - `NEXT_PUBLIC_NEWS_THUMBNAILS`. Remove it from `.env`; thumbnails are the
