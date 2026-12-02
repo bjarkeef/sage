@@ -120,6 +120,15 @@ compose=(docker compose -f docker-compose.yml -f deploy/demo/docker-compose.demo
 echo "==> build and start"
 "${compose[@]}" up -d --build --wait
 
+# Compose only recreates a container whose own config changed, and Caddy's
+# Caddyfile is a bind-mounted file: a checkout replaces it with a new file,
+# so a running Caddy would keep serving the old one. Recreate it on every
+# run, which costs a second and picks up any Caddyfile change.
+if grep -qE '^COMPOSE_PROFILES=.*caddy' .env; then
+  echo "==> reload Caddy"
+  "${compose[@]}" up -d --no-deps --force-recreate --wait caddy
+fi
+
 echo "==> seed the demo portfolio"
 "${compose[@]}" exec -T api sage demo reset
 
