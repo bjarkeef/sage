@@ -105,14 +105,6 @@ dividends and transactions.
 - Tokens are stored as SHA-256 hashes. A database dump does not contain a
   usable token.
 
-## Trying it on the demo
-
-A Sage instance running as a public demo (see "Running a public demo" in
-[`DEPLOYMENT.md`](./DEPLOYMENT.md)) can publish one read-only token for its
-invented portfolio, so you can try the tools before installing anything. Use
-the demo's API address with `/mcp` and the token it publishes, exactly as in
-[Connect](#connect). Tokens cannot be created or revoked on a demo.
-
 ## For developers
 
 The server is `apps/api/src/mcp/server.ts`; each tool is a thin wrapper over

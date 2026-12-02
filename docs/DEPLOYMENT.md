@@ -325,10 +325,10 @@ Two settings matter beyond the usual four URLs:
   entry, which Caddy sets. Never set it without such a proxy in front: the
   header is otherwise whatever the client chose.
 
-`DEMO_MCP_TOKEN=generate` at setup publishes one read-only token for the demo
-account, so people can point an agent at `https://<api host>/mcp`. It reads the
-invented portfolio and nothing else. Leave it out and the demo has no MCP
-access.
+A demo has no MCP access by default. `DEMO_MCP_TOKEN=generate` at setup is
+an opt-in for operators who want one: it publishes a single read-only token for
+the demo account at `https://<api host>/mcp`, which reads the invented
+portfolio and nothing else.
 
 Updating the demo: run `setup.sh` again, with `SAGE_REF` set to the branch or
 tag to deploy. It keeps the existing `.env` and its secrets, rebuilds, and
