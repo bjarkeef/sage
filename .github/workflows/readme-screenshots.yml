@@ -1,0 +1,100 @@
+name: README screenshots
+
+# Re-takes the nine screenshots in docs/assets from a production build seeded
+# with the demo's invented portfolio, and commits them to the branch it ran on.
+# Run it from the Actions tab on a branch, then open a PR from that branch.
+#
+# It runs in Actions rather than on a laptop because the seed needs live prices
+# from the internet, and because a shot taken on a maintainer's own machine is
+# one stray .env away from showing their own book.
+#
+# The stack is seeded as a demo (`sage demo reset` refuses anywhere else), then
+# restarted with DEMO_MODE off, so the shots show the product rather than the
+# demo's banner. Company logos are switched on for the demo user, as in every
+# README shot so far.
+
+on:
+  workflow_dispatch:
+  # TEMPORARY, for the PR that adds this workflow: a workflow can only be
+  # dispatched once it is on main. Removed before merge.
+  pull_request:
+    paths:
+      - .github/workflows/readme-screenshots.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Configure environment
+        run: |
+          cp .env.example .env
+          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i '/^ALLOW_SIGNUP=/d' .env
+          printf 'ALLOW_SIGNUP=false\nDEMO_MODE=true\n' >> .env
+
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait
+
+      - name: Seed the demo portfolio from live market data
+        run: docker compose exec -T api sage demo reset
+
+      - name: Sign in, switch logos on, and leave demo mode
+        run: |
+          curl --fail --silent --show-error -c "$RUNNER_TEMP/jar" -X POST \
+            -H 'Origin: http://localhost:3000' \
+            http://localhost:3001/api/auth/demo/sign-in -o /dev/null
+          docker compose exec -T db psql -U sage -d sage -v ON_ERROR_STOP=1 -c \
+            "UPDATE \"user\" SET show_company_logos = true WHERE email = 'demo@example.com'"
+          sed -i 's/^DEMO_MODE=true$/DEMO_MODE=false/' .env
+          docker compose up -d --wait --force-recreate api web
+          curl --fail --silent --show-error http://localhost:3001/public-config \
+            | jq -e '.demo == false'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Playwright
+        run: |
+          pnpm install --frozen-lockfile --filter @sage/e2e
+          pnpm --filter @sage/e2e exec playwright install --with-deps chromium
+
+      - name: Take the screenshots
+        working-directory: e2e
+        run: node readme-screenshots.mjs "$RUNNER_TEMP/jar" ../docs/assets
+
+      - name: Commit them to this branch
+        run: |
+          git add docs/assets/shot-*.png
+          if git diff --cached --quiet; then
+            echo "No screenshot changed."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'docs: re-take the README screenshots from the demo portfolio'
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: docker compose ps; docker compose logs --no-color --tail=150
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
