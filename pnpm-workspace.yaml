@@ -33,6 +33,9 @@ allowBuilds:
 catalog:
   "@changesets/cli": ^2
   "@eslint/js": ^9
+  # The /mcp endpoint. Its zod peer accepts ^3.25, which is what the catalog's
+  # zod ^3 resolves to, so it does not disturb the better-call>zod pin below.
+  "@modelcontextprotocol/sdk": ^1.32.2
   "@next/eslint-plugin-next": ^16
   # Floor, not just a lockfile pin: <1.19.15 is path traversal in `serveStatic`
   # on Windows via an encoded backslash (GHSA-frvp-7c67-39w9). Sage's API mounts

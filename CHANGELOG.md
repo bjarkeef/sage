@@ -10,6 +10,19 @@ here.
 
 ## [Unreleased]
 
+### Added
+
+- Ask your portfolio from Claude and other AI assistants. Sage now serves a
+  read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint
+  at `/mcp`, with tools for holdings, dividend income and payments,
+  performance, diversification, your goal and transactions. Create a token
+  under Settings → Agent access; access is off until you do. A Claude Code
+  plugin in this repository adds the connection and three skills. See
+  [`docs/MCP.md`](./docs/MCP.md), including what an assistant's provider gets
+  to see.
+- Database tests can run against an existing Postgres server instead of a
+  Docker container: set `TEST_POSTGRES_URI` to an admin connection string.
+
 ### Changed
 
 - Company logos and news thumbnails are now per-user switches in

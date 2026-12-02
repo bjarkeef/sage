@@ -246,6 +246,25 @@ last known values and a notice, not an empty app.
 
 **Read [`docs/MARKET-DATA.md`](./docs/MARKET-DATA.md) before you rely on it.**
 
+## Ask your portfolio
+
+Sage speaks the [Model Context Protocol](https://modelcontextprotocol.io), so
+Claude and other AI assistants can answer questions from your own book: "what
+did I earn in dividends last quarter?", "how concentrated is my income?", "am I
+beating MSCI World this year?". Create a read-only token under **Settings →
+Agent access**, then in Claude Code:
+
+```text
+/plugin marketplace add bjarkeef/sage
+/plugin install sage@sage
+```
+
+The plugin adds the connection plus a dividend review, a portfolio checkup and
+a yearly income statement. Access is off until you create a token, and nothing
+an assistant can call changes your data. What it reads does go to the company
+that runs the assistant, so [`docs/MCP.md`](./docs/MCP.md) covers that, and
+other clients, before you connect one.
+
 ## Your data
 
 Your data stays yours. **Settings → Your data** exports your transactions as

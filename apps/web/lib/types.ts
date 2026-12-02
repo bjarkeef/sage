@@ -1153,3 +1153,18 @@ export interface BenchmarkSeriesResult {
   series: BenchmarkSeriesDTO | null;
   reason: BenchmarkUnavailable | null;
 }
+
+/** A personal access token for agent clients, as GET /api-tokens lists it.
+ *  The secret itself is never listed — only returned once, at creation. */
+export interface ApiTokenDTO {
+  id: string;
+  name: string;
+  /** The first characters of the secret, to tell tokens apart. */
+  prefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface CreatedApiTokenDTO extends ApiTokenDTO {
+  secret: string;
+}

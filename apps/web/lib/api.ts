@@ -28,6 +28,8 @@ import type {
   CorporateActionsViewDTO,
   BenchmarkOptionDTO,
   BenchmarkSeriesResult,
+  ApiTokenDTO,
+  CreatedApiTokenDTO,
 } from "./types";
 
 export type PublicConfigDTO = {
@@ -687,4 +689,36 @@ export function downloadTransactionsCsv(): Promise<void> {
 
 export function downloadExportJson(): Promise<void> {
   return downloadExport("/export/data.json", "sage-export.json");
+}
+
+/** Where agent clients connect: the API's own origin, which is what the
+ *  browser already talks to. */
+export function mcpEndpointUrl(): string {
+  return `${clientApiBase()}/mcp`;
+}
+
+export async function listApiTokens(): Promise<ApiTokenDTO[]> {
+  const res = await apiFetch("/api-tokens");
+  if (!res.ok) throw new Error(`api tokens fetch failed: ${res.status}`);
+  return ((await res.json()) as { tokens: ApiTokenDTO[] }).tokens;
+}
+
+export async function createApiToken(name: string): Promise<CreatedApiTokenDTO> {
+  const res = await fetch(`${clientApiBase()}/api-tokens`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name }),
+    credentials: "include",
+  });
+  if (res.status === 409) throw new Error("limit_reached");
+  if (!res.ok) throw new Error(`create api token failed: ${res.status}`);
+  return (await res.json()) as CreatedApiTokenDTO;
+}
+
+export async function revokeApiToken(id: string): Promise<void> {
+  const res = await fetch(`${clientApiBase()}/api-tokens/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!res.ok && res.status !== 404) throw new Error(`revoke api token failed: ${res.status}`);
 }

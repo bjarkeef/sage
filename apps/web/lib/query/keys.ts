@@ -25,5 +25,6 @@ export const qk = {
   customHolding: (symbol: string) => ["custom-holding", symbol] as const,
   categoriesView: (currency?: string | null) => ["categories", currency ?? null] as const,
   systemStatus: () => ["system-status"] as const,
+  apiTokens: () => ["api-tokens"] as const,
   corporateActions: () => ["corporate-actions"] as const,
 };

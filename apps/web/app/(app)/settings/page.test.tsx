@@ -27,6 +27,11 @@ vi.mock("@/lib/api", () => ({
   updateAllowNegativeDividendGrowth: updateAllowNegativeDividendGrowthMock,
   updateMediaPrefs: updateMediaPrefsMock,
   deleteAllHoldings: vi.fn().mockResolvedValue(undefined),
+  // Agent access has its own suite (agent-access-section.test.tsx).
+  listApiTokens: vi.fn().mockResolvedValue([]),
+  createApiToken: vi.fn(),
+  revokeApiToken: vi.fn(),
+  mcpEndpointUrl: () => "http://localhost:3001/mcp",
   // The System card fetches instance status; this suite is about the sections
   // above it, so keep it resolved rather than left in flight.
   getSystemStatus: vi.fn().mockResolvedValue({
