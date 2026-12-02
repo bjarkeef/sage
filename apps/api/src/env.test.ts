@@ -192,4 +192,44 @@ describe("parseEnv", () => {
       ).toThrow(/EODHD_API_TOKEN/);
     });
   });
+
+  describe("demo mode", () => {
+    const demo = { ...base, DEMO_MODE: "true", ALLOW_SIGNUP: "false" };
+    const token = "sage_pat_" + "a".repeat(40);
+
+    it("is off by default, with the proxy untrusted and no cookie domain", () => {
+      const env = parseEnv(base);
+      expect(env.DEMO_MODE).toBe(false);
+      expect(env.TRUST_PROXY).toBe(false);
+      expect(env.AUTH_COOKIE_DOMAIN).toBeUndefined();
+    });
+
+    it("parses a demo configuration", () => {
+      const env = parseEnv({
+        ...demo,
+        TRUST_PROXY: "true",
+        AUTH_COOKIE_DOMAIN: "demo.example.org",
+        DEMO_MCP_TOKEN: token,
+      });
+      expect(env).toMatchObject({
+        DEMO_MODE: true,
+        TRUST_PROXY: true,
+        AUTH_COOKIE_DOMAIN: "demo.example.org",
+        DEMO_MCP_TOKEN: token,
+      });
+    });
+
+    it("refuses a demo with sign-up open, including by default", () => {
+      expect(() => parseEnv({ ...base, DEMO_MODE: "true" })).toThrow(/ALLOW_SIGNUP/);
+      expect(() => parseEnv({ ...demo, ALLOW_SIGNUP: "true" })).toThrow(/ALLOW_SIGNUP/);
+    });
+
+    it("refuses a demo token outside demo mode, or one that is not a Sage token", () => {
+      expect(() => parseEnv({ ...base, DEMO_MCP_TOKEN: token })).toThrow(/DEMO_MCP_TOKEN/);
+      expect(() => parseEnv({ ...demo, DEMO_MCP_TOKEN: "hunter2" })).toThrow(/DEMO_MCP_TOKEN/);
+      expect(() => parseEnv({ ...demo, DEMO_MCP_TOKEN: "sage_pat_short" })).toThrow(
+        /DEMO_MCP_TOKEN/,
+      );
+    });
+  });
 });

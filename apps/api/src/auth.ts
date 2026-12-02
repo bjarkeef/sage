@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import type { Database } from "./db/client";
 import type { Env } from "./env";
 import { portfolio } from "./db/schema";
+import { demoSignIn } from "./demo/auth-plugin";
 
 export function createAuth(db: Database, env: Env) {
   const origins = env.WEB_ORIGIN.split(",")
@@ -21,6 +22,20 @@ export function createAuth(db: Database, env: Env) {
       disableSignUp: !env.ALLOW_SIGNUP,
     },
     trustedOrigins: origins,
+    advanced: {
+      // The web app reads the session cookie on its own host (Next middleware
+      // and server-side fetches), so an API on a sibling subdomain must set it
+      // for the shared parent. Unset, the cookie stays host-only, which is
+      // right whenever web and API share a host.
+      ...(env.AUTH_COOKIE_DOMAIN
+        ? { crossSubDomainCookies: { enabled: true, domain: env.AUTH_COOKIE_DOMAIN } }
+        : {}),
+      // Every demo visitor shares one account. Recording each session's IP
+      // and browser would keep a log of strangers' addresses that nobody
+      // needs, and the demo has no use for it.
+      ...(env.DEMO_MODE ? { ipAddress: { disableIpTracking: true } } : {}),
+    },
+    plugins: env.DEMO_MODE ? [demoSignIn()] : [],
     databaseHooks: {
       user: {
         create: {

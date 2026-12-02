@@ -36,6 +36,8 @@ import { corporateActionsRoutes } from "./routes/corporate-actions";
 import { apiTokensRoutes } from "./routes/api-tokens";
 import { mcpRoutes } from "./routes/mcp";
 import { tokenMiddleware } from "./middleware/token";
+import { demoGuard } from "./demo/guard";
+import { rateLimit } from "./demo/rate-limit";
 import { SAGE_VERSION } from "./version";
 import type { IsinResolver } from "./market-data/isin-resolver";
 import type { ProviderHealthRegistry } from "./market-data/provider-health";
@@ -50,7 +52,22 @@ export type CreateAppOptions = {
   /** Supplied by the composition root so `GET /system` can report which
    *  upstreams are answering. Omitted in tests that don't care. */
   providerHealth?: ProviderHealthRegistry;
+  /** The public read-only demo (DEMO_MODE): writes refused, a one-click demo
+   *  sign-in, per-client rate limits. Default false. */
+  demoMode?: boolean;
+  /** Behind a reverse proxy: take the client address from X-Forwarded-For
+   *  (TRUST_PROXY). Only the demo's rate limits read it. */
+  trustProxy?: boolean;
 };
+
+/** Requests per client per minute on a demo instance. Generous for a person
+ *  clicking through pages, which fire a dozen requests each; the tighter
+ *  limit is on routes that reach the market-data provider for any symbol. */
+export const DEMO_LIMITS = { all: 600, lookups: 120, windowMs: 60_000 } as const;
+
+/** Routes that accept an arbitrary symbol and may ask the provider about it,
+ *  plus the agent endpoint, which a script can call in a loop. */
+const DEMO_LOOKUP_PATHS = ["/instruments/*", "/asset/*", "/benchmarks/*", "/news", "/mcp"] as const;
 
 /** Build the Hono app. Takes the database, market-data provider, and auth
  *  instance by injection so routes can be tested with stubs without binding
@@ -111,6 +128,19 @@ export function createApp(
 
   app.use("*", cors({ origin: origins, credentials: true }));
 
+  if (options.demoMode) {
+    const trustProxy = options.trustProxy ?? false;
+    app.use("*", rateLimit({ limit: DEMO_LIMITS.all, windowMs: DEMO_LIMITS.windowMs, trustProxy }));
+    const lookups = rateLimit({
+      limit: DEMO_LIMITS.lookups,
+      windowMs: DEMO_LIMITS.windowMs,
+      trustProxy,
+    });
+    for (const path of DEMO_LOOKUP_PATHS) app.use(path, lookups);
+    // Before the auth handler and every route: see demo/guard.ts.
+    app.use("*", demoGuard());
+  }
+
   // Auth handler — must come before session middleware. NOTE: the pattern
   // must be "/api/auth/*" — "**" is not a Hono pattern; it only accidentally
   // matched under the TrieRouter and silently stops matching once mounted
@@ -154,6 +184,9 @@ export function createApp(
     return c.json({
       allowSignup,
       hasAccounts,
+      // The web app swaps the sign-in form for the demo button, and shows the
+      // read-only banner, when this is set.
+      demo: options.demoMode ?? false,
       // Deployment posture for docs/ops — not a security boundary.
       mode: allowSignup ? "open" : "invite_only",
     });

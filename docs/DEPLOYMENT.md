@@ -245,6 +245,82 @@ does, and a test fails if that changes.
 
 Public config for the UI: `GET /public-config` → `{ allowSignup, mode }`.
 
+## Running a public demo
+
+`DEMO_MODE=true` turns an instance into a public, read-only demo: one shared
+account holding an invented portfolio, entered with a single button and no
+password. `deploy/demo/` holds everything it needs.
+
+**What demo mode does.** Every visitor shares one account, so the server, not
+the UI, refuses anything that would change it:
+
+- Every `POST`, `PUT`, `PATCH` and `DELETE` answers `403 demo_read_only`. The
+  one exception is `POST /mcp`, the read-only agent endpoint, whose transport
+  is JSON-RPC over POST.
+- better-auth answers only `get-session`, `sign-out` and the demo sign-in.
+  Change-password, change-email, delete-user and revoke-sessions would lock
+  every other visitor out, and list-sessions would show each visitor everyone
+  else's sessions. It is an allowlist, so endpoints better-auth adds later are
+  refused too.
+- No password exists. `POST /api/auth/demo/sign-in` issues a browser-session
+  cookie for the demo account through better-auth's own session code, with no
+  IP address or browser stored against it.
+- Per-client rate limits: 600 requests a minute overall, and 120 on routes that
+  take any symbol and may ask the market-data provider about it (search, asset
+  pages, benchmarks, news) and on `/mcp`. Without them the demo is a free proxy
+  to Yahoo, and Yahoo's answer to that is to stop answering the server. Counts
+  live in memory only.
+- The web app shows a banner on every page, replaces the sign-in form with an
+  "Explore the demo" button, and explains a refused write as the demo being
+  read-only.
+
+The API refuses to start with `DEMO_MODE=true` and sign-up open.
+
+**The portfolio** is built by `sage demo reset` (`apps/api/src/demo/seed.ts`):
+an invented European investor who started in January 2022 with a lump sum and
+has put in a fixed amount every month since, buying whichever holding was
+furthest under its target. Trades are priced at each day's real close, and
+dividends arrive from each holding's real payment history, so the demo is
+current without anyone touching it. The command deletes the demo account and
+builds it again in seconds; it does every provider fetch first, so an outage
+leaves yesterday's demo standing. A systemd timer runs it nightly.
+
+**Setting one up** on a fresh Ubuntu 24.04 server, with DNS for both hosts
+already pointing at it:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/bjarkeef/sage/main/deploy/demo/setup.sh
+DEMO_HOST=demo.example.org DEMO_API_HOST=api.demo.example.org bash setup.sh
+```
+
+It installs Docker, clones Sage to `/opt/sage`, writes a `.env` with fresh
+secrets, starts the stack behind Caddy (HTTPS from Let's Encrypt, no access
+log), seeds the demo and installs the nightly timer. The web and API ports are
+bound to loopback; only Caddy's 80 and 443 face the internet. Put a firewall in
+front that allows 22, 80 and 443 only — on Hetzner a Cloud Firewall, since
+Docker's own iptables rules bypass `ufw`.
+
+Two settings matter beyond the usual four URLs:
+
+- `AUTH_COOKIE_DOMAIN` — the web host, here `demo.example.org`. The web app
+  reads the session cookie on its own host, and the API at
+  `api.demo.example.org` must set it there. This works for any install with the
+  API on a subdomain of the web host, not just a demo.
+- `TRUST_PROXY=true` — the rate limits key on the last `X-Forwarded-For`
+  entry, which Caddy sets. Never set it without such a proxy in front: the
+  header is otherwise whatever the client chose.
+
+`DEMO_MCP_TOKEN=generate` at setup publishes one read-only token for the demo
+account, so people can point an agent at `https://<api host>/mcp`. It reads the
+invented portfolio and nothing else. Leave it out and the demo has no MCP
+access.
+
+Updating the demo: `cd /opt/sage && git pull && docker compose -f
+docker-compose.yml -f deploy/demo/docker-compose.demo.yml up -d --build`.
+`.github/workflows/demo-uptime.yml` checks every two hours that it is up, still
+in demo mode, and enterable, once the repository variables `DEMO_URL` and
+`DEMO_API_URL` are set.
+
 ## Market data: limits, licensing, and what breaks
 
 Sage has **no licensed market-data feed**. This section is the operator-facing

@@ -18,6 +18,10 @@ vi.mock("../../components/providers-degraded-callout", () => ({
   ProvidersDegradedCallout: () => null,
 }));
 vi.mock("../../lib/api", () => ({
+  clientApiBase: () => "http://localhost:3001",
+  getPublicConfig: vi
+    .fn()
+    .mockResolvedValue({ allowSignup: false, hasAccounts: true, demo: false, mode: "invite_only" }),
   getUserSettings: vi.fn().mockResolvedValue({
     name: "Test User",
     displayCurrency: null,
@@ -40,5 +44,27 @@ describe("AppLayout media prefs", () => {
       expect(src).toMatch(/^https:\/\/img\.logo\.dev\//);
       expect(src).toContain("token=pk_mine");
     }
+  });
+});
+
+describe("AppLayout on the public demo", () => {
+  it("says on every page that the portfolio is invented and nothing is saved", async () => {
+    const api = await import("../../lib/api");
+    vi.mocked(api.getPublicConfig).mockResolvedValueOnce({
+      allowSignup: false,
+      hasAccounts: true,
+      demo: true,
+      mode: "invite_only",
+    });
+
+    renderWithClient(await AppLayout({ children: <p>page</p> }));
+
+    expect(screen.getByText(/investor we made up/)).toBeInTheDocument();
+    expect(screen.getByText(/nothing you change is saved/)).toBeInTheDocument();
+  });
+
+  it("shows no banner on an ordinary instance", async () => {
+    renderWithClient(await AppLayout({ children: <p>page</p> }));
+    expect(screen.queryByText(/investor we made up/)).not.toBeInTheDocument();
   });
 });

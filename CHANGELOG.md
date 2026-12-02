@@ -22,6 +22,16 @@ here.
   to see.
 - Database tests can run against an existing Postgres server instead of a
   Docker container: set `TEST_POSTGRES_URI` to an admin connection string.
+- A public demo mode. `DEMO_MODE=true` serves one shared, read-only account
+  with an invented portfolio, entered with a single button: every write and
+  every account-changing sign-in endpoint is refused at the server, visitors
+  are rate-limited, and no visitor IP addresses are stored. `sage demo reset`
+  builds the portfolio from real prices and dividends, and `deploy/demo/` runs
+  it behind Caddy with a nightly reset. See "Running a public demo" in
+  [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+- `AUTH_COOKIE_DOMAIN`, for running the API on a subdomain of the web app's
+  host (`sage.example.com` and `api.sage.example.com`). Without it the web app
+  cannot see the session cookie the API sets.
 
 ### Changed
 

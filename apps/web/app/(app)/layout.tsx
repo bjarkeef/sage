@@ -5,10 +5,20 @@ import { MobileNav } from "../../components/mobile-nav";
 import { DisplayCurrencyProvider } from "../../components/display-currency-context";
 import { MediaPrefsProvider } from "../../components/media-prefs-context";
 import { ProvidersDegradedCallout } from "../../components/providers-degraded-callout";
-import { getUserSettings } from "../../lib/api";
+import { DemoBanner } from "../../components/demo-banner";
+import { DemoReadOnlyNotice } from "../../components/demo-read-only-notice";
+import { getPublicConfig, getUserSettings } from "../../lib/api";
 import type { UserSettingsDTO } from "../../lib/types";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
+  // Only the demo flag is read here; a failure means "not a demo", which is
+  // the right answer for every instance that is not one.
+  let demo = false;
+  try {
+    demo = (await getPublicConfig()).demo;
+  } catch {
+    demo = false;
+  }
   let settings: UserSettingsDTO;
   try {
     settings = await getUserSettings();
@@ -63,8 +73,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
                 under it and put a horizontal scrollbar on every page. */}
             <div className="@container/main">
               <PageShell>
+                {demo && (
+                  <div className="mb-4">
+                    <DemoBanner />
+                  </div>
+                )}
                 <ProvidersDegradedCallout />
               </PageShell>
+              {demo && <DemoReadOnlyNotice />}
               {children}
             </div>
           </DisplayCurrencyProvider>

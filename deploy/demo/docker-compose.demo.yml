@@ -1,0 +1,51 @@
+# The public read-only demo: the stock stack plus Caddy for HTTPS.
+# See docs/DEPLOYMENT.md, "Running a public demo", and setup.sh beside this.
+#
+#   docker compose -f docker-compose.yml -f deploy/demo/docker-compose.demo.yml up -d --build
+#
+# Paths are relative to the repository root (the first file's directory).
+# Docker keeps container logs forever by default. A box nobody watches would
+# fill its disk eventually, and a demo has no reason to keep a long tail of
+# anything a visitor caused.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    logging: *logging
+  web:
+    logging: *logging
+    # Only Caddy talks to these; nothing but 80 and 443 faces the internet.
+    ports: !override
+      - "127.0.0.1:3000:3000"
+  api:
+    logging: *logging
+    ports: !override
+      - "127.0.0.1:3001:3001"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DEMO_HOST: ${DEMO_HOST:?set DEMO_HOST in .env}
+      DEMO_API_HOST: ${DEMO_API_HOST:?set DEMO_API_HOST in .env}
+    volumes:
+      - ./deploy/demo/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

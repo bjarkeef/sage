@@ -36,6 +36,9 @@ export type PublicConfigDTO = {
   allowSignup: boolean;
   /** False until someone has claimed this instance by creating the first account. */
   hasAccounts: boolean;
+  /** The public read-only demo: a one-click demo sign-in instead of the form,
+   *  and a banner saying nothing here is saved. */
+  demo: boolean;
   mode: "open" | "invite_only";
 };
 
@@ -58,9 +61,27 @@ export async function getPublicConfig(): Promise<PublicConfigDTO> {
     // guess: it only suppresses the redirect to /sign-up, and showing the
     // sign-in form to a first visitor is recoverable, while bouncing a
     // returning user to a registration page is not.
-    return { allowSignup: true, hasAccounts: true, mode: "open" };
+    return { allowSignup: true, hasAccounts: true, demo: false, mode: "open" };
   }
-  return (await res.json()) as PublicConfigDTO;
+  const body = (await res.json()) as Partial<PublicConfigDTO>;
+  // An API from before the demo flag existed sends no `demo`: not a demo.
+  return { ...(body as PublicConfigDTO), demo: body.demo === true };
+}
+
+/** Starts a session on the public demo's shared account. Answers 503 when
+ *  the demo has not been seeded yet. */
+export async function enterDemo(): Promise<void> {
+  const res = await fetch(`${clientApiBase()}/api/auth/demo/sign-in`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    throw new Error(
+      res.status === 503
+        ? "The demo is being rebuilt. Try again in a minute."
+        : `Could not open the demo (${res.status}).`,
+    );
+  }
 }
 
 /** API base URL for client components (browser). */

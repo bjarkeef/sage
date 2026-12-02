@@ -44,6 +44,42 @@ const EnvSchema = z
       .enum(["true", "false", "1", "0"])
       .default("true")
       .transform((v) => v === "true" || v === "1"),
+    /**
+     * Runs this instance as the public read-only demo (docs/DEPLOYMENT.md,
+     * "Running a public demo"). Every visitor shares one seeded account, so the
+     * server refuses every write and every account-changing auth endpoint, and
+     * a one-click demo sign-in replaces the password form. Requires
+     * ALLOW_SIGNUP=false: a demo that also accepted sign-ups would be an open,
+     * anonymous multi-user instance.
+     */
+    DEMO_MODE: z
+      .enum(["true", "false", "1", "0"])
+      .default("false")
+      .transform((v) => v === "true" || v === "1"),
+    /**
+     * A fixed read-only MCP token for the demo account, published so visitors
+     * can point an agent at the demo. Only read by `sage demo reset`, which
+     * stores its hash; never used outside demo mode.
+     */
+    DEMO_MCP_TOKEN: z.string().optional(),
+    /**
+     * Share the session cookie across subdomains, e.g. `sage.example.com` when
+     * the web app is `sage.example.com` and the API `api.sage.example.com`.
+     * The web app reads the session cookie on its own host, so with the API on
+     * a different host than the web app this is required; with both on one
+     * host (any ports) leave it unset.
+     */
+    AUTH_COOKIE_DOMAIN: z.string().optional(),
+    /**
+     * Read the client address from the last `X-Forwarded-For` entry, which a
+     * reverse proxy in front of the API appends. Only set this behind such a
+     * proxy: without one, the header is whatever the client chose to send.
+     * Used by the demo's rate limit.
+     */
+    TRUST_PROXY: z
+      .enum(["true", "false", "1", "0"])
+      .default("false")
+      .transform((v) => v === "true" || v === "1"),
     PORT: z.coerce.number().int().positive().default(3001),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   })
@@ -66,6 +102,32 @@ const EnvSchema = z
           "It is public, so anyone could forge a session. Generate one with " +
           "`openssl rand -hex 32`.",
       });
+    }
+    if (data.DEMO_MODE && data.ALLOW_SIGNUP) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ALLOW_SIGNUP"],
+        message:
+          "DEMO_MODE requires ALLOW_SIGNUP=false. The demo is one shared, read-only " +
+          "account; open sign-up would let anyone create accounts on it.",
+      });
+    }
+    if (data.DEMO_MCP_TOKEN !== undefined) {
+      if (!data.DEMO_MODE) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["DEMO_MCP_TOKEN"],
+          message: "DEMO_MCP_TOKEN is only used in DEMO_MODE; unset it or set DEMO_MODE=true.",
+        });
+      } else if (!/^sage_pat_[A-Za-z0-9_-]{32,}$/.test(data.DEMO_MCP_TOKEN)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["DEMO_MCP_TOKEN"],
+          message:
+            "DEMO_MCP_TOKEN must look like a Sage token: sage_pat_ followed by at least " +
+            "32 URL-safe characters (`echo sage_pat_$(openssl rand -hex 24)`).",
+        });
+      }
     }
     if (data.MARKET_DATA_PROVIDER === "eodhd" && !data.EODHD_API_TOKEN) {
       ctx.addIssue({

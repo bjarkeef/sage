@@ -23,11 +23,20 @@ import {
   RecoveryError,
   type AccountSummary,
 } from "./cli/recovery";
+import { DEMO_PLAN, resetDemo } from "./demo/seed";
+import { EcbFxFeed } from "@sage/provider-ecb";
+import { YahooFinanceProvider } from "@sage/provider-yahoo-finance";
+import { EcbFxRateService } from "./market-data/ecb-fx-rate-service";
+import { earliestStoredDate, storeRateDays } from "./market-data/ecb-sync";
+import { PersistedPriceProvider } from "./market-data/persisted-price-provider";
+import { PriceStore } from "./market-data/price-store";
 
 const USAGE = `sage — Sage operator commands
 
   sage list                       List the accounts on this instance
   sage reset-password [email]     Set a new password for an account
+  sage demo reset                 Rebuild the public demo's invented portfolio
+                                  (DEMO_MODE=true instances only)
 
 The email may be omitted when the instance has exactly one account.
 
@@ -171,6 +180,13 @@ async function main(): Promise<number> {
     process.stdout.write(USAGE);
     return 0;
   }
+  if (command === "demo") {
+    if (argument !== "reset" || extra.length > 0) {
+      process.stderr.write(`Usage: sage demo reset\n\n${USAGE}`);
+      return 1;
+    }
+    return runDemoReset();
+  }
   if (command !== "list" && command !== "reset-password") {
     process.stderr.write(`Unknown command '${command}'.\n\n${USAGE}`);
     return 1;
@@ -215,6 +231,51 @@ async function main(): Promise<number> {
   } finally {
     // Closing lets the process end on its own, which is what makes it safe to
     // avoid process.exit() below.
+    await sql.end({ timeout: 5 });
+  }
+}
+
+/**
+ * `sage demo reset`: delete the demo account and seed it again. Run nightly by
+ * the demo's timer (deploy/demo), and once by hand after the first boot.
+ *
+ * Refuses outside DEMO_MODE. It only ever touches the demo's own account, but
+ * a self-hoster who typed it by accident should get a sentence, not a stranger
+ * named Demo in their instance.
+ */
+async function runDemoReset(): Promise<number> {
+  const env = parseEnv();
+  if (!env.DEMO_MODE) {
+    process.stderr.write(
+      "sage demo reset only runs on a demo instance (DEMO_MODE=true). Nothing was changed.\n",
+    );
+    return 1;
+  }
+  const { db, sql } = createDb(env.DATABASE_URL, 2);
+  try {
+    // The trades are priced from history back to 2022, in EUR. A demo box
+    // whose API has just booted may still be loading the ECB history in the
+    // background; load it here instead of seeding a book with holes in it.
+    const feed = new EcbFxFeed();
+    const earliest = await earliestStoredDate(db);
+    if (earliest === null || earliest > `${DEMO_PLAN.start}-01`) {
+      process.stdout.write("loading ECB rate history...\n");
+      await storeRateDays(db, await feed.fetchFullHistory());
+    }
+    const result = await resetDemo({
+      db,
+      auth: createAuth(db, env),
+      provider: new PersistedPriceProvider(new PriceStore(db), new YahooFinanceProvider()),
+      fx: new EcbFxRateService(db),
+      mcpToken: env.DEMO_MCP_TOKEN,
+      log: (line) => process.stdout.write(`${line}\n`),
+    });
+    process.stdout.write(
+      `demo reset: ${result.trades} trades, ${result.firstTrade} to ${result.lastTrade}` +
+        `${env.DEMO_MCP_TOKEN ? ", demo MCP token stored" : ""}\n`,
+    );
+    return 0;
+  } finally {
     await sql.end({ timeout: 5 });
   }
 }

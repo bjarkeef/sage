@@ -160,6 +160,8 @@ async function main() {
       dividendProviders,
       {
         allowSignup: env.ALLOW_SIGNUP,
+        demoMode: env.DEMO_MODE,
+        trustProxy: env.TRUST_PROXY,
         // Sanitised HERE, at the composition root: the route is given booleans
         // for key presence, never the key values, so the System card cannot
         // leak a secret even if someone later widens what it renders.
@@ -180,7 +182,8 @@ async function main() {
     port: env.PORT,
   });
   const enrichLabel = env.ENRICHMENT_PROVIDER !== "none" ? ` +${env.ENRICHMENT_PROVIDER}` : "";
-  const signupLabel = env.ALLOW_SIGNUP ? "signup=open" : "signup=closed";
+  const signupLabel =
+    (env.ALLOW_SIGNUP ? "signup=open" : "signup=closed") + (env.DEMO_MODE ? "; demo" : "");
   console.log(
     `api listening on http://localhost:${env.PORT} [${env.MARKET_DATA_PROVIDER}${enrichLabel}; ${signupLabel}]`,
   );

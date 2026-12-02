@@ -1,0 +1,9 @@
+[Unit]
+Description=Rebuild the Sage demo's invented portfolio
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sage
+ExecStart=/usr/bin/docker compose -f docker-compose.yml -f deploy/demo/docker-compose.demo.yml exec -T api sage demo reset

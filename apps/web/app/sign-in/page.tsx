@@ -7,6 +7,7 @@ import { Button, Field, Input } from "@sage/ui";
 import { authClient } from "../../lib/auth-client";
 import { getPublicConfig } from "../../lib/api";
 import { AuthShell } from "../../components/auth-shell";
+import { DemoEntry } from "../../components/demo-entry";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -16,11 +17,13 @@ export default function SignInPage() {
   const [error, setError] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [allowSignup, setAllowSignup] = React.useState(true);
+  const [demo, setDemo] = React.useState(false);
 
   React.useEffect(() => {
     void getPublicConfig()
       .then((c) => {
         setAllowSignup(c.allowSignup);
+        setDemo(c.demo);
         // Nobody has claimed this instance yet, so there is no account to sign
         // in to. Greeting the very first visitor with "Welcome back" and a
         // sign-in form, with registration as a small link underneath, was the
@@ -44,6 +47,8 @@ export default function SignInPage() {
     router.push("/");
     router.refresh();
   }
+
+  if (demo) return <DemoEntry />;
 
   return (
     <AuthShell
