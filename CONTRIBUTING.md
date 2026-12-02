@@ -64,6 +64,8 @@ shipped image — unlike the `sage` CLI, which can.
 ```bash
 pnpm test                     # everything
 SKIP_DB_TESTS=1 pnpm test     # skip database-backed suites (no Docker needed)
+TEST_POSTGRES_URI=postgres://postgres@localhost:5432/postgres pnpm --filter @sage/api test
+                              # database suites against a Postgres you already run
 ```
 
 Most of the API suite talks to a real Postgres, because the money and dividend

@@ -33,6 +33,10 @@ import { systemRoutes, type SystemInfo } from "./routes/system";
 import { exportRoutes } from "./routes/export";
 import { intelRoutes } from "./routes/intel";
 import { corporateActionsRoutes } from "./routes/corporate-actions";
+import { apiTokensRoutes } from "./routes/api-tokens";
+import { mcpRoutes } from "./routes/mcp";
+import { tokenMiddleware } from "./middleware/token";
+import { SAGE_VERSION } from "./version";
 import type { IsinResolver } from "./market-data/isin-resolver";
 import type { ProviderHealthRegistry } from "./market-data/provider-health";
 
@@ -155,6 +159,12 @@ export function createApp(
     });
   });
 
+  // Agent access (Model Context Protocol). Authenticated by a personal access
+  // token rather than a session, and mounted before the session middleware so
+  // a token is accepted here and nowhere else. Read-only: see mcp/server.ts.
+  app.use("/mcp", tokenMiddleware(db));
+  app.route("/mcp", mcpRoutes({ db, provider, fxRateService, dividendProviders }, SAGE_VERSION));
+
   // All routes below require authentication
   app.use("*", sessionMiddleware(auth));
   app.route("/instruments", instrumentsRoutes(db, provider));
@@ -175,6 +185,7 @@ export function createApp(
   app.route("/corporate-actions", corporateActionsRoutes(db, fxRateService));
   app.route("/system", systemRoutes(db, fxRateService, options.systemInfo, options.providerHealth));
   app.route("/export", exportRoutes(db));
+  app.route("/api-tokens", apiTokensRoutes(db));
   if (intelProvider) {
     app.route("/", intelRoutes(db, intelProvider, provider, fxRateService));
   }

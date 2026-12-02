@@ -19,6 +19,7 @@ import { qk } from "@/lib/query/keys";
 import type { OverviewPrefs } from "@/lib/types";
 import { authClient } from "@/lib/auth-client";
 import { ExportSection } from "@/components/export-section";
+import { AgentAccessSection } from "@/components/agent-access-section";
 import { SystemSection } from "./system-section";
 
 const OVERVIEW_ROWS: { key: keyof OverviewPrefs; label: string; description: string }[] = [
@@ -483,6 +484,8 @@ export default function SettingsPage() {
       </div>
 
       <ExportSection />
+
+      <AgentAccessSection />
 
       <SystemSection />
 

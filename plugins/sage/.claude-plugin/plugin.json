@@ -1,0 +1,32 @@
+{
+  "name": "sage",
+  "displayName": "Sage",
+  "version": "0.1.0",
+  "description": "Read your own self-hosted Sage portfolio from Claude: holdings, dividend income and calendar, performance against benchmarks, diversification and your goal. Read-only.",
+  "author": {
+    "name": "Sage contributors",
+    "url": "https://github.com/bjarkeef/sage"
+  },
+  "homepage": "https://trysage.eu/",
+  "repository": "https://github.com/bjarkeef/sage",
+  "documentationUrl": "https://github.com/bjarkeef/sage/blob/main/docs/MCP.md",
+  "privacyPolicyUrl": "https://github.com/bjarkeef/sage/blob/main/docs/MCP.md#privacy",
+  "license": "AGPL-3.0-only",
+  "keywords": ["dividends", "portfolio", "investing", "self-hosted", "mcp", "personal-finance"],
+  "userConfig": {
+    "sage_url": {
+      "type": "string",
+      "title": "Sage API URL",
+      "description": "Where your Sage API answers, without a trailing slash. The default Docker Compose setup serves it on port 3001, e.g. http://localhost:3001.",
+      "default": "http://localhost:3001",
+      "required": true
+    },
+    "sage_token": {
+      "type": "string",
+      "title": "Sage access token",
+      "description": "Create one in Sage under Settings > Agent access. It starts with sage_pat_ and can only read.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

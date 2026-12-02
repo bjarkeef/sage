@@ -23,7 +23,7 @@
     },
     "test": {
       "inputs": ["$TURBO_DEFAULT$", "**/*.{ts,tsx}"],
-      "env": ["SKIP_DB_TESTS"]
+      "env": ["SKIP_DB_TESTS", "TEST_POSTGRES_URI"]
     }
   }
 }

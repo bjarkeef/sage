@@ -30,8 +30,19 @@ export async function setup({ provide }: GlobalSetupContext): Promise<void> {
     return;
   }
 
-  container = await new PostgreSqlContainer("postgres:16-alpine").start();
-  const adminUri = container.getConnectionUri();
+  // An existing server, for machines that can run Postgres but not Docker
+  // (some CI runners and sandboxes). It needs a role allowed to CREATE
+  // DATABASE; the run leaves `sage_test_*` databases behind, as the
+  // container's teardown would otherwise have discarded them.
+  const existing = process.env.TEST_POSTGRES_URI;
+  if (existing) {
+    const admin = createDb(existing);
+    await admin.sql.unsafe(`drop database if exists ${TEMPLATE_DB}`);
+    await admin.sql.end();
+  } else {
+    container = await new PostgreSqlContainer("postgres:16-alpine").start();
+  }
+  const adminUri = existing || container!.getConnectionUri();
 
   const admin = createDb(adminUri);
   await admin.sql.unsafe(`create database ${TEMPLATE_DB}`);

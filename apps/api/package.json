@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@hono/node-server": "catalog:",
+    "@modelcontextprotocol/sdk": "catalog:",
     "@sage/core": "workspace:*",
     "@sage/provider-ecb": "workspace:*",
     "@sage/provider-eodhd": "workspace:*",
