@@ -50,9 +50,18 @@ if [[ "$DEMO_API_HOST" != *".$DEMO_HOST" ]]; then
   exit 1
 fi
 
-# On a machine that already has Docker, leave its packages alone.
+# On a machine that already has Docker, leave its packages alone, apart from
+# the two tools this script itself needs.
 if docker compose version > /dev/null 2>&1; then
   echo "==> packages: Docker Compose already installed, skipping"
+  missing=()
+  for tool in git openssl; do
+    command -v "$tool" > /dev/null || missing+=("$tool")
+  done
+  if ((${#missing[@]})); then
+    echo "==> installing ${missing[*]}"
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -q "${missing[@]}"
+  fi
 else
   echo "==> packages"
   export DEBIAN_FRONTEND=noninteractive
