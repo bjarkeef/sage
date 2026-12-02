@@ -338,7 +338,12 @@ portfolio and nothing else.
 
 Updating the demo: run `setup.sh` again, with `SAGE_REF` set to the branch or
 tag to deploy. It keeps the existing `.env` and its secrets, rebuilds, and
-reseeds.
+reseeds. After a successful build it also tidies up after itself. It removes
+superseded images of the demo's own Compose project. It also trims Docker's
+build cache, oldest entries first, to `DEMO_BUILD_CACHE_MAX` (default `3gb`).
+That cache is shared by every build on the machine, so it is trimmed rather
+than wiped: recent builds stay fast. Set `DEMO_BUILD_CACHE_MAX=off` to leave
+it alone.
 `.github/workflows/demo-uptime.yml` checks every two hours that it is up, still
 in demo mode, and enterable, once the repository variables `DEMO_URL` and
 `DEMO_API_URL` are set.
