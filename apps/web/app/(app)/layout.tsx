@@ -7,6 +7,7 @@ import { MediaPrefsProvider } from "../../components/media-prefs-context";
 import { ProvidersDegradedCallout } from "../../components/providers-degraded-callout";
 import { DemoBanner } from "../../components/demo-banner";
 import { DemoReadOnlyNotice } from "../../components/demo-read-only-notice";
+import { AppDisclaimer } from "../../components/app-disclaimer";
 import { getPublicConfig, getUserSettings } from "../../lib/api";
 import type { UserSettingsDTO } from "../../lib/types";
 
@@ -82,6 +83,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               </PageShell>
               {demo && <DemoReadOnlyNotice />}
               {children}
+              <AppDisclaimer />
             </div>
           </DisplayCurrencyProvider>
         </main>
