@@ -39,7 +39,12 @@ catalog:
   # no static middleware at all, so exposure is nil — but a public repo should
   # not resolve to a known-vulnerable range. Staying on 1.x deliberately: 2.x is
   # a major and carries its own open advisories at the time of writing.
-  "@hono/node-server": ^1.19.15
+  #
+  # Raised to 1.19.18 for a backslash being read as a path separator, which
+  # bypasses path-based rules at a reverse proxy. One moderate advisory
+  # (GHSA-rmxm-3fg6-px4f, serveStatic double-decoding) has no 1.x fix; it is
+  # in serveStatic only, which Sage does not mount.
+  "@hono/node-server": ^1.19.18
   "@tailwindcss/postcss": ^4
   "@tanstack/react-query": ^5
   "@tanstack/react-query-devtools": ^5
@@ -57,11 +62,16 @@ catalog:
   # known-vulnerable range, and the day someone adds a plugin is not the day to
   # remember this.
   #
-  # 1.7 needs `account.issuer` — migration 0028. Below that migration the
-  # library refuses every write to the table, so the two move together: do not
-  # raise this into 1.7 territory on a checkout that lacks 0028, and do not
-  # lower it below 1.7 now that 0028 has run.
-  better-auth: ^1.7.1
+  # Raised to 1.7.7 for two account-takeover advisories in OAuth state and the
+  # OAuth proxy (GHSA critical/high, <1.7.7). Sage configures no OAuth
+  # provider, so neither is reachable; the floor is for the same reason as the
+  # one above.
+  #
+  # 1.7.0–1.7.2 required `account.issuer` (migration 0028); 1.7.3 removed it
+  # again, and a required column the library never writes fails every insert
+  # into the table. Migration 0032 drops it, so the two move together: do not
+  # go below 1.7.3 now that 0032 has run.
+  better-auth: ^1.7.7
   class-variance-authority: ^0.7
   clsx: ^2
   decimal.js: ^10
@@ -76,7 +86,9 @@ catalog:
   # disclosure in hono/jsx, an XSS bypass in cx(), and a header de-duplication
   # bug. Sage serves JSON and uses neither hono/jsx nor cx(), so exposure is
   # limited — but a public repo should not resolve to a known-vulnerable range.
-  hono: ^4.12.34
+  # Raised to 4.13.16 for middleware bypasses in mount(), RegExpRouter and
+  # validator('form'), and csrf() missing hyperlink-auditing requests.
+  hono: ^4.13.16
   jsdom: ^26
   lucide-react: ^0.460
   msw: ^2
@@ -84,6 +96,12 @@ catalog:
   # controlled rewrite destinations, SSRF in Server Actions on custom servers,
   # DoS in Server Actions, and unauthenticated disclosure of internal Server
   # Function endpoints.
+  #
+  # Raised to 16.4.5: <=16.4.0 carries unauthenticated RCE in the Image
+  # Optimization API (SVG) and in `use cache` functions returning typed
+  # arrays; <=16.4.4 carries cache disclosure and poisoning, an SVG rejection
+  # bypass and cross-client response injection on self-hosted servers. Sage is
+  # self-hosted by design, so the last one is squarely in scope.
   #
   # On 16, not 15, for the transitive advisories. This note used to claim that
   # bumping within 15 also cleared the sharp (libvips) and postcss findings; it
@@ -96,7 +114,7 @@ catalog:
   # production dependency, not through build tooling. Nothing in this app
   # invokes it (the single next/image is `unoptimized`), but /_next/image
   # exists on the server regardless.
-  next: ^16.3.3
+  next: ^16.4.5
   next-themes: ^0.4
   postgres: ^3
   prettier: ^3
