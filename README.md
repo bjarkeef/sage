@@ -218,7 +218,7 @@ on through `img.logo.dev` under Settings → Privacy, which is a deliberate trad
 rather than a default. Logos need a logo.dev publishable key: either one
 entered there, or a default the operator builds in with
 `NEXT_PUBLIC_LOGO_DEV_TOKEN`. That variable only supplies the key; it does not
-turn logos on for anyone. The screenshots above were taken with logos on.
+turn logos on for anyone. The screenshots above show the default, initials.
 
 **News thumbnails are off for the same reason.** A story's image lives on the
 publisher's server, so loading one is a request from your browser, at your

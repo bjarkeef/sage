@@ -10,8 +10,7 @@ name: README screenshots
 #
 # The stack is seeded as a demo (`sage demo reset` refuses anywhere else), then
 # restarted with DEMO_MODE off, so the shots show the product rather than the
-# demo's banner. Company logos are switched on for the demo user, as in every
-# README shot so far.
+# demo's banner. Logos stay off, the default, so holdings show their initials.
 
 on:
   workflow_dispatch:
@@ -50,13 +49,11 @@ jobs:
       - name: Seed the demo portfolio from live market data
         run: docker compose exec -T api sage demo reset
 
-      - name: Sign in, switch logos on, and leave demo mode
+      - name: Sign in, then leave demo mode
         run: |
           curl --fail --silent --show-error -c "$RUNNER_TEMP/jar" -X POST \
             -H 'Origin: http://localhost:3000' \
             http://localhost:3001/api/auth/demo/sign-in -o /dev/null
-          docker compose exec -T db psql -U sage -d sage -v ON_ERROR_STOP=1 -c \
-            "UPDATE \"user\" SET show_company_logos = true WHERE email = 'demo@example.com'"
           sed -i 's/^DEMO_MODE=true$/DEMO_MODE=false/' .env
           docker compose up -d --wait --force-recreate api web
           curl --fail --silent --show-error http://localhost:3001/public-config \
