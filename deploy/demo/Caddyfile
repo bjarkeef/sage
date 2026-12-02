@@ -2,7 +2,30 @@
 # request, once DNS for both hosts points at this server.
 #
 # No `log` directive on purpose: Caddy keeps no access log unless asked, and
-# the demo has no reason to record who visits. Errors still go to stderr.
+# the demo has no reason to record who visits.
+#
+# Errors still go to stderr, and so into Docker's logs. Caddy's error entries
+# carry the whole request by default (the visitor's address, the User-Agent
+# and every other header, the full URL), so the global options below strip
+# those fields from every entry, keeping what is needed to debug: the method,
+# the host, the status and the error itself. Checked against caddy 2.10: a 502
+# from a stopped upstream logs no address, header or path.
+{
+	log default {
+		output stderr
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+				request>uri delete
+				request>tls delete
+			}
+		}
+	}
+}
 
 (common) {
 	encode zstd gzip

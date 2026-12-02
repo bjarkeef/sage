@@ -61,10 +61,13 @@ export function rateLimit(opts: RateLimitOptions): MiddlewareHandler {
     }
   };
   opts.onSize?.(() => windows.size);
-  // Also on a timer, so a quiet demo forgets its last visitors too. unref()
-  // keeps the timer from holding the process open.
+  // Also on a timer, so a quiet demo forgets its last visitors too. Every
+  // second, not every window: a sweep once a window would let an address
+  // outlive its window by almost a whole second window. Each sweep stops at
+  // the first live entry, so it costs next to nothing. unref() keeps the timer
+  // from holding the process open.
   if (opts.sweep !== false) {
-    setInterval(() => forgetExpired(now()), opts.windowMs).unref();
+    setInterval(() => forgetExpired(now()), Math.min(opts.windowMs, 1000)).unref();
   }
 
   return async (c, next) => {

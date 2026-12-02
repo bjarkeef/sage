@@ -60,6 +60,7 @@ describe("AppLayout on the public demo", () => {
     renderWithClient(await AppLayout({ children: <p>page</p> }));
 
     expect(screen.getByText(/investor we made up/)).toBeInTheDocument();
+    expect(screen.getByText(/not financial, investment or tax advice/)).toBeInTheDocument();
     expect(screen.getByText(/nothing you change is saved/)).toBeInTheDocument();
   });
 

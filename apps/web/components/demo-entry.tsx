@@ -52,7 +52,7 @@ export function DemoEntry() {
         <p className="text-sm text-muted-foreground">
           The holdings belong to Demo, an investor we made up. Prices and dividends are real and
           update daily. Look around as much as you like: the demo is read-only, so nothing you try
-          is saved, and it is rebuilt every night.
+          is saved, and it is rebuilt every night. Nothing in it is financial advice.
         </p>
         {error && (
           <p role="alert" className="text-sm text-loss">

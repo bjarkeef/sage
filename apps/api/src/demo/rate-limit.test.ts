@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { Hono } from "hono";
 import { rateLimit } from "./rate-limit";
 
@@ -46,6 +46,26 @@ describe("rateLimit", () => {
     t = 200_000;
     await app.request("/", from("3.3.3.3"));
     expect(size()).toBe(1);
+  });
+
+  it("forgets an address within about a second of its window ending, even with no traffic", async () => {
+    vi.useFakeTimers();
+    try {
+      let size = () => -1;
+      const app = appWith({
+        limit: 5,
+        windowMs: 60_000,
+        trustProxy: true,
+        onSize: (s) => (size = s),
+      });
+      await app.request("/", from("1.1.1.1"));
+      vi.advanceTimersByTime(59_000);
+      expect(size()).toBe(1);
+      vi.advanceTimersByTime(2_000);
+      expect(size()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("counts each client separately", async () => {
