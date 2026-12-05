@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in Sage is wrong, broken or misleading.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please **don't paste a real broker export, real holdings or real amounts** into this issue: this repository is public. Invent a ticker and round numbers that keep the shape of the problem.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: The page, the steps, and a minimal invented example if the problem depends on data.
+      placeholder: |
+        1. Import a CSV with one row: BUY, THAMES.L, 10 @ 1.241,30 GBP
+        2. Open Holdings
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you running Sage?
+      options:
+        - Docker Compose (self-hosted)
+        - Local development (pnpm dev)
+        - The public demo (demo.trysage.eu)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release tag, or `git rev-parse --short HEAD`.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: API logs (`docker compose logs api`) or a screenshot. Check them for anything that identifies your portfolio first.
+      render: text

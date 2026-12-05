@@ -2,6 +2,20 @@
 
 Thanks for helping with Sage.
 
+## Where to start
+
+- **Look around first.** The [live demo](https://demo.trysage.eu) shows every
+  page with an invented portfolio, and the README's
+  [How it's built](./README.md#how-its-built) maps the monorepo.
+- **Pick something small.** Issues labelled
+  [`good first issue`](https://github.com/bjarkeef/sage/labels/good%20first%20issue)
+  are scoped to one area and say where in the code to begin.
+- **Talk before a big change.** For a new feature or anything that touches the
+  portfolio maths, open an issue first so we can agree on the approach before
+  you spend a weekend on it.
+- **Agents read [`CLAUDE.md`](./CLAUDE.md).** It holds the design-system,
+  verification and fixture rules for humans too; skim it before your first PR.
+
 ## License and the CLA
 
 Sage is **AGPL-3.0-only** (see `LICENSE`), and every contribution ships under
@@ -87,6 +101,20 @@ database. Give each one a distinct user email.
 Web tests run in two vitest projects: `lib/**/*.test.ts` in Node, everything
 else in jsdom. A `lib/` test that needs a DOM opts in with a
 `// @vitest-environment jsdom` docblock.
+
+## Before you open a pull request
+
+- `pnpm check` (lint, types, formatting) and `pnpm test` are both green. `pnpm
+check` does not run tests, so run both.
+- UI follows [`packages/ui/DESIGN.md`](./packages/ui/DESIGN.md): compose pages
+  from `@sage/ui` primitives rather than one-off styles.
+- **No real portfolio data in tests, fixtures, screenshots or issues.** This
+  repository is public. Invent a ticker that keeps the shape under test
+  (`THAMES.L` for an LSE suffix, `NORDA-B` for a hyphenated Copenhagen
+  listing); the `sage-hygiene/no-identifying-tickers` lint rule enforces this
+  for suffixed symbols, and the rest is on you.
+- User-facing changes get a line in [`CHANGELOG.md`](./CHANGELOG.md) under
+  **Unreleased**.
 
 ## Scope
 
