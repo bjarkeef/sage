@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogClose, ThemeToggle } from "@sage/ui";
-import { activeNavHref, mobileTabs, navGroups } from "../lib/nav";
+import { activeNavHref, mobileTabs, visibleNavGroups } from "../lib/nav";
 import { SignOutButton } from "./sign-out-button";
 
 /**
@@ -21,7 +21,7 @@ import { SignOutButton } from "./sign-out-button";
  * as a sheet below `sm` and scrolls its own overflow, so the drawer needs no
  * geometry of its own.
  */
-export function MobileNav() {
+export function MobileNav({ demo = false }: { demo?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   // One entry is current, the longest href that owns this path — see
@@ -70,7 +70,7 @@ export function MobileNav() {
         <DialogContent>
           <DialogTitle>Menu</DialogTitle>
           <div className="mt-4 flex flex-col gap-4">
-            {navGroups.map((group) => (
+            {visibleNavGroups(demo).map((group) => (
               <div key={group.label ?? "primary"} className="flex flex-col gap-0.5">
                 {group.label && (
                   <div className="label-caps px-2.5 pb-1.5 text-muted-foreground/70">

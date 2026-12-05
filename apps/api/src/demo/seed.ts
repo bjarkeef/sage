@@ -471,11 +471,14 @@ export async function resetDemo(deps: ResetDemoDeps): Promise<ResetDemoResult> {
   // the reset finishes with nothing left running: each holding's profile
   // (without it Diversification reads "Unknown" until someone has opened it
   // once), its real payment history, the savings account's interest, and the
-  // dividends received.
+  // dividends received. Profiles are fetched again even when stored ones are
+  // fresh: a demo's API never fetches one itself (demo/offline-provider.ts),
+  // so this is the only refresh they get.
   const profiles = await backfillProfiles(
     db,
     provider,
     DEMO_HOLDINGS.map((h) => h.symbol),
+    { refresh: true },
   );
   if (profiles.failed > 0) log(`profiles: ${profiles.failed} of ${DEMO_HOLDINGS.length} failed`);
   for (const h of DEMO_HOLDINGS) {

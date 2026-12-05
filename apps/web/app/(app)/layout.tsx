@@ -62,7 +62,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       }}
     >
       <div className="flex h-screen">
-        <Sidebar />
+        <Sidebar demo={demo} />
         {/* Bottom padding below md clears the fixed tab bar plus the iPhone home
             indicator, so the last row of a page is never trapped underneath it. */}
         <main className="relative flex-1 overflow-y-auto py-7 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-7">
@@ -87,7 +87,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </DisplayCurrencyProvider>
         </main>
-        <MobileNav />
+        <MobileNav demo={demo} />
       </div>
     </MediaPrefsProvider>
   );

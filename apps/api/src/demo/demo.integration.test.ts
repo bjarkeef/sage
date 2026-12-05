@@ -242,6 +242,20 @@ describeDb("demo mode", () => {
       expect(still.status).toBe(200);
     });
 
+    it("answers news and analyst ratings with nothing", async () => {
+      const get = (path: string) =>
+        app.request(path, { headers: { cookie, "x-forwarded-for": nextIp() } });
+      for (const [path, empty] of [
+        ["/news", []],
+        ["/asset/KO/news", []],
+        ["/asset/KO/ratings", null],
+      ] as const) {
+        const res = await get(path);
+        expect(res.status, path).toBe(200);
+        expect(await res.json(), path).toEqual(empty);
+      }
+    });
+
     it("rate-limits symbol lookups per client", async () => {
       const addr = nextIp();
       let last = 0;

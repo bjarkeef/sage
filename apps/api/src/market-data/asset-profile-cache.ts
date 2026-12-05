@@ -54,45 +54,60 @@ function fundFromCache(c: {
   };
 }
 
+type AssetProfileRow = typeof assetProfile.$inferSelect;
+
+/** A stored `asset_profile` row as the provider interface's AssetProfile. */
+function profileFromRow(row: AssetProfileRow): AssetProfile {
+  return {
+    symbol: row.symbol,
+    name: row.name,
+    exchange: row.exchange,
+    currency: row.currency,
+    assetType: row.assetType as AssetType,
+    sector: row.sector,
+    industry: row.industry,
+    marketCap: row.marketCap ? new Decimal(row.marketCap) : null,
+    peRatio: row.peRatio ? new Decimal(row.peRatio) : null,
+    beta: row.beta ? new Decimal(row.beta) : null,
+    fiftyTwoWeekHigh: row.fiftyTwoWeekHigh ? Money.of(row.fiftyTwoWeekHigh, row.currency) : null,
+    fiftyTwoWeekLow: row.fiftyTwoWeekLow ? Money.of(row.fiftyTwoWeekLow, row.currency) : null,
+    dividendYield: row.dividendYield ? new Decimal(row.dividendYield) : null,
+    payoutRatio: row.payoutRatio ? new Decimal(row.payoutRatio) : null,
+    trailingAnnualDividend: row.trailingAnnualDividend
+      ? Money.of(row.trailingAnnualDividend, row.currency)
+      : null,
+    website: row.website,
+    description: row.description,
+    ceo: row.ceo,
+    fullTimeEmployees: row.fullTimeEmployees,
+    ipoDate: row.ipoDate,
+    country: row.country ?? null,
+    countryIso: row.countryIso ?? null,
+    fund: fundFromCache(row),
+  };
+}
+
+/** The stored profile for `symbol` whatever its age, or null when none is
+ *  stored. Never asks a provider: the public demo serves from this alone. */
+export async function readStoredProfile(
+  db: Database,
+  symbol: string,
+): Promise<AssetProfile | null> {
+  const [row] = await db.select().from(assetProfile).where(eq(assetProfile.symbol, symbol));
+  return row ? profileFromRow(row) : null;
+}
+
 export async function getCachedOrFetchProfile(
   db: Database,
   provider: IMarketDataProvider,
   symbol: string,
+  /** Ask the provider even when the stored profile is fresh. */
+  opts: { refresh?: boolean } = {},
 ): Promise<AssetProfile> {
   const [cached] = await db.select().from(assetProfile).where(eq(assetProfile.symbol, symbol));
 
-  if (cached && Date.now() - cached.fetchedAt.getTime() < CACHE_TTL_MS) {
-    return {
-      symbol: cached.symbol,
-      name: cached.name,
-      exchange: cached.exchange,
-      currency: cached.currency,
-      assetType: cached.assetType as AssetType,
-      sector: cached.sector,
-      industry: cached.industry,
-      marketCap: cached.marketCap ? new Decimal(cached.marketCap) : null,
-      peRatio: cached.peRatio ? new Decimal(cached.peRatio) : null,
-      beta: cached.beta ? new Decimal(cached.beta) : null,
-      fiftyTwoWeekHigh: cached.fiftyTwoWeekHigh
-        ? Money.of(cached.fiftyTwoWeekHigh, cached.currency)
-        : null,
-      fiftyTwoWeekLow: cached.fiftyTwoWeekLow
-        ? Money.of(cached.fiftyTwoWeekLow, cached.currency)
-        : null,
-      dividendYield: cached.dividendYield ? new Decimal(cached.dividendYield) : null,
-      payoutRatio: cached.payoutRatio ? new Decimal(cached.payoutRatio) : null,
-      trailingAnnualDividend: cached.trailingAnnualDividend
-        ? Money.of(cached.trailingAnnualDividend, cached.currency)
-        : null,
-      website: cached.website,
-      description: cached.description,
-      ceo: cached.ceo,
-      fullTimeEmployees: cached.fullTimeEmployees,
-      ipoDate: cached.ipoDate,
-      country: cached.country ?? null,
-      countryIso: cached.countryIso ?? null,
-      fund: fundFromCache(cached),
-    };
+  if (!opts.refresh && cached && Date.now() - cached.fetchedAt.getTime() < CACHE_TTL_MS) {
+    return profileFromRow(cached);
   }
 
   const profile = await provider.getAssetProfile(symbol);
@@ -179,12 +194,13 @@ export async function backfillProfiles(
   db: Database,
   provider: IMarketDataProvider,
   symbols: readonly string[],
+  opts: { refresh?: boolean } = {},
 ): Promise<{ fetched: number; failed: number }> {
   let fetched = 0;
   let failed = 0;
   for (const symbol of symbols) {
     try {
-      await getCachedOrFetchProfile(db, provider, symbol);
+      await getCachedOrFetchProfile(db, provider, symbol, opts);
       fetched += 1;
     } catch {
       failed += 1;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeNavHref, mobileTabs, navGroups, navItems } from "./nav";
+import { activeNavHref, mobileTabs, navGroups, navItems, visibleNavGroups } from "./nav";
 
 describe("mobileTabs", () => {
   // The bottom bar is a subset of the sidebar, not a second nav with its own
@@ -112,5 +112,21 @@ describe("activeNavHref", () => {
 
   it("returns null for a route no nav entry owns", () => {
     expect(activeNavHref("/asset/AAPL")).toBeNull();
+  });
+});
+
+describe("visibleNavGroups", () => {
+  const hrefs = (groups: ReturnType<typeof visibleNavGroups>) =>
+    groups.flatMap((g) => g.items.map((i) => i.href));
+
+  it("shows every page on a normal instance", () => {
+    expect(visibleNavGroups(false)).toBe(navGroups);
+  });
+
+  // The demo serves no headlines, so its News page could only ever be empty.
+  it("leaves News out of the demo, and nothing else", () => {
+    const demo = hrefs(visibleNavGroups(true));
+    expect(demo).not.toContain("/news");
+    expect(demo).toEqual(navItems.map((i) => i.href).filter((h) => h !== "/news"));
   });
 });

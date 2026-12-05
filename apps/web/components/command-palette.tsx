@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import { Upload, SunMoon, type LucideIcon } from "lucide-react";
 import { getPortfolio, searchInstruments } from "../lib/api";
 import { formatMoney } from "../lib/format";
-import { navItems } from "../lib/nav";
+import { visibleNavGroups } from "../lib/nav";
 import type { PositionDTO, SearchResultDTO } from "../lib/types";
 import { CompanyLogo } from "./company-logo";
 
@@ -28,7 +28,7 @@ function assetHref(symbol: string, exchange: string): string {
   return `/asset/${encodeURIComponent(slug)}`;
 }
 
-export function CommandPalette() {
+export function CommandPalette({ demo = false }: { demo?: boolean }) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = React.useState(false);
@@ -80,7 +80,8 @@ export function CommandPalette() {
     const match = (...fields: string[]) =>
       q === "" || fields.some((f) => f.toLowerCase().includes(q));
 
-    const pages: PaletteItem[] = navItems
+    const pages: PaletteItem[] = visibleNavGroups(demo)
+      .flatMap((g) => g.items)
       .filter((n) => match(n.label))
       .map((n) => ({ kind: "page", label: n.label, href: n.href, icon: n.icon }));
 
@@ -117,7 +118,7 @@ export function CommandPalette() {
     if (found.length > 0) result.push({ label: "Instruments", items: found });
     if (actions.length > 0) result.push({ label: "Actions", items: actions });
     return result;
-  }, [query, positions, instruments, router, setTheme, resolvedTheme]);
+  }, [query, positions, instruments, router, setTheme, resolvedTheme, demo]);
 
   const flat = React.useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
