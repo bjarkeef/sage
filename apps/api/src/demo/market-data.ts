@@ -4,7 +4,10 @@ import type { Database } from "../db/client";
 import { analystRatingsCache, newsCache } from "../db/schema";
 import { PriceStore } from "../market-data/price-store";
 import { BENCHMARKS } from "../services/valuation-series";
-import { DEMO_HOLDINGS, DEMO_PLAN } from "./seed";
+import { DEMO_HOLDINGS } from "./seed";
+
+/** Where an asset page's ALL range starts (routes/asset.ts). */
+const HISTORY_FROM = new Date("1970-01-01T00:00:00Z");
 
 export interface RefreshDemoMarketDataDeps {
   db: Database;
@@ -37,7 +40,11 @@ export async function refreshDemoMarketData(deps: RefreshDemoMarketDataDeps): Pr
   const today = deps.today ?? new Date();
   const log = deps.log ?? (() => {});
   const store = new PriceStore(db);
-  const from = new Date(`${DEMO_PLAN.start}-01T00:00:00Z`);
+  // Each listing's whole history, not just the demo book's: an asset page's
+  // ALL range and its five-year yield band reach back further than the first
+  // trade, and on a demo nothing else will ever fetch the difference. One
+  // call per symbol either way.
+  const from = HISTORY_FROM;
   const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
   for (const h of DEMO_HOLDINGS) {

@@ -35,11 +35,13 @@ describeDb("a demo serves only what its reset stored", () => {
     await tdb.stop();
   });
 
-  it("stores every holding's quote and history at reset", async () => {
+  it("stores every holding's quote and whole history at reset", async () => {
     const store = new PriceStore(tdb.db);
     for (const h of DEMO_HOLDINGS) {
       expect(await store.readQuote(h.symbol), h.symbol).not.toBeNull();
-      expect(await store.coverage(h.symbol), h.symbol).not.toBeNull();
+      // Before the demo's first trade (2022-01): an asset page's ALL range
+      // and five-year yield band need more than the book does.
+      expect((await store.coverage(h.symbol))?.earliest, h.symbol).toBe("2021-12-01");
     }
   });
 
