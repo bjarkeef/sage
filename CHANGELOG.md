@@ -40,6 +40,10 @@ here.
   `NEXT_PUBLIC_LOGO_DEV_TOKEN`, logos will show initials after upgrading
   until each user turns them on; the variable now only supplies a default key.
 
+### Fixed
+
+- Fund pages now show the legal type when the provider omits the category.
+
 ### Security
 
 - Dependencies updated to clear every critical advisory in the production

@@ -129,6 +129,26 @@ describe("AnswerStrip", () => {
     expect(what.textContent).toContain("Ireland · AUM $7.79B");
   });
 
+  it.each([
+    ["Equity", "Unit Trust", "Equity"],
+    [null, "Unit Trust", "Unit Trust"],
+    ["–", "Unit Trust", "Unit Trust"],
+    [null, "–", null],
+  ])("describes a fund with category %s and legal type %s", (category, legalType, expected) => {
+    const detail = fundDetail();
+    const fund = { ...detail.profile.fund!, category, legalType };
+    renderStrip({ detail: { ...detail, profile: { ...detail.profile, fund } } });
+
+    const what = within(tile("What it is"));
+    if (expected) {
+      expect(what.getByText(expected)).toBeInTheDocument();
+    } else {
+      expect(
+        what.getByLabelText("Not available: The provider gives no category"),
+      ).toHaveTextContent("—");
+    }
+  });
+
   it("says the next payment of an unheld payer is after tax, like the figure above it", () => {
     renderStrip({ detail: notHeld() });
     expect(tile("Pays you").textContent).toMatch(

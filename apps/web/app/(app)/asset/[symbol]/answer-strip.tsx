@@ -204,9 +204,7 @@ function WhatItIsTile({ detail, todayISO }: Pick<AnswerStripProps, "detail" | "t
   const { profile, profileAsOf } = detail;
   const fund = profile.fund;
   const head = fund
-    ? isFilled(fund.category)
-      ? fund.category
-      : null
+    ? [fund.category, fund.legalType].find(isFilled)
     : isFilled(profile.sector)
       ? prettySector(profile.sector)
       : null;
