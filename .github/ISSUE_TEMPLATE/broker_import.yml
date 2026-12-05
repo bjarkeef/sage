@@ -1,0 +1,30 @@
+name: Broker import
+description: A broker's CSV export doesn't import, or imports wrongly.
+labels: ["import"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach your real export.** This repository is public. Copy the header row as it is, then write two or three rows by hand with an invented ticker and round amounts that keep the format (separators, date style, sign of quantities, wording of the type column).
+  - type: input
+    id: broker
+    attributes:
+      label: Broker and export
+      description: The broker, and which export or report you downloaded.
+      placeholder: e.g. Nordnet, Transactions export
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Header row and invented sample rows
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong
+      description: Which step (mapping, preview, commit) and what Sage said or did.
+    validations:
+      required: true

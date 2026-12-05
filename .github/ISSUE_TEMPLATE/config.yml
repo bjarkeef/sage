@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/bjarkeef/sage/security/advisories/new
+    about: Privately, please. Exploitable issues never go in a public issue.
+  - name: Try the live demo
+    url: https://demo.trysage.eu
+    about: A read-only Sage with an invented portfolio. Useful for checking whether something reproduces there too.

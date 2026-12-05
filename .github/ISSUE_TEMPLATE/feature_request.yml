@@ -1,0 +1,23 @@
+name: Feature request
+description: Something Sage should do, or do differently.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to find out or get done, and where Sage gets in the way. A question you want answered is more useful than a feature name.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you have in mind
+      description: Optional. How you picture it working, or another tool that does it well.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Fit
+      options:
+        - label: This helps people who self-host Sage, not only a hosted service.
+        - label: It records or measures; it doesn't tell anyone what to buy or sell.
