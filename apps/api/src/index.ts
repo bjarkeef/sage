@@ -11,6 +11,7 @@ import { convertAllReinvestCredits } from "./services/reinvest-credits";
 import { createAuth } from "./auth";
 import type { IMarketDataProvider } from "@sage/provider-interface";
 import { YahooFinanceProvider } from "@sage/provider-yahoo-finance";
+import { OfflineDemoProvider } from "./demo/offline-provider";
 import { EodhdProvider } from "@sage/provider-eodhd";
 import { TwelveDataProvider } from "@sage/provider-twelvedata";
 import { EcbFxFeed } from "@sage/provider-ecb";
@@ -103,8 +104,14 @@ async function main() {
   // stays OUTSIDE (it coalesces concurrent reads); the fallback chain and the
   // health trackers stay INSIDE, so a failure is recorded with its cause before
   // the store absorbs it.
+  //
+  // A demo never calls a provider from this process: it serves what the
+  // nightly `sage demo reset` stored. See demo/offline-provider.ts.
+  const leaf = env.DEMO_MODE
+    ? new OfflineDemoProvider(db)
+    : createMarketDataProvider(env, providerHealth);
   const upstream = new CachingMarketDataProvider(
-    new PersistedPriceProvider(new PriceStore(db), createMarketDataProvider(env, providerHealth)),
+    new PersistedPriceProvider(new PriceStore(db), leaf),
   );
   const provider = new CustomRoutingProvider(db, new ManualPriceProvider(db), upstream);
   const isinResolver = new IsinResolver(env.EODHD_API_TOKEN);
@@ -126,7 +133,7 @@ async function main() {
   });
   // Dividend provider fallback chain: primary → EODHD (if key) → Yahoo
   const dividendProviders: IMarketDataProvider[] = [provider];
-  if (env.MARKET_DATA_PROVIDER !== "eodhd" && env.EODHD_API_TOKEN) {
+  if (!env.DEMO_MODE && env.MARKET_DATA_PROVIDER !== "eodhd" && env.EODHD_API_TOKEN) {
     dividendProviders.push(
       new HealthTrackingProvider(
         "eodhd",
@@ -135,7 +142,7 @@ async function main() {
       ),
     );
   }
-  if (env.MARKET_DATA_PROVIDER !== "yahoo") {
+  if (!env.DEMO_MODE && env.MARKET_DATA_PROVIDER !== "yahoo") {
     dividendProviders.push(
       new HealthTrackingProvider("yahoo", new YahooFinanceProvider(), providerHealth),
     );
@@ -144,11 +151,12 @@ async function main() {
   // News/analyst-ratings: a direct Yahoo handle, bypassing the
   // IMarketDataProvider wrapper chain (which doesn't expose these
   // capabilities). Yahoo-only for now regardless of MARKET_DATA_PROVIDER.
-  // The guard keeps custom holdings from ever being sent to it.
-  const intelProvider = new CustomIntelGuard(
-    (symbol) => isCustomSymbol(db, symbol),
-    new YahooFinanceProvider(),
-  );
+  // The guard keeps custom holdings from ever being sent to it. A demo has
+  // none: headlines and analyst ratings are third-party content it may not
+  // republish, so createApp answers those routes with nothing.
+  const intelProvider = env.DEMO_MODE
+    ? undefined
+    : new CustomIntelGuard((symbol) => isCustomSymbol(db, symbol), new YahooFinanceProvider());
 
   serve({
     fetch: createApp(

@@ -24,6 +24,7 @@ import {
   type AccountSummary,
 } from "./cli/recovery";
 import { DEMO_PLAN, resetDemo } from "./demo/seed";
+import { refreshDemoMarketData } from "./demo/market-data";
 import { EcbFxFeed } from "@sage/provider-ecb";
 import { YahooFinanceProvider } from "@sage/provider-yahoo-finance";
 import { EcbFxRateService } from "./market-data/ecb-fx-rate-service";
@@ -262,6 +263,13 @@ async function runDemoReset(): Promise<number> {
       process.stdout.write("loading ECB rate history...\n");
       await storeRateDays(db, await feed.fetchFullHistory());
     }
+    // The only time a demo box reaches a market-data provider: its API
+    // serves what this stores (demo/offline-provider.ts).
+    await refreshDemoMarketData({
+      db,
+      upstream: new YahooFinanceProvider(),
+      log: (line) => process.stdout.write(`${line}\n`),
+    });
     const result = await resetDemo({
       db,
       auth: createAuth(db, env),

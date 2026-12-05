@@ -67,6 +67,19 @@ export const navGroups: NavGroup[] = [
 
 export const navItems: NavItem[] = navGroups.flatMap((g) => g.items);
 
+/** Pages the public demo leaves out of its navigation. It serves no headlines
+ *  (third-party content it may not republish), so News would only ever be
+ *  empty there. */
+const DEMO_HIDDEN_HREFS = new Set(["/news"]);
+
+/** `navGroups` as this instance shows them: all of them, except on the demo. */
+export function visibleNavGroups(demo: boolean): NavGroup[] {
+  if (!demo) return navGroups;
+  return navGroups
+    .map((g) => ({ ...g, items: g.items.filter((i) => !DEMO_HIDDEN_HREFS.has(i.href)) }))
+    .filter((g) => g.items.length > 0);
+}
+
 /** The one nav entry that owns a path, as its href — or null when none does.
  *
  *  The LONGEST match wins, not any prefix. `/dividends/analytics` sits under

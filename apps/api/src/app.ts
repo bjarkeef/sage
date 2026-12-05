@@ -64,11 +64,12 @@ export type CreateAppOptions = {
 
 /** Requests per client per minute on a demo instance. Generous for a person
  *  clicking through pages, which fire a dozen requests each; the tighter
- *  limit is on routes that reach the market-data provider for any symbol. */
+ *  limit is on routes that take any symbol (DEMO_LOOKUP_PATHS). */
 export const DEMO_LIMITS = { all: 600, lookups: 120, windowMs: 60_000 } as const;
 
-/** Routes that accept an arbitrary symbol and may ask the provider about it,
- *  plus the agent endpoint, which a script can call in a loop. */
+/** Routes that accept an arbitrary symbol, plus the agent endpoint, which a
+ *  script can call in a loop. A demo never asks a provider about any of them
+ *  (see demo/offline-provider.ts), but each still costs database reads. */
 const DEMO_LOOKUP_PATHS = ["/instruments/*", "/asset/*", "/benchmarks/*", "/news", "/mcp"] as const;
 
 /** Build the Hono app. Takes the database, market-data provider, and auth
@@ -223,7 +224,14 @@ export function createApp(
   app.route("/system", systemRoutes(db, fxRateService, options.systemInfo, options.providerHealth));
   app.route("/export", exportRoutes(db));
   app.route("/api-tokens", apiTokensRoutes(db));
-  if (intelProvider) {
+  if (options.demoMode) {
+    // Headlines and analyst ratings are third-party content the demo may not
+    // republish. Answered empty rather than left unmounted: the web app
+    // already hides a news card or ratings section that has nothing in it.
+    app.get("/asset/:slug/news", (c) => c.json([]));
+    app.get("/asset/:slug/ratings", (c) => c.json(null));
+    app.get("/news", (c) => c.json([]));
+  } else if (intelProvider) {
     app.route("/", intelRoutes(db, intelProvider, provider, fxRateService));
   }
 
