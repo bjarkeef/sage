@@ -1,7 +1,7 @@
 {
   "name": "sage",
   "displayName": "Sage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read your own self-hosted Sage portfolio from Claude: holdings, dividend income and calendar, performance against benchmarks, diversification and your goal. Read-only.",
   "author": {
     "name": "Sage contributors",
@@ -14,11 +14,11 @@
   "license": "AGPL-3.0-only",
   "keywords": ["dividends", "portfolio", "investing", "self-hosted", "mcp", "personal-finance"],
   "userConfig": {
-    "sage_url": {
+    "sage_mcp_url": {
       "type": "string",
-      "title": "Sage API URL",
-      "description": "Where your Sage API answers, without a trailing slash. The default Docker Compose setup serves it on port 3001, e.g. http://localhost:3001.",
-      "default": "http://localhost:3001",
+      "title": "Sage MCP endpoint",
+      "description": "Your Sage API address plus /mcp, as shown under Settings > Agent access in Sage. The default Docker Compose setup serves it at http://localhost:3001/mcp.",
+      "default": "http://localhost:3001/mcp",
       "required": true
     },
     "sage_token": {

@@ -2,7 +2,7 @@
   "mcpServers": {
     "sage": {
       "type": "http",
-      "url": "${user_config.sage_url}/mcp",
+      "url": "${user_config.sage_mcp_url}",
       "headers": { "Authorization": "Bearer ${user_config.sage_token}" }
     }
   }

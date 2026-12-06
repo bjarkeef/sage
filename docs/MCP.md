@@ -47,7 +47,7 @@ skills: a dividend review, a portfolio checkup and a yearly income statement.
 /plugin install sage@sage
 ```
 
-Claude Code asks for your API URL and token when the plugin is enabled, and
+Claude Code asks for your MCP endpoint and token when the plugin is enabled, and
 keeps the token in your system's credential store.
 
 **Claude Code, connection only.** Settings → Agent access shows this command
