@@ -54,7 +54,7 @@ yours to add.
 
 ```text
 /plugin marketplace add bjarkeef/sage
-/plugin install sage@sage
+/plugin install sage-portfolio@sage
 ```
 
 **Claude Desktop and other clients that only start local servers.** Bridge
