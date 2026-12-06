@@ -39,23 +39,22 @@ same address the browser uses for the API (`NEXT_PUBLIC_SAGE_API_URL`).
 
 ### 2. Connect your assistant
 
-**Claude Code, with the plugin.** The plugin adds the connection and three
-skills: a dividend review, a portfolio checkup and a yearly income statement.
-
-```text
-/plugin marketplace add bjarkeef/sage
-/plugin install sage@sage
-```
-
-Claude Code asks for your MCP endpoint and token when the plugin is enabled, and
-keeps the token in your system's credential store.
-
-**Claude Code, connection only.** Settings → Agent access shows this command
-with your token filled in:
+**Claude Code.** Settings → Agent access shows this command with your
+token filled in:
 
 ```sh
 claude mcp add --transport http sage http://localhost:3001/mcp \
   --header "Authorization: Bearer sage_pat_..."
+```
+
+Then add the plugin for three skills on top of the connection: a dividend
+review, a portfolio checkup and a yearly income statement. The plugin holds
+only the skills: each Sage runs at its own address, so the connection is
+yours to add.
+
+```text
+/plugin marketplace add bjarkeef/sage
+/plugin install sage@sage
 ```
 
 **Claude Desktop and other clients that only start local servers.** Bridge
