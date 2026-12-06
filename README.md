@@ -202,14 +202,15 @@ Sage speaks the [Model Context Protocol](https://modelcontextprotocol.io), so
 Claude and other AI assistants can answer questions from your own book: "what
 did I earn in dividends last quarter?", "how concentrated is my income?", "am I
 beating MSCI World this year?". Create a read-only token under **Settings →
-Agent access**, then in Claude Code:
+Agent access**. Sage shows the `claude mcp add` command that connects Claude
+Code to it, and the plugin adds skills on top:
 
 ```text
 /plugin marketplace add bjarkeef/sage
 /plugin install sage@sage
 ```
 
-The plugin adds the connection plus a dividend review, a portfolio checkup and
+The skills are a dividend review, a portfolio checkup and
 a yearly income statement. Seven tools cover holdings, dividend income and
 payments, performance, diversification, your goal and the ledger, computed by
 the same code as the web app. Access is off until you create a token, and no

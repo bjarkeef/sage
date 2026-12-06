@@ -5,7 +5,7 @@ description: Review the owner's dividend income from their Sage portfolio - what
 
 # Dividend review
 
-Uses the Sage MCP tools. All of them only read.
+Uses the Sage MCP tools (`get_holdings`, `get_dividend_income` and so on). All of them only read. If they are not available, stop and tell the owner to connect their Sage server first: create a token under Settings → Agent access in Sage and run the `claude mcp add` command shown there. https://github.com/bjarkeef/sage/blob/main/docs/MCP.md covers other apps.
 
 1. Call `get_dividend_income` for the twelve-month picture: `summary.trailingTwelveMonthIncome`, `summary.projectedTwelveMonthIncome`, `summary.monthlyBreakdown`, `perHolding` and `incomeByGroup`.
 2. Call `list_dividend_payments` twice:
