@@ -42,14 +42,14 @@ covers Claude Desktop and other clients.
 **2. Install the plugin.** In Claude Code:
 
 ```text
-/plugin install sage --marketplace bjarkeef/sage
+/plugin install sage-portfolio --marketplace bjarkeef/sage
 ```
 
 On Claude Code older than 2.1.275, add the marketplace first:
 
 ```text
 /plugin marketplace add bjarkeef/sage
-/plugin install sage@sage
+/plugin install sage-portfolio@sage
 ```
 
 ## What it adds

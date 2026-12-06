@@ -207,7 +207,7 @@ Code to it, and the plugin adds skills on top:
 
 ```text
 /plugin marketplace add bjarkeef/sage
-/plugin install sage@sage
+/plugin install sage-portfolio@sage
 ```
 
 The skills are a dividend review, a portfolio checkup and

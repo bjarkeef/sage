@@ -4,7 +4,7 @@
   "owner": { "name": "Sage", "url": "https://github.com/bjarkeef/sage" },
   "plugins": [
     {
-      "name": "sage",
+      "name": "sage-portfolio",
       "source": "./plugins/sage",
       "description": "Ask Claude about your own Sage portfolio: holdings, dividend income, performance, diversification and goal, read-only from your own server.",
       "category": "finance",
