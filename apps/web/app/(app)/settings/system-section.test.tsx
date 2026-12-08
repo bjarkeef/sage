@@ -169,6 +169,25 @@ describe("SystemSection", () => {
     expect(screen.getByText("not set")).toBeInTheDocument(); // eodhd
   });
 
+  // YAHOO_ENABLED=false. Only shown when off: on is every stock install.
+  it("says when Yahoo is switched off, and stays quiet when it is on", async () => {
+    getSystemStatusMock.mockResolvedValue(
+      systemDTO({
+        providers: { ...systemDTO().providers, marketData: "twelvedata", yahoo: false },
+      }),
+    );
+    render(<SystemSection />);
+    expect(await screen.findByText("Yahoo")).toBeInTheDocument();
+    expect(screen.getByText("off")).toBeInTheDocument();
+  });
+
+  it("shows no Yahoo row by default", async () => {
+    getSystemStatusMock.mockResolvedValue(systemDTO());
+    render(<SystemSection />);
+    expect(await screen.findByText("Enrichment")).toBeInTheDocument();
+    expect(screen.queryByText("off")).not.toBeInTheDocument();
+  });
+
   it("renders a status line per provider", async () => {
     getSystemStatusMock.mockResolvedValue(
       systemDTO({

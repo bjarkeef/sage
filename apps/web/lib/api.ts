@@ -42,6 +42,9 @@ export type PublicConfigDTO = {
   demo: boolean;
   /** Who runs the demo, for its privacy notice. Only sent in demo mode. */
   demoOperator?: string | null;
+  /** Whether this instance serves headlines and analyst ratings. False on the
+   *  demo and with YAHOO_ENABLED=false. */
+  news: boolean;
   mode: "open" | "invite_only";
 };
 
@@ -64,11 +67,17 @@ export async function getPublicConfig(): Promise<PublicConfigDTO> {
     // guess: it only suppresses the redirect to /sign-up, and showing the
     // sign-in form to a first visitor is recoverable, while bouncing a
     // returning user to a registration page is not.
-    return { allowSignup: true, hasAccounts: true, demo: false, mode: "open" };
+    return { allowSignup: true, hasAccounts: true, demo: false, news: true, mode: "open" };
   }
   const body = (await res.json()) as Partial<PublicConfigDTO>;
   // An API from before the demo flag existed sends no `demo`: not a demo.
-  return { ...(body as PublicConfigDTO), demo: body.demo === true };
+  // One from before the news flag sends no `news`: it served news unless it
+  // was a demo, which is what it always did.
+  return {
+    ...(body as PublicConfigDTO),
+    demo: body.demo === true,
+    news: body.news ?? body.demo !== true,
+  };
 }
 
 /** Starts a session on the public demo's shared account. Answers 503 when

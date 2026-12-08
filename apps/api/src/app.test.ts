@@ -47,6 +47,7 @@ describe("response compression", () => {
       allowSignup: true,
       hasAccounts: true,
       demo: false,
+      news: false,
       mode: "open",
     });
   });
@@ -60,6 +61,7 @@ describe("response compression", () => {
       allowSignup: true,
       hasAccounts: true,
       demo: false,
+      news: false,
       mode: "open",
     });
   });
@@ -80,6 +82,7 @@ describe("response compression", () => {
       allowSignup: true,
       hasAccounts: false,
       demo: false,
+      news: false,
       mode: "open",
     });
   });
@@ -104,6 +107,7 @@ describe("response compression", () => {
       allowSignup: true,
       hasAccounts: true,
       demo: false,
+      news: false,
       mode: "open",
     });
   });
@@ -132,6 +136,7 @@ describe("GET /public-config", () => {
       allowSignup: true,
       hasAccounts: true,
       demo: false,
+      news: false,
       mode: "open",
     });
   });
@@ -151,7 +156,33 @@ describe("GET /public-config", () => {
       allowSignup: false,
       hasAccounts: true,
       demo: false,
+      news: false,
       mode: "invite_only",
     });
+  });
+
+  // The web app drops News from its navigation on this flag. It follows the
+  // intel provider index.ts passes in, which is absent with YAHOO_ENABLED=false.
+  it("reports news only when something supplies it, and never on a demo", async () => {
+    const intel = {
+      getNews: () => Promise.resolve([]),
+      getAnalystRatings: () => Promise.resolve(null),
+    };
+    const config = async (options: { demoMode?: boolean }, withIntel: boolean) => {
+      const app = createApp(
+        okDb,
+        new FakeMarketDataProvider(),
+        fakeAuth,
+        undefined,
+        undefined,
+        undefined,
+        { allowSignup: false, ...options },
+        withIntel ? intel : undefined,
+      );
+      return ((await (await app.request("/public-config")).json()) as { news: boolean }).news;
+    };
+    expect(await config({}, true)).toBe(true);
+    expect(await config({}, false)).toBe(false);
+    expect(await config({ demoMode: true }, true)).toBe(false);
   });
 });

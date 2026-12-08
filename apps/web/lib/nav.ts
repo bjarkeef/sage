@@ -67,16 +67,18 @@ export const navGroups: NavGroup[] = [
 
 export const navItems: NavItem[] = navGroups.flatMap((g) => g.items);
 
-/** Pages the public demo leaves out of its navigation. It serves no headlines
- *  (third-party content it may not republish), so News would only ever be
- *  empty there. */
-const DEMO_HIDDEN_HREFS = new Set(["/news"]);
+/** Pages left out of the navigation when the instance serves no headlines:
+ *  the public demo (third-party content it may not republish) and an instance
+ *  run with YAHOO_ENABLED=false (nothing supplies them). News would only ever
+ *  be empty there. */
+const NEWS_HREFS = new Set(["/news"]);
 
-/** `navGroups` as this instance shows them: all of them, except on the demo. */
-export function visibleNavGroups(demo: boolean): NavGroup[] {
-  if (!demo) return navGroups;
+/** `navGroups` as this instance shows them: all of them, unless it serves no
+ *  news. */
+export function visibleNavGroups(news: boolean): NavGroup[] {
+  if (news) return navGroups;
   return navGroups
-    .map((g) => ({ ...g, items: g.items.filter((i) => !DEMO_HIDDEN_HREFS.has(i.href)) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => !NEWS_HREFS.has(i.href)) }))
     .filter((g) => g.items.length > 0);
 }
 

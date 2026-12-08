@@ -175,6 +175,11 @@ export function SystemSection() {
                 rows={[
                   ["Market data", status.providers.marketData],
                   ["Enrichment", status.providers.enrichment],
+                  // Only when switched off: on is the default, and a row that
+                  // always reads "on" is noise on every stock install.
+                  ...(status.providers.yahoo === false
+                    ? [["Yahoo", "off"] as [string, string]]
+                    : []),
                   ["EODHD key", status.providers.keys.eodhd ? "configured" : "not set"],
                   ["Twelve Data key", status.providers.keys.twelvedata ? "configured" : "not set"],
                   ...status.providers.health.map((h): [string, string] => [

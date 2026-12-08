@@ -12,11 +12,14 @@ import { getPublicConfig, getUserSettings } from "../../lib/api";
 import type { UserSettingsDTO } from "../../lib/types";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  // Only the demo flag is read here; a failure means "not a demo", which is
-  // the right answer for every instance that is not one.
+  // Only the demo and news flags are read here; a failure means "not a demo,
+  // with news", which is the right answer for a stock instance.
   let demo = false;
+  let news = true;
   try {
-    demo = (await getPublicConfig()).demo;
+    const config = await getPublicConfig();
+    demo = config.demo;
+    news = config.news && !demo;
   } catch {
     demo = false;
   }
@@ -62,7 +65,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       }}
     >
       <div className="flex h-screen">
-        <Sidebar demo={demo} />
+        <Sidebar news={news} />
         {/* Bottom padding below md clears the fixed tab bar plus the iPhone home
             indicator, so the last row of a page is never trapped underneath it. */}
         <main className="relative flex-1 overflow-y-auto py-7 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-7">
@@ -87,7 +90,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </DisplayCurrencyProvider>
         </main>
-        <MobileNav demo={demo} />
+        <MobileNav news={news} />
       </div>
     </MediaPrefsProvider>
   );

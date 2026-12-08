@@ -8,9 +8,13 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, refresh: vi.fn(), replace }),
 }));
 vi.mock("../../lib/api", () => ({
-  getPublicConfig: vi
-    .fn()
-    .mockResolvedValue({ allowSignup: true, hasAccounts: true, demo: false, mode: "open" }),
+  getPublicConfig: vi.fn().mockResolvedValue({
+    allowSignup: true,
+    hasAccounts: true,
+    demo: false,
+    news: true,
+    mode: "open",
+  }),
   enterDemo: vi.fn(),
 }));
 vi.mock("../../lib/auth-client", () => ({
@@ -27,6 +31,7 @@ beforeEach(() => {
     allowSignup: true,
     hasAccounts: true,
     demo: false,
+    news: true,
     mode: "open",
   });
   vi.mocked(authClient.signIn.email).mockResolvedValue({ error: null });
@@ -41,6 +46,7 @@ describe("SignInPage", () => {
       allowSignup: true,
       hasAccounts: false,
       demo: false,
+      news: true,
       mode: "open",
     });
 
@@ -64,6 +70,7 @@ describe("SignInPage", () => {
       allowSignup: false,
       hasAccounts: false,
       demo: false,
+      news: true,
       mode: "invite_only",
     });
 
@@ -122,6 +129,7 @@ describe("SignInPage", () => {
       allowSignup: false,
       hasAccounts: true,
       demo: false,
+      news: true,
       mode: "invite_only",
     });
     renderWithClient(<SignInPage />);
@@ -141,6 +149,7 @@ describe("SignInPage on the public demo", () => {
       allowSignup: false,
       hasAccounts: true,
       demo: true,
+      news: false,
       mode: "invite_only",
     });
     vi.mocked(api.enterDemo).mockResolvedValue(undefined);
@@ -159,6 +168,7 @@ describe("SignInPage on the public demo", () => {
       allowSignup: false,
       hasAccounts: true,
       demo: true,
+      news: false,
       demoOperator: "Example ApS, privacy@example.com",
       mode: "invite_only",
     });

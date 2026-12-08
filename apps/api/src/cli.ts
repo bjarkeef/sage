@@ -252,6 +252,14 @@ async function runDemoReset(): Promise<number> {
     );
     return 1;
   }
+  if (!env.YAHOO_ENABLED) {
+    // The seed is priced from Yahoo's history; the demo has no other source.
+    process.stderr.write(
+      "sage demo reset seeds the demo from Yahoo, and YAHOO_ENABLED=false forbids that. " +
+        "Nothing was changed.\n",
+    );
+    return 1;
+  }
   const { db, sql } = createDb(env.DATABASE_URL, 2);
   try {
     // The trades are priced from history back to 2022, in EUR. A demo box

@@ -9,6 +9,14 @@ release has them. Each entry is written for someone running Sage.
 
 ## [Unreleased]
 
+### Self-hosting
+
+- `YAHOO_ENABLED=false` switches Yahoo off entirely: no price fallback, no
+  company profiles, no news and no analyst ratings, and so no automatic
+  acceptance of Yahoo's EU consent form. It needs `MARKET_DATA_PROVIDER` set to
+  `eodhd` or `twelvedata`. News leaves the navigation, and Settings → System
+  shows Yahoo as off. See `docs/MARKET-DATA.md`, "Running without Yahoo".
+
 ## [1.0.0-beta.4] - 2026-12-08
 
 Sage now ships as published Docker images. Self-hosting is a compose file, a

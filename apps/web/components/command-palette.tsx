@@ -28,7 +28,7 @@ function assetHref(symbol: string, exchange: string): string {
   return `/asset/${encodeURIComponent(slug)}`;
 }
 
-export function CommandPalette({ demo = false }: { demo?: boolean }) {
+export function CommandPalette({ news = true }: { news?: boolean }) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = React.useState(false);
@@ -80,7 +80,7 @@ export function CommandPalette({ demo = false }: { demo?: boolean }) {
     const match = (...fields: string[]) =>
       q === "" || fields.some((f) => f.toLowerCase().includes(q));
 
-    const pages: PaletteItem[] = visibleNavGroups(demo)
+    const pages: PaletteItem[] = visibleNavGroups(news)
       .flatMap((g) => g.items)
       .filter((n) => match(n.label))
       .map((n) => ({ kind: "page", label: n.label, href: n.href, icon: n.icon }));
@@ -118,7 +118,7 @@ export function CommandPalette({ demo = false }: { demo?: boolean }) {
     if (found.length > 0) result.push({ label: "Instruments", items: found });
     if (actions.length > 0) result.push({ label: "Actions", items: actions });
     return result;
-  }, [query, positions, instruments, router, setTheme, resolvedTheme, demo]);
+  }, [query, positions, instruments, router, setTheme, resolvedTheme, news]);
 
   const flat = React.useMemo(() => groups.flatMap((g) => g.items), [groups]);
 

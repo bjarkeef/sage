@@ -21,7 +21,7 @@ import { SignOutButton } from "./sign-out-button";
  * as a sheet below `sm` and scrolls its own overflow, so the drawer needs no
  * geometry of its own.
  */
-export function MobileNav({ demo = false }: { demo?: boolean }) {
+export function MobileNav({ news = true }: { news?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   // One entry is current, the longest href that owns this path — see
@@ -70,7 +70,7 @@ export function MobileNav({ demo = false }: { demo?: boolean }) {
         <DialogContent>
           <DialogTitle>Menu</DialogTitle>
           <div className="mt-4 flex flex-col gap-4">
-            {visibleNavGroups(demo).map((group) => (
+            {visibleNavGroups(news).map((group) => (
               <div key={group.label ?? "primary"} className="flex flex-col gap-0.5">
                 {group.label && (
                   <div className="label-caps px-2.5 pb-1.5 text-muted-foreground/70">

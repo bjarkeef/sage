@@ -297,9 +297,10 @@ unofficial Yahoo client: broad coverage, no key, and it can break without
 warning. It did on 2026-08-09, when an upstream change blanked every price in
 the app. Official providers (EODHD, Twelve Data) are supported, but their free
 tiers are small enough that most setups still fall back to the unofficial
-path. **Read [`docs/MARKET-DATA.md`](./docs/MARKET-DATA.md) before you rely on
-it**, and before you open an instance to anyone but yourself. Sage is not
-affiliated with Yahoo.
+path. `YAHOO_ENABLED=false` turns Yahoo off entirely for a setup with a key
+that covers what you hold. **Read [`docs/MARKET-DATA.md`](./docs/MARKET-DATA.md)
+before you rely on it**, and before you open an instance to anyone but
+yourself. Sage is not affiliated with Yahoo.
 
 ## Contributing
 
