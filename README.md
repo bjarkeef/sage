@@ -37,7 +37,7 @@ your own Postgres. It leads with what a dividend investor actually watches, the
 income the book pays over the next twelve months, and measures performance the
 way it should be measured.
 
-**Status:** public beta, `v1.0.0-beta.2`. Every feature below is built and in
+**Status:** public beta, `v1.0.0-beta.3`. Every feature below is built and in
 daily use on the maintainer's own instance. Beta means the shape is settled and
 the arithmetic is tested, not that nothing will change.
 
@@ -255,7 +255,7 @@ apps/web            Next.js app
 packages/core       portfolio, dividend and performance maths (no I/O)
 packages/providers  market-data adapters behind a shared interface
 packages/ui         design-system primitives (see packages/ui/DESIGN.md)
-plugins/sage        Claude Code plugin: MCP connection + three skills
+plugins/sage        Claude Code plugin: three skills
 deploy/demo         the public demo: Caddy, nightly reset, setup script
 e2e                 Playwright journeys against a real API and database
 ```
