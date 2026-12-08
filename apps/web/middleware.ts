@@ -27,6 +27,6 @@ export const config = {
   // them on "Add to home screen" and may do so without the session cookie, so
   // gated they yield HTML and the install ends up unnamed and iconless.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|icon-192.png|icon-512.png|apple-icon.png|api).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|icon-192.png|icon-512.png|apple-icon.png|runtime-config\\.js|api).*)",
   ],
 };

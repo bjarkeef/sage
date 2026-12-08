@@ -18,6 +18,7 @@ import { invalidateFor } from "@/lib/query/invalidation";
 import { qk } from "@/lib/query/keys";
 import type { OverviewPrefs } from "@/lib/types";
 import { authClient } from "@/lib/auth-client";
+import { runtimeConfig } from "@/lib/runtime-config";
 import { ExportSection } from "@/components/export-section";
 import { AgentAccessSection } from "@/components/agent-access-section";
 import { SystemSection } from "./system-section";
@@ -258,7 +259,7 @@ export default function SettingsPage() {
     }
   }
 
-  const defaultLogoKey = process.env.NEXT_PUBLIC_LOGO_DEV_TOKEN || null;
+  const defaultLogoKey = runtimeConfig().logoDevToken;
   const nameDirty = nameDraft.trim().length > 0 && nameDraft.trim() !== (settings?.name ?? "");
 
   async function handleSaveName() {

@@ -2,6 +2,7 @@ import "./globals.css";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@sage/ui";
+import Script from "next/script";
 import { Providers } from "./providers";
 
 const geistDisplay = Geist({
@@ -57,6 +58,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${geistDisplay.variable} ${geistBody.variable} ${geistMono.variable}`}
     >
       <body className="h-screen overflow-hidden bg-background font-body text-foreground antialiased">
+        {/* The API URL and the default logo key, read from the server's
+            environment at run time so one published image serves any address.
+            beforeInteractive puts it ahead of every app chunk, so the auth
+            client and the first fetch already see it. lib/runtime-config.ts. */}
+        <Script src="/runtime-config.js" strategy="beforeInteractive" />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <Providers>{children}</Providers>
         </ThemeProvider>

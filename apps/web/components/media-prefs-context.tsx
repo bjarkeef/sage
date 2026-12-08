@@ -4,6 +4,7 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getUserSettings } from "../lib/api";
 import { qk } from "../lib/query/keys";
+import { runtimeConfig } from "../lib/runtime-config";
 
 /**
  * Whether this user's browser may ask a third party about a holding.
@@ -34,7 +35,7 @@ const MediaPrefsContext = React.createContext<MediaPrefs>({
 });
 
 export function resolveMediaPrefs(s: MediaSettings): MediaPrefs {
-  const token = s.logoDevToken || process.env.NEXT_PUBLIC_LOGO_DEV_TOKEN || null;
+  const token = s.logoDevToken || runtimeConfig().logoDevToken;
   return {
     logoToken: s.showCompanyLogos ? token : null,
     newsThumbnails: s.showNewsThumbnails,
