@@ -28,15 +28,5 @@
         }
       ]
     }
-  ],
-  "packages": [
-    {
-      "registryType": "oci",
-      "identifier": "ghcr.io/bjarkeef/sage-api:1.0.0-beta.3",
-      "transport": {
-        "type": "streamable-http",
-        "url": "http://localhost:3001/mcp"
-      }
-    }
   ]
 }

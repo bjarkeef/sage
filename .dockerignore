@@ -3,8 +3,12 @@ node_modules
 dist
 .git
 .gitignore
-*.env
-.env*
+# Every depth, not just the root: a bare `.env*` in .dockerignore only matches
+# at the top of the context. CI writes deploy/.env for the smoke test between
+# building the images and pushing them, and a secret in the context would also
+# be one step from a layer.
+**/*.env
+**/.env*
 !.env.example
 docs/superpowers
 .superpowers

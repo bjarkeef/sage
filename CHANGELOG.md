@@ -12,7 +12,7 @@ here.
 
 ### Self-hosting
 
-- Published Docker images for amd64 and arm64:
+- Published Docker images for amd64 and arm64, from this release on:
   `ghcr.io/bjarkeef/sage-api` and `ghcr.io/bjarkeef/sage-web`, tagged with the
   release version, `latest` and `edge` (main). `deploy/compose.yml` runs them
   with Postgres, so self-hosting no longer needs a clone or a build. Each

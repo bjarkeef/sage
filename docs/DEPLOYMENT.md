@@ -95,9 +95,10 @@ comment by hand before merging.
 
 ### From the published images (no clone, no build)
 
-Every release is published to GitHub Container Registry for amd64 and arm64
-(a Raspberry Pi 4 or 5 on a 64-bit OS, an Apple Silicon Mac, an ARM VPS):
-`ghcr.io/bjarkeef/sage-api` and `ghcr.io/bjarkeef/sage-web`.
+Releases from 1.0.0-beta.4 on are published to GitHub Container Registry for
+amd64 and arm64 (a Raspberry Pi 4 or 5 on a 64-bit OS, an Apple Silicon Mac,
+an ARM VPS): `ghcr.io/bjarkeef/sage-api` and `ghcr.io/bjarkeef/sage-web`.
+Earlier releases have no images; run those from source.
 `deploy/compose.yml` runs them with Postgres:
 
 ```bash
@@ -132,8 +133,9 @@ Each image is built and smoke-tested on its own architecture before it is
 tagged (`.github/workflows/docker.yml`): the stack starts from this compose
 file, signs up a user, runs the recovery CLI, and checks the containers run as
 an unprivileged user and stop cleanly. The API image is labelled for the
-[MCP Registry](https://registry.modelcontextprotocol.io) (`server.json` at the
-repository root); see [MCP.md](MCP.md) for connecting an assistant.
+[MCP Registry](https://registry.modelcontextprotocol.io), which `server.json`
+at the repository root describes Sage for; see [MCP.md](MCP.md) for connecting
+an assistant.
 
 ### From source
 
