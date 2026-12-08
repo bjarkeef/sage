@@ -41,16 +41,21 @@ and we can talk about the change instead.
 
 ## Development
 
-See `README.md` and `docs/DEPLOYMENT.md`.
+You need Node 22 or later, Docker (for Postgres, in development and in the
+test suite), and pnpm, which `corepack enable` provides at the version the
+repository pins.
 
 ```bash
 corepack enable
 pnpm install
 cp apps/api/.env.example apps/api/.env   # set BETTER_AUTH_SECRET
-pnpm dev
+pnpm dev     # Postgres in Docker, API on :3001, web on :3000
 pnpm check   # lint + typecheck + format
 pnpm test
 ```
+
+`curl localhost:3001/health` answers `{"status":"ok"}` once the API is up. A
+503 means it is running without a database.
 
 ### Signing in to your dev instance without typing a password
 
@@ -114,7 +119,10 @@ check` does not run tests, so run both.
   listing); the `sage-hygiene/no-identifying-tickers` lint rule enforces this
   for suffixed symbols, and the rest is on you.
 - User-facing changes get a line in [`CHANGELOG.md`](./CHANGELOG.md) under
-  **Unreleased**.
+  **Unreleased**, in the section it belongs to. Write it for someone running
+  Sage, not for someone reading the diff.
+- If the change alters a setting, a command or a behaviour the docs describe,
+  update the doc in the same pull request.
 
 ## Scope
 

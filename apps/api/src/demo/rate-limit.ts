@@ -39,11 +39,11 @@ export function clientAddress(c: Context, trustProxy: boolean): string {
 /**
  * A fixed-window, in-memory request limit per client address.
  *
- * For the public demo only. Several of its routes take any symbol and ask the
- * market-data provider about it, so without a limit the demo is a free proxy
- * to Yahoo — and Yahoo's answer to abuse is to stop answering this server,
- * which breaks the demo for everyone. Nothing is persisted: counts live in
- * memory and vanish with their window.
+ * For the public demo only. The demo never asks a market-data provider
+ * anything on a visitor's behalf (see offline-provider.ts), so this is not
+ * about provider quotas: it caps the database work one client can cause on a
+ * server every visitor shares. Nothing is persisted: counts live in memory and
+ * vanish with their window.
  */
 export function rateLimit(opts: RateLimitOptions): MiddlewareHandler {
   const now = opts.now ?? Date.now;

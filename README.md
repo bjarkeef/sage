@@ -73,12 +73,16 @@ addresses. The holdings are fictional, and nothing on it is financial advice.
 
 ### Self-host with Docker Compose
 
-Published images for amd64 and arm64, no clone or build:
+Published images for amd64 and arm64, no clone or build. Set `v` to the
+newest version on the [releases page](https://github.com/bjarkeef/sage/releases);
+the compose file, the settings and the images all come from that release:
 
 ```bash
 mkdir sage && cd sage
-curl -fsSLO https://raw.githubusercontent.com/bjarkeef/sage/main/deploy/compose.yml
-curl -fsSL https://raw.githubusercontent.com/bjarkeef/sage/main/.env.example -o .env
+v=1.0.0-beta.4
+curl -fsSLO "https://raw.githubusercontent.com/bjarkeef/sage/v$v/deploy/compose.yml"
+curl -fsSL "https://raw.githubusercontent.com/bjarkeef/sage/v$v/.env.example" -o .env
+echo "SAGE_VERSION=$v" >> .env
 # set BETTER_AUTH_SECRET in .env: openssl rand -hex 32
 docker compose up -d
 ```
@@ -87,8 +91,9 @@ Or from source: clone the repository, `cp .env.example .env`, set the secret,
 and `docker compose up -d --build`.
 
 Open http://localhost:3000, create your account, then set
-`ALLOW_SIGNUP=false` to keep the instance to yourself. Details, backups and
-reverse-proxy setups: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+`ALLOW_SIGNUP=false` in `.env` and run `docker compose up -d` again to keep the
+instance to yourself. Upgrades, the database password, phone access, backups
+and running on a rented server: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
 Forgotten your password? Sage sends no email, so recovery runs from a shell:
 `docker compose exec -it api sage reset-password`. See
@@ -212,9 +217,11 @@ Agent access**. Sage shows the `claude mcp add` command that connects Claude
 Code to it, and the plugin adds skills on top:
 
 ```text
-/plugin marketplace add bjarkeef/sage
-/plugin install sage-portfolio@sage
+/plugin install sage-portfolio --marketplace bjarkeef/sage
 ```
+
+(On Claude Code older than 2.1.275, run `/plugin marketplace add bjarkeef/sage`
+first, then `/plugin install sage-portfolio@sage`.)
 
 The skills are a dividend review, a portfolio checkup and
 a yearly income statement. Seven tools cover holdings, dividend income and
@@ -252,8 +259,8 @@ flowchart LR
 | Data      | PostgreSQL 16 with Drizzle ORM and versioned SQL migrations                                |
 | Core      | Pure TypeScript portfolio, dividend and return maths on `decimal.js`, no I/O               |
 | Providers | Pluggable adapters behind one interface: Yahoo, EODHD, Twelve Data, ECB rates              |
-| Tooling   | pnpm workspaces, Turborepo, Vitest, Playwright, ESLint, Prettier, Changesets               |
-| Ship      | Docker Compose for self-hosting, Caddy and a systemd timer for the public demo             |
+| Tooling   | pnpm workspaces, Turborepo, Vitest, Playwright, ESLint, Prettier                           |
+| Ship      | Multi-arch images on GHCR, Docker Compose, and Caddy with a systemd timer for the demo     |
 
 ```text
 apps/api            Hono API, auth, importers, MCP server, `sage` CLI
@@ -262,6 +269,7 @@ packages/core       portfolio, dividend and performance maths (no I/O)
 packages/providers  market-data adapters behind a shared interface
 packages/ui         design-system primitives (see packages/ui/DESIGN.md)
 plugins/sage        Claude Code plugin: three skills
+deploy/compose.yml  self-hosting from the published images
 deploy/demo         the public demo: Caddy, nightly reset, setup script
 e2e                 Playwright journeys against a real API and database
 ```
@@ -290,7 +298,8 @@ warning. It did on 2026-08-09, when an upstream change blanked every price in
 the app. Official providers (EODHD, Twelve Data) are supported, but their free
 tiers are small enough that most setups still fall back to the unofficial
 path. **Read [`docs/MARKET-DATA.md`](./docs/MARKET-DATA.md) before you rely on
-it.**
+it**, and before you open an instance to anyone but yourself. Sage is not
+affiliated with Yahoo.
 
 ## Contributing
 
