@@ -5,10 +5,7 @@ packages:
   - "tooling/*"
   - "e2e"
 
-# better-call's zod peer is optional; without a pin pnpm may re-resolve it to
-# zod@4 (present transitively), which breaks better-auth's type exports.
 overrides:
-  "better-call>zod": ^3
   # nwsapi is jsdom's CSS selector engine, so it decides what every
   # testing-library query matches. 2.2.26 makes interaction tests hang rather
   # than fail: five suites went from milliseconds to timing out at 5s each
@@ -33,8 +30,7 @@ allowBuilds:
 catalog:
   "@changesets/cli": ^2
   "@eslint/js": ^9
-  # The /mcp endpoint. Its zod peer accepts ^3.25, which is what the catalog's
-  # zod ^3 resolves to, so it does not disturb the better-call>zod pin below.
+  # The /mcp endpoint. Its zod peer accepts ^3.25 || ^4.0.
   "@modelcontextprotocol/sdk": ^1.32.2
   "@next/eslint-plugin-next": ^16
   # Floor, not just a lockfile pin: <1.19.15 is path traversal in `serveStatic`
@@ -129,9 +125,14 @@ catalog:
   turbo: ^2
   typescript: ^5
   typescript-eslint: ^8
-  vitest: ^3
+  # Floor: <4.1.12 carries path traversal and mock code injection in the
+  # vitest server, and vitest 3 pulls tinypool <2.1.2 (prototype pollution to
+  # RCE). Test tooling only, but a public repo should not resolve to it.
+  vitest: ^4.1.12
   yahoo-finance2: ^4.0.2
-  zod: ^3
+  # Floor: <4.6.6 can exhaust memory validating oversized input. On 4, the
+  # old better-call>zod ^3 override is gone: better-call's peer is zod ^4.
+  zod: ^4.6.6
 
 minimumReleaseAgeExclude:
   - yahoo-finance2@4.0.2

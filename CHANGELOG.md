@@ -10,28 +10,95 @@ here.
 
 ## [Unreleased]
 
-### Added
+## [1.0.0-beta.3] - 2026-12-08
 
-- Ask your portfolio from Claude and other AI assistants. Sage now serves a
-  read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint
-  at `/mcp`, with tools for holdings, dividend income and payments,
-  performance, diversification, your goal and transactions. Create a token
-  under Settings → Agent access; access is off until you do. A Claude Code
-  plugin in this repository adds the connection and three skills. See
+Sage learns to talk to AI assistants, gets a public demo you can open without
+installing anything, and takes a third pass over the dividend arithmetic
+against a real book. The asset page and the overview were rebuilt around the
+questions they are opened to answer.
+
+### Ask your portfolio
+
+- Sage now serves a read-only
+  [Model Context Protocol](https://modelcontextprotocol.io) endpoint at `/mcp`,
+  with tools for holdings, dividend income and payments, performance,
+  diversification, your goal and transactions. Create a token under
+  Settings → Agent access; access is off until you do. Settings shows the
+  `claude mcp add` command that connects Claude Code, and the `sage-portfolio`
+  plugin in this repository adds three skills on top: a dividend review, a
+  portfolio checkup and a yearly income statement. See
   [`docs/MCP.md`](./docs/MCP.md), including what an assistant's provider gets
   to see.
-- Database tests can run against an existing Postgres server instead of a
-  Docker container: set `TEST_POSTGRES_URI` to an admin connection string.
-- A public demo mode. `DEMO_MODE=true` serves one shared, read-only account
-  with an invented portfolio, entered with a single button: every write and
-  every account-changing sign-in endpoint is refused at the server, visitors
-  are rate-limited, and no visitor IP addresses are stored. `sage demo reset`
-  builds the portfolio from real prices and dividends, and `deploy/demo/` runs
-  it behind Caddy with a nightly reset. See "Running a public demo" in
+
+### A public demo
+
+- [demo.trysage.eu](https://demo.trysage.eu) runs Sage on an invented
+  portfolio. `DEMO_MODE=true` serves one shared, read-only account entered
+  with a single button: every write and every account-changing sign-in
+  endpoint is refused at the server, visitors are rate-limited, and no
+  visitor IP addresses are stored. `sage demo reset` builds the portfolio from
+  real prices and dividends, and `deploy/demo/` runs it behind Caddy with a
+  nightly reset. See "Running a public demo" in
   [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+
+### The overview and the asset page
+
+- The overview leads with an income tape: every payment received, confirmed
+  and forecast on one axis, which pans, zooms to a range and focuses a single
+  payer, with a year ribbon showing income growing year by year.
+- The asset page opens with four answers: what the holding pays, how the
+  position is doing, whether to buy more, and what it is. Provider figures
+  carry their dates, and a zero or a non-number from a provider is no longer
+  shown as a fact.
+- The dividends calendar shows three full years ahead, from a schedule that
+  grows each anniversary. Forward growth is capped at 10% a year.
+- The asset page's yield range states the span it actually covers, instead
+  of always claiming five years.
+- An account with nothing in it gets one welcome, not four invitations to
+  import.
+- Pages that scrolled sideways on a phone or tablet no longer do.
+
+### Dividends
+
+- A dividend the broker booked at its ex-date counts once. The reconciler,
+  imports and the forecast recognise it, and the auto-added copies it already
+  covers are removed. A broker's ex-date a day or two before the provider's,
+  or a booking weeks after the estimated pay date, still names the same
+  payment.
+- The repair for duplicates removes only rows Sage added itself, never a
+  broker booking an import adopted.
+- The next twelve months count the dividends whose cash lands in them. A
+  monthly payer projects twelve payments a year, not sometimes thirteen.
+- A fund the provider labels EUR but the broker books in USD gets its
+  dividends in USD.
+- Reinvested interest, as Snowball records it, is a payment and the buy it
+  paid for, so it reads as income and its units carry a cost.
+
+### Numbers
+
+- The time-weighted return counts a dividend at what reached you, net of the
+  tax withheld.
+- An asset's cost includes its buy fees, as the holdings page already did.
+- A holding that split twice states the multiplier it was actually scaled by,
+  and a split that could not be checked names its real reason instead of
+  always the same one.
+- A decimal comma is read as a decimal in every amount field.
+
+### Providers and setup
+
+- Twelve Data is a market data provider: `MARKET_DATA_PROVIDER=twelvedata`
+  with `TWELVEDATA_API_KEY`. Requests beyond the plan's per-minute credits
+  fall through to Yahoo instead of being sent.
+- Every market-data request gives up after thirty seconds instead of hanging a
+  refresh, and a custom holding is never sent to the news and ratings
+  provider.
+- A setting left blank in `.env` takes its default instead of stopping
+  startup.
 - `AUTH_COOKIE_DOMAIN`, for running the API on a subdomain of the web app's
   host (`sage.example.com` and `api.sage.example.com`). Without it the web app
   cannot see the session cookie the API sets.
+- Database tests can run against an existing Postgres server instead of a
+  Docker container: set `TEST_POSTGRES_URI` to an admin connection string.
 
 ### Changed
 
@@ -39,6 +106,10 @@ here.
   Settings → Privacy, off for every account. If you built with
   `NEXT_PUBLIC_LOGO_DEV_TOKEN`, logos will show initials after upgrading
   until each user turns them on; the variable now only supplies a default key.
+- The 400 responses for invalid transactions and import mappings list zod 4
+  issues: codes follow zod 4 (an enum miss is `invalid_value`, not
+  `invalid_enum_value`) and issues no longer carry `received`. Anything that
+  reads the `issues` array should check its codes.
 
 ### Fixed
 
@@ -46,13 +117,13 @@ here.
 
 ### Security
 
-- Dependencies updated to clear every critical advisory in the production
-  dependency tree, including remote code execution in Next.js image
-  optimization and `use cache` (now 16.4.6), and OAuth sign-in-as-another-user
-  in better-auth (now 1.7.29; Sage configures no OAuth provider). Hono is now
-  4.13.23. Self-hosters should rebuild their images. The API runs migration
-  0032 on start, which drops the `account.issuer` column that better-auth
-  1.7.0–1.7.2 required and later versions removed.
+- Dependencies updated to clear every critical and high advisory, including
+  remote code execution in Next.js image optimization and `use cache` (now
+  16.4.6), OAuth sign-in-as-another-user in better-auth (now 1.7.29; Sage
+  configures no OAuth provider) and memory exhaustion in zod (now 4.6.7).
+  Hono is now 4.13.23. Self-hosters should rebuild their images. The API runs
+  migration 0032 on start, which drops the `account.issuer` column that
+  better-auth 1.7.0–1.7.2 required and later versions removed.
 
 ### Removed
 
@@ -211,5 +282,6 @@ First public release.
 - Sage records and measures; it does not advise. See
   [`docs/DISCLAIMER.md`](./docs/DISCLAIMER.md).
 
+[1.0.0-beta.3]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.1

@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import type { GlobalSetupContext } from "vitest/node";
+import type { TestProject } from "vitest/node";
 import { createDb } from "../db/client";
 import { runMigrations } from "../db/migrate";
 import { TEMPLATE_DB, uriWithDatabase } from "./template";
@@ -24,9 +24,9 @@ let container: StartedPostgreSqlContainer | undefined;
  *  database inside it. Test files then clone that template per suite
  *  (see `withTestDb`), which costs ~46ms instead of the ~2.1s a fresh
  *  container plus migrations used to cost each time. */
-export async function setup({ provide }: GlobalSetupContext): Promise<void> {
+export async function setup(project: TestProject): Promise<void> {
   if (process.env.SKIP_DB_TESTS === "1") {
-    provide("postgresUri", "");
+    project.provide("postgresUri", "");
     return;
   }
 
@@ -54,7 +54,7 @@ export async function setup({ provide }: GlobalSetupContext): Promise<void> {
   await runMigrations(template.db, MIGRATIONS_FOLDER);
   await template.sql.end();
 
-  provide("postgresUri", adminUri);
+  project.provide("postgresUri", adminUri);
 }
 
 export async function teardown(): Promise<void> {

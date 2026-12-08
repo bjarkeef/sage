@@ -70,6 +70,7 @@ const fundamentalsGeneralSchema = z.object({
   FullTimeEmployees: z.number().nullable().optional(),
   Officers: z
     .record(
+      z.string(),
       z.object({
         Name: z.string().optional(),
         Title: z.string().optional(),
