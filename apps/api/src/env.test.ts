@@ -58,7 +58,25 @@ describe("parseEnv", () => {
   });
 
   it("throws when DATABASE_URL is missing", () => {
-    expect(() => parseEnv({ ...base, DATABASE_URL: undefined })).toThrow(/DATABASE_URL/);
+    expect(() => parseEnv({ ...base, DATABASE_URL: undefined })).toThrow(/DATABASE_URL: Required/);
+  });
+
+  it("names the value an enum setting refused", () => {
+    expect(() => parseEnv({ ...base, ALLOW_SIGNUP: "yes" })).toThrow(
+      /ALLOW_SIGNUP: Invalid value 'yes'\. Expected .*'false'/,
+    );
+  });
+
+  it("never echoes a rejected secret", () => {
+    const secret = "too-short-to-be-a-secret";
+    let message = "";
+    try {
+      parseEnv({ ...base, BETTER_AUTH_SECRET: secret });
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toMatch(/BETTER_AUTH_SECRET/);
+    expect(message).not.toContain(secret);
   });
 
   it("throws when EODHD_API_TOKEN is missing and provider is eodhd", () => {

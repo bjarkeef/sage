@@ -52,6 +52,10 @@ questions they are opened to answer.
   shown as a fact.
 - The dividends calendar shows three full years ahead, from a schedule that
   grows each anniversary. Forward growth is capped at 10% a year.
+- The asset page's yield range states the span it actually covers, instead
+  of always claiming five years.
+- An account with nothing in it gets one welcome, not four invitations to
+  import.
 - Pages that scrolled sideways on a phone or tablet no longer do.
 
 ### Dividends
@@ -75,7 +79,9 @@ questions they are opened to answer.
 - The time-weighted return counts a dividend at what reached you, net of the
   tax withheld.
 - An asset's cost includes its buy fees, as the holdings page already did.
-- A holding that split twice states the multiplier it was actually scaled by.
+- A holding that split twice states the multiplier it was actually scaled by,
+  and a split that could not be checked names its real reason instead of
+  always the same one.
 - A decimal comma is read as a decimal in every amount field.
 
 ### Providers and setup
@@ -100,6 +106,10 @@ questions they are opened to answer.
   Settings → Privacy, off for every account. If you built with
   `NEXT_PUBLIC_LOGO_DEV_TOKEN`, logos will show initials after upgrading
   until each user turns them on; the variable now only supplies a default key.
+- The 400 responses for invalid transactions and import mappings list zod 4
+  issues: codes follow zod 4 (an enum miss is `invalid_value`, not
+  `invalid_enum_value`) and issues no longer carry `received`. Anything that
+  reads the `issues` array should check its codes.
 
 ### Fixed
 

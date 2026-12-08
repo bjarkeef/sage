@@ -169,14 +169,31 @@ function withoutBlanks(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   );
 }
 
+/**
+ * Zod 4's stock messages read worse in a startup log than zod 3's did: a
+ * missing variable became "Invalid input: expected string, received undefined"
+ * and a bad enum value stopped naming the value. Restore both.
+ */
+function describeIssue(issue: z.core.$ZodIssue): string {
+  if (issue.code === "invalid_type" && issue.input === undefined) return "Required";
+  if (issue.code === "invalid_value") {
+    const allowed = issue.values.map((v) => `'${String(v)}'`).join(" | ");
+    return `Invalid value '${String(issue.input)}'. Expected ${allowed}`;
+  }
+  return issue.message;
+}
+
 /** Validate a set of environment variables, returning typed config.
  *  Throws an aggregated, readable error if validation fails. Defaults to
  *  `process.env`; pass an explicit source in tests. */
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const result = EnvSchema.safeParse(withoutBlanks(source));
+  // `reportInput` puts each rejected value on its issue, so an enum can name
+  // what it refused. Only `describeIssue` reads it, and only for enum misses:
+  // a too-short BETTER_AUTH_SECRET must never be echoed into a startup log.
+  const result = EnvSchema.safeParse(withoutBlanks(source), { reportInput: true });
   if (!result.success) {
     const issues = result.error.issues
-      .map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`)
+      .map((i) => `  - ${i.path.join(".") || "(root)"}: ${describeIssue(i)}`)
       .join("\n");
     throw new Error(`Invalid environment configuration:\n${issues}`);
   }
