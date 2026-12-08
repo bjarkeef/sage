@@ -88,7 +88,7 @@ function createMarketDataProvider(env: Env, health: ProviderHealthRegistry): IMa
 
 async function main() {
   const env = parseEnv();
-  const { db } = createDb(env.DATABASE_URL);
+  const { db, sql } = createDb(env.DATABASE_URL);
   const auth = createAuth(db, env);
   await runMigrations(db, MIGRATIONS_FOLDER);
   await expireAllReconciliations(db);
@@ -158,7 +158,7 @@ async function main() {
     ? undefined
     : new CustomIntelGuard((symbol) => isCustomSymbol(db, symbol), new YahooFinanceProvider());
 
-  serve({
+  const server = serve({
     fetch: createApp(
       db,
       provider,
@@ -196,6 +196,24 @@ async function main() {
   console.log(
     `api listening on http://localhost:${env.PORT} [${env.MARKET_DATA_PROVIDER}${enrichLabel}; ${signupLabel}]`,
   );
+
+  // In a container this process is PID 1, and the kernel gives PID 1 no
+  // default action for SIGTERM: without a handler `docker stop` waits out its
+  // whole timeout and then SIGKILLs, possibly mid-write. Stop taking requests,
+  // let the ones in flight finish, close the pool, and exit. A connection that
+  // will not close (a held-open stream) does not get to block the stop.
+  let stopping = false;
+  const shutdown = (signal: NodeJS.Signals) => {
+    if (stopping) return;
+    stopping = true;
+    console.log(`${signal} received, shutting down`);
+    setTimeout(() => process.exit(0), 8_000).unref();
+    server.close(() => {
+      void sql.end({ timeout: 5 }).finally(() => process.exit(0));
+    });
+  };
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
 }
 
 main().catch((err) => {

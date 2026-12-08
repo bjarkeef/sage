@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
  *  shipped .env.example: a guard is only worth having if it fails when someone
  *  edits the actual file. */
 const compose = readFileSync(new URL("../../../docker-compose.yml", import.meta.url), "utf8");
+/** The same stack from the published images (deploy/compose.yml). */
+const published = readFileSync(new URL("../../../deploy/compose.yml", import.meta.url), "utf8");
 
 /** Everything under `services:` and before the next top-level key — without
  *  the bound, the trailing `volumes:` block's entries parse as services. */
@@ -51,52 +53,44 @@ describe("docker-compose", () => {
     expect(compose).not.toMatch(/^\s*restart:\s*always$/m);
   });
 
-  // Next freezes NEXT_PUBLIC_* into the browser bundle at build time, so a
-  // value supplied only as a runtime `environment:` entry never reaches the
-  // client — it silently keeps whatever was inlined during the build. That is
-  // how `NEXT_PUBLIC_SAGE_API_URL` shipped: compose set it at runtime, the
-  // Dockerfile never declared it, and every install not on localhost loaded
-  // the page and then failed every request against the baked-in localhost
-  // fallback, sign-up included. Nothing failed loudly.
-  //
-  // Asserted against the variables the web app actually reads rather than a
-  // hardcoded list, so the next one added is covered without editing this test.
-  it("passes every NEXT_PUBLIC_* the web app reads as a build arg", () => {
-    const used = new Set<string>();
+  // Next freezes NEXT_PUBLIC_* into the browser bundle at build time. That is
+  // how `NEXT_PUBLIC_SAGE_API_URL` once shipped broken: compose set it at
+  // runtime, the Dockerfile never declared it, and every install not on
+  // localhost loaded the page and then failed every request. A published image
+  // cannot have it built in at all, so the web app now reads both values at
+  // run time (apps/web/lib/runtime-config.ts). The guard is that nothing reads
+  // one the old way: a literal `process.env.NEXT_PUBLIC_*` anywhere else in
+  // the web app would be frozen at whatever CI built with.
+  it("reads every NEXT_PUBLIC_* in the web app through the runtime config", () => {
+    const offenders: string[] = [];
+    let runtimeModuleReads = 0;
     const walk = (dir: URL) => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         if (/^(node_modules|\.next|dist|coverage)$/.test(entry.name)) continue;
         const child = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, dir);
         if (entry.isDirectory()) walk(child);
-        else if (/\.(ts|tsx)$/.test(entry.name)) {
-          for (const m of readFileSync(child, "utf8").matchAll(
-            /process\.env\.(NEXT_PUBLIC_\w+)/g,
-          )) {
-            used.add(m[1]!);
-          }
+        else if (/\.(ts|tsx)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
+          const reads = readFileSync(child, "utf8").match(/process\.env\.NEXT_PUBLIC_\w+/g) ?? [];
+          if (child.pathname.endsWith("/lib/runtime-config.ts")) runtimeModuleReads += reads.length;
+          else if (reads.length > 0) offenders.push(`${child.pathname}: ${reads.join(", ")}`);
         }
       }
     };
     walk(new URL("../../../apps/web/", import.meta.url));
 
     // A guard that asserts nothing is worse than no guard: if the scan finds
-    // nothing, the walk broke rather than the app being clean.
-    expect(used.size).toBeGreaterThan(0);
+    // nothing even in the module that owns these, the walk broke.
+    expect(runtimeModuleReads).toBeGreaterThan(0);
+    expect(offenders, "read these through runtimeConfig() instead").toEqual([]);
+  });
 
-    const dockerfile = readFileSync(
-      new URL("../../../apps/web/Dockerfile", import.meta.url),
-      "utf8",
-    );
-    const webArgs = serviceBlock(compose, "web");
-
-    for (const name of [...used].sort()) {
-      expect(
-        dockerfile,
-        `${name} is read by the browser but has no ARG in apps/web/Dockerfile`,
-      ).toMatch(new RegExp(`^ARG ${name}\\b`, "m"));
-      expect(webArgs, `${name} is not passed under the web service's build.args`).toMatch(
-        new RegExp(`^\\s*${name}:`, "m"),
-      );
+  it("passes the browser's settings to the web container at run time", () => {
+    for (const file of [compose, published]) {
+      const web = serviceBlock(file, "web");
+      expect(web).toMatch(/^\s*NEXT_PUBLIC_SAGE_API_URL:/m);
+      expect(web).toMatch(/^\s*NEXT_PUBLIC_LOGO_DEV_TOKEN:/m);
+      // A build arg would now be dead weight that reads as if it mattered.
+      expect(web).not.toMatch(/^\s*args:/m);
     }
   });
 
@@ -110,5 +104,42 @@ describe("docker-compose", () => {
     const dbBlock = serviceBlock(compose, "db");
     expect(dbBlock).toMatch(/"127\.0\.0\.1:\$\{POSTGRES_PORT:-5432\}:5432"/);
     expect(dbBlock).not.toMatch(/^\s*-\s*"?\d+:5432"?\s*$/m);
+  });
+});
+
+describe("deploy/compose.yml (published images)", () => {
+  // The two files describe one stack, one built and one pulled. Where they
+  // differ, a self-hoster's experience depends on which README line they
+  // followed; these are the properties neither may lose.
+  it("declares the same services as the source build", () => {
+    expect(serviceNames(published).sort()).toEqual(serviceNames(compose).sort());
+  });
+
+  it("restarts every service", () => {
+    for (const name of serviceNames(published)) {
+      expect(serviceBlock(published, name), `service "${name}" has no restart policy`).toMatch(
+        /^\s*restart:\s*unless-stopped$/m,
+      );
+    }
+  });
+
+  it("keeps Postgres bound to loopback", () => {
+    expect(serviceBlock(published, "db")).toMatch(/"127\.0\.0\.1:\$\{POSTGRES_PORT:-5432\}:5432"/);
+  });
+
+  it("pulls images rather than building them", () => {
+    expect(published).not.toMatch(/^\s*build:/m);
+    expect(serviceBlock(published, "api")).toMatch(
+      /^\s*image: .*-api:\$\{SAGE_VERSION:-latest\}$/m,
+    );
+    expect(serviceBlock(published, "web")).toMatch(
+      /^\s*image: .*-web:\$\{SAGE_VERSION:-latest\}$/m,
+    );
+  });
+
+  it("gives the api the same environment as the source build", () => {
+    const keys = (yaml: string) =>
+      [...serviceBlock(yaml, "api").matchAll(/^ {6}([A-Z_]+):/gm)].map((m) => m[1]).sort();
+    expect(keys(published)).toEqual(keys(compose));
   });
 });

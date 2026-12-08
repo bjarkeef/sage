@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bjarkeef/sage",
+  "title": "Sage",
+  "description": "Read-only MCP for your self-hosted Sage: holdings, dividends, performance, diversification.",
+  "repository": {
+    "url": "https://github.com/bjarkeef/sage",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/bjarkeef/sage/blob/main/docs/MCP.md",
+  "version": "1.0.0-beta.3",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://{sage_api_host}/mcp",
+      "variables": {
+        "sage_api_host": {
+          "description": "Your Sage API's public host, with a port if it has one (e.g. api.sage.example.com). Over HTTPS: see docs/DEPLOYMENT.md",
+          "isRequired": true
+        }
+      },
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer followed by a token from Settings → Agent access in your Sage",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/bjarkeef/sage-api:1.0.0-beta.3",
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://localhost:3001/mcp"
+      }
+    }
+  ]
+}
