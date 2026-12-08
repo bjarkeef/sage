@@ -199,10 +199,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Outside the checkout: anything written under the workspace is in the
+      # build context, which changes the COPY . . layer and so the digest. A
+      # `tested/` directory here once made every push fail the check below.
       - uses: actions/download-artifact@v4
         with:
           name: tested-${{ matrix.arch }}
-          path: tested
+          path: ${{ runner.temp }}/tested
 
       - name: Version labels
         id: meta
@@ -257,6 +260,7 @@ jobs:
       # A pushed digest is not tagged by anything until the publish job runs,
       # so failing here leaves nothing a user could pull.
       - name: Check the pushed images are the tested ones
+        working-directory: ${{ runner.temp }}
         env:
           API_ID: ${{ steps.push-api.outputs.digest }}
           WEB_ID: ${{ steps.push-web.outputs.digest }}
