@@ -9,6 +9,12 @@ release has them. Each entry is written for someone running Sage.
 
 ## [Unreleased]
 
+## [1.0.0-beta.4] - 2026-12-08
+
+Sage now ships as published Docker images. Self-hosting is a compose file, a
+settings file and `docker compose up -d`, on amd64 or arm64, with no clone and
+no build, and the deployment docs were rewritten around that.
+
 ### Self-hosting
 
 - Published Docker images for amd64 and arm64, from this release on:
@@ -313,7 +319,8 @@ before this release. The log starts here.
 - Sage records and measures; it does not advise. See
   [`docs/DISCLAIMER.md`](./docs/DISCLAIMER.md).
 
-[Unreleased]: https://github.com/bjarkeef/sage/compare/v1.0.0-beta.3...HEAD
+[Unreleased]: https://github.com/bjarkeef/sage/compare/v1.0.0-beta.4...HEAD
+[1.0.0-beta.4]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.4
 [1.0.0-beta.3]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.1

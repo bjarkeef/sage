@@ -37,7 +37,7 @@ your own Postgres. It leads with what a dividend investor actually watches, the
 income the book pays over the next twelve months, and measures performance the
 way it should be measured.
 
-**Status:** public beta, `v1.0.0-beta.3`. Every feature below is built and in
+**Status:** public beta, `v1.0.0-beta.4`. Every feature below is built and in
 daily use on the maintainer's own instance. Beta means the shape is settled and
 the arithmetic is tested, not that nothing will change.
 
