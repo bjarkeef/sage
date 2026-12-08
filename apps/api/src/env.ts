@@ -36,10 +36,17 @@ const EnvSchema = z
      * analyst ratings, which only Yahoo supplies, are switched off; and
      * ENRICHMENT_PROVIDER defaults to `none`.
      */
-    YAHOO_ENABLED: z
-      .enum(["true", "false", "1", "0"])
-      .default("true")
-      .transform((v) => v === "true" || v === "1"),
+    //
+    // Case-insensitive, unlike the older switches: this one is read by
+    // operators copying a value from a legal or compliance note, where
+    // `FALSE` refusing to boot is friction with no upside.
+    YAHOO_ENABLED: z.preprocess(
+      (v) => (typeof v === "string" ? v.trim().toLowerCase() : v),
+      z
+        .enum(["true", "false", "1", "0"])
+        .default("true")
+        .transform((v) => v === "true" || v === "1"),
+    ),
     EODHD_API_TOKEN: z.string().optional(),
     TWELVEDATA_API_KEY: z.string().optional(),
     /**

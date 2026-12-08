@@ -89,6 +89,10 @@ when prices come from EODHD or Twelve Data: it fills what those providers do
 not serve. With `none`, Diversification reads `Unknown` for sector, country and
 region on every holding.
 
+`MARKET_DATA_PROVIDER=alphavantage` is also rejected at startup. That adapter
+was removed in August 2026: its free tier of 5 calls a minute could not survive
+a cold portfolio load.
+
 ### Running without Yahoo
 
 Set `YAHOO_ENABLED=false` and Sage never contacts Yahoo: no prices, no
@@ -111,10 +115,6 @@ changes:
 
 **Settings → System** lists Yahoo as `off`. `sage demo reset` refuses to run,
 because the demo's seed data comes from Yahoo.
-
-`MARKET_DATA_PROVIDER=alphavantage` is also rejected at startup. That adapter
-was removed in August 2026: its free tier of 5 calls a minute could not survive
-a cold portfolio load.
 
 ## Licensing
 

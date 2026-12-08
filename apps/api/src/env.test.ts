@@ -276,6 +276,13 @@ describe("parseEnv", () => {
       ).toThrow(/MARKET_DATA_PROVIDER/);
     });
 
+    it("reads the value case-insensitively, and still refuses nonsense", () => {
+      expect(parseEnv({ ...licensed, YAHOO_ENABLED: "FALSE" }).YAHOO_ENABLED).toBe(false);
+      expect(parseEnv({ ...licensed, YAHOO_ENABLED: " False " }).YAHOO_ENABLED).toBe(false);
+      expect(parseEnv({ ...base, YAHOO_ENABLED: "TRUE" }).YAHOO_ENABLED).toBe(true);
+      expect(() => parseEnv({ ...licensed, YAHOO_ENABLED: "no" })).toThrow(/YAHOO_ENABLED/);
+    });
+
     it("refuses an explicit ENRICHMENT_PROVIDER=yahoo rather than quietly ignore one", () => {
       expect(() =>
         parseEnv({ ...licensed, YAHOO_ENABLED: "false", ENRICHMENT_PROVIDER: "yahoo" }),
