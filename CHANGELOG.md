@@ -1,12 +1,11 @@
 # Changelog
 
-Notable changes to Sage. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-Sage was developed in private and its history was rewritten before publication,
-so there is no commit-by-commit record from before this release. The log starts
-here.
+Notable changes to Sage, newest first. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions
+follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Within a
+release, entries are grouped by the part of Sage they change, followed by
+Keep a Changelog's own Changed, Fixed, Security and Removed sections where a
+release has them. Each entry is written for someone running Sage.
 
 ## [Unreleased]
 
@@ -28,6 +27,17 @@ here.
   out Docker's ten-second timeout before being killed.
 - `server.json` describes Sage for the MCP Registry, and the API image carries
   the label the registry verifies it by.
+
+### Documentation
+
+- The self-hosting instructions fetch the compose file and settings from the
+  release you run, and pin its image version, instead of taking them from
+  `main`. New sections on upgrading, the image tags, and changing the database
+  password, which has to change in two places and, once the database exists,
+  inside Postgres too.
+- `docs/MARKET-DATA.md` is now the one place for providers, licensing and
+  degraded data; it says that news and analyst ratings always come from Yahoo,
+  and that an instance other people use is redistribution.
 
 ## [1.0.0-beta.3] - 2026-12-08
 
@@ -213,7 +223,9 @@ real book. If you installed beta.1, this is the release to be on.
 
 ## [1.0.0-beta.1] - 2026-09-10
 
-First public release.
+First public release. Sage was developed in private and its history was
+rewritten before publication, so there is no commit-by-commit record from
+before this release. The log starts here.
 
 ### Portfolio and holdings
 
@@ -301,6 +313,7 @@ First public release.
 - Sage records and measures; it does not advise. See
   [`docs/DISCLAIMER.md`](./docs/DISCLAIMER.md).
 
+[Unreleased]: https://github.com/bjarkeef/sage/compare/v1.0.0-beta.3...HEAD
 [1.0.0-beta.3]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.1

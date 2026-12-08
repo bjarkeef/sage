@@ -50,7 +50,7 @@ export function ExportSection() {
         preferences. Neither file is a backup — for disaster recovery, see the database dump
         instructions in{" "}
         <a
-          href="https://github.com/bjarkeef/sage/blob/main/docs/DEPLOYMENT.md"
+          href="https://github.com/bjarkeef/sage/blob/main/docs/DEPLOYMENT.md#backup-and-restore"
           target="_blank"
           rel="noopener noreferrer"
           className="underline decoration-dotted underline-offset-2 hover:text-foreground"

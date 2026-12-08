@@ -38,7 +38,8 @@ const EnvSchema = z
     /**
      * When false, email/password registration is disabled (existing users can
      * still sign in). Self-host: create your account, then set ALLOW_SIGNUP=false.
-     * Hosted multi-tenant: leave true so new customers can register.
+     * Leave it true only on an instance meant to take new accounts, and read
+     * docs/MARKET-DATA.md ("Licensing") before opening one to other people.
      */
     ALLOW_SIGNUP: z
       .enum(["true", "false", "1", "0"])

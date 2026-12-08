@@ -36,6 +36,8 @@ you like; the assistant loses access on its next call.
 The endpoint is your API's address plus `/mcp`, for example
 `http://localhost:3001/mcp` on the default Docker Compose setup. It is the
 same address the browser uses for the API (`NEXT_PUBLIC_SAGE_API_URL`).
+The public demo at demo.trysage.eu has no agent access: connect your own
+instance.
 
 ### 2. Connect your assistant
 
@@ -53,9 +55,12 @@ only the skills: each Sage runs at its own address, so the connection is
 yours to add.
 
 ```text
-/plugin marketplace add bjarkeef/sage
-/plugin install sage-portfolio@sage
+/plugin install sage-portfolio --marketplace bjarkeef/sage
 ```
+
+On Claude Code older than 2.1.275, add the marketplace first:
+`/plugin marketplace add bjarkeef/sage`, then
+`/plugin install sage-portfolio@sage`.
 
 **Claude Desktop and other clients that only start local servers.** Bridge
 to the HTTP endpoint with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote).
@@ -92,7 +97,7 @@ exposure notes in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ## Privacy
 
-Sage itself sends nothing anywhere. But **whatever a tool returns goes to the
+Sage itself sends none of this anywhere. But **whatever a tool returns goes to the
 assistant you connected**, and from there to the company that runs its model,
 under that company's terms. That can be your whole book: positions, amounts,
 dividends and transactions.

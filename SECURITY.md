@@ -16,7 +16,8 @@ are waiting on a security report, with no details.
 ## What's in scope
 
 The code in this repository: the API (`apps/api`), the web app (`apps/web`),
-the shared packages, and the Docker Compose deployment as shipped. Things worth
+the shared packages, the published Docker images, and the Docker Compose
+deployment as shipped. Things worth
 reporting include authentication and session handling, one account reaching
 another's portfolio data, injection of any kind, and anything that turns a
 self-hosted instance into a way into the machine running it.
@@ -34,8 +35,10 @@ self-hosted instance into a way into the machine running it.
 
 ## Supported versions
 
-There are no releases yet. `main` is the only supported version, and fixes land
-there. Self-hosters should pull and rebuild rather than wait for a tag.
+Sage is in beta, and only the newest release is supported. Fixes land on
+`main` and ship in the next release; there are no backports to older ones.
+Upgrade by moving to that release
+([upgrading](./docs/DEPLOYMENT.md#upgrading)).
 
 ## Known design decisions
 
@@ -53,5 +56,6 @@ These are deliberate, documented, and not vulnerabilities:
   switch in Settings → Privacy, off for every account until that user turns it
   on; the page states what each discloses. `NEXT_PUBLIC_LOGO_DEV_TOKEN` only
   supplies a default logo.dev key and turns nothing on. With both switches off,
-  nothing in Sage sends a third party anything about your positions. Reports of _other_
-  undocumented outbound requests are very welcome.
+  the only outbound requests are the symbol lookups to the market-data
+  provider described in `docs/PRIVACY.md`. Reports of _other_ undocumented
+  outbound requests are very welcome.

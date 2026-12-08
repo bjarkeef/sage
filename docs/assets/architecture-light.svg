@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Sage architecture: browser, web app, API and Postgres run together inside your machine; symbols go out from the API to Yahoo Finance, EODHD and the ECB, company logos are off unless the operator opts in, and fetched prices are stored locally">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Sage architecture: browser, web app, API and Postgres run together inside your machine; symbols go out from the API to Yahoo Finance, EODHD or Twelve Data, and the ECB, company logos are off unless the operator opts in, and fetched prices are stored locally">
   <defs>
     <marker id="arrowFgLight" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10Z" fill="#0d0d0c"/>
@@ -42,7 +42,7 @@
   <rect x="790" y="228" width="280" height="44" rx="8" fill="none" stroke="#7a7a76" stroke-width="1.5"/>
   <text x="930" y="255" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" fill="#7a7a76">Yahoo Finance (unofficial)</text>
   <rect x="790" y="296" width="280" height="44" rx="8" fill="none" stroke="#7a7a76" stroke-width="1.5"/>
-  <text x="930" y="323" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" fill="#7a7a76">EODHD (optional key)</text>
+  <text x="930" y="323" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" fill="#7a7a76">EODHD or Twelve Data (key)</text>
   <rect x="790" y="364" width="280" height="44" rx="8" fill="none" stroke="#7a7a76" stroke-width="1.5"/>
   <text x="930" y="391" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" fill="#7a7a76">ECB (FX, no key)</text>
   <line x1="770" y1="310" x2="472" y2="292" stroke="#3d6a4d" stroke-width="2" marker-end="url(#arrowEmLight)"/>

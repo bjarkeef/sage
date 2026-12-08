@@ -22,8 +22,9 @@ name: Docker images
 # both architectures and push nothing.
 #
 # `latest` follows every release tag, pre-releases included: until 1.0 every
-# release is a beta, and a self-hoster following the README should get the
-# newest one rather than an image that does not exist.
+# release is a beta, and `latest` should name an image that exists. It moves
+# to whichever tag was pushed last, so tagging a fix for an older line would
+# move it backwards; the install docs pin SAGE_VERSION for that reason.
 
 on:
   push:

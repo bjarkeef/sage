@@ -1,21 +1,27 @@
-# Sage from the published images: no clone, no build.
+# Sage from the published images: no clone, no build. Fetch this file and
+# .env.example from the release you mean to run, and pin that release:
 #
 #   mkdir sage && cd sage
-#   curl -fsSLO https://raw.githubusercontent.com/bjarkeef/sage/main/deploy/compose.yml
-#   curl -fsSL https://raw.githubusercontent.com/bjarkeef/sage/main/.env.example -o .env
+#   v=1.0.0-beta.4
+#   curl -fsSLO "https://raw.githubusercontent.com/bjarkeef/sage/v$v/deploy/compose.yml"
+#   curl -fsSL "https://raw.githubusercontent.com/bjarkeef/sage/v$v/.env.example" -o .env
+#   echo "SAGE_VERSION=$v" >> .env
 #   sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .env
 #   docker compose up -d
 #
 # Then open http://localhost:3000 and create your account. Read docs/DEPLOYMENT.md
 # before running it anywhere but your own machine: the URL variables, the
-# signup window and the rented-server section all apply here unchanged.
+# signup window, the database password and the rented-server section all
+# apply here unchanged.
 #
 # The root docker-compose.yml is the same stack built from source. Keep the two
 # in step; apps/api/src/compose.test.ts checks the parts that matter.
 #
-# SAGE_VERSION picks the release (e.g. 1.0.0-beta.4); `latest` is the newest
-# tagged release, `edge` the tip of main. Upgrading is a pull and a restart —
-# migrations run when the API starts:
+# SAGE_VERSION picks the release (e.g. 1.0.0-beta.4). Unset, it is `latest`:
+# whichever release was tagged most recently, which moves under you. `edge` is
+# the tip of main. To upgrade, fetch the new release's copy of this file, set
+# SAGE_VERSION to it, then pull and restart; migrations run when the API starts
+# (docs/DEPLOYMENT.md, "Upgrading"):
 #
 #   docker compose pull && docker compose up -d
 name: sage

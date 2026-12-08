@@ -3,7 +3,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
-    <img alt="Sage architecture: browser, web app, API and Postgres run together inside your machine; symbols go out from the API to Yahoo Finance, EODHD and the ECB, company logos are off unless the operator opts in, and fetched prices are stored locally" src="assets/architecture-light.svg" width="880">
+    <img alt="Sage architecture: browser, web app, API and Postgres run together inside your machine; symbols go out from the API to Yahoo Finance, EODHD or Twelve Data, and the ECB, company logos are off unless the operator opts in, and fetched prices are stored locally" src="assets/architecture-light.svg" width="880">
   </picture>
 </p>
 
@@ -13,9 +13,12 @@ so your quantities, cost basis, transactions and account never leave that box.
 A few kinds of request do leave it, and it's worth knowing exactly which.
 
 **Symbols and date ranges go to a market-data provider.** The API sends a
-ticker and asks for a quote, a range of daily bars, a dividend history or a
-company profile, and a price comes back. Nothing about your position travels
-with it, since the provider can't tell one share from a thousand. The ECB is
+ticker and asks for a quote, a range of daily bars, a dividend history, a
+company profile, news or analyst ratings, and the answer comes back. Nothing
+about your position travels with it, since the provider can't tell one share
+from a thousand. The provider does see, from your server's address, which
+symbols that server asks about, and those are the symbols you hold.
+[Market data](./MARKET-DATA.md) says which provider gets which request. The ECB is
 sent nothing at all: Sage downloads whole reference-rate files and picks what
 it needs locally.
 
@@ -36,8 +39,9 @@ own. Sage renders the headlines and skips the pictures unless you turn
 thumbnails on under Settings → Privacy. Following a headline still goes to the
 publisher, but that is a choice you make.
 
-Those two switches are the only things in Sage that can tell a third party what
-you hold. Both start off for every account, and with both off, nothing does.
+Beyond the market-data lookups above, those two switches are the only things
+in Sage that can tell a third party what you hold. Both start off for every
+account, and with both off, nothing else does.
 
 Prices and ECB reference rates are stored in your database as they arrive,
 which is why the app still has something to show when a provider is
