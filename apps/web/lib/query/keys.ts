@@ -1,6 +1,7 @@
 export const qk = {
   dashboard: (currency?: string | null) => ["dashboard", currency ?? null] as const,
   portfolio: () => ["portfolio"] as const,
+  publicConfig: () => ["public-config"] as const,
   performance: (range: string) => ["performance", range] as const,
   portfolioHistory: (range: string, currency?: string | null, benchmarks?: string[]) =>
     ["portfolio-history", range, currency ?? null, benchmarks ?? []] as const,

@@ -89,10 +89,11 @@ export function createApp(
   // Fallback/Enriching) is IMarketDataProvider-only and does not expose these
   // capabilities, so intel routes need their own provider reference. Optional
   // so existing callers/tests that don't need news/ratings are unaffected;
-  // when absent, the intel routes are simply not mounted.
+  // when absent (a demo, or YAHOO_ENABLED=false) the intel routes answer empty.
   intelProvider?: INewsProvider & IAnalystRatingsProvider,
 ) {
   const allowSignup = options.allowSignup ?? true;
+  const newsAvailable = intelProvider !== undefined && !options.demoMode;
   const origins = (process.env.WEB_ORIGIN ?? "http://localhost:3000")
     .split(",")
     .map((o) => o.trim())
@@ -190,6 +191,10 @@ export function createApp(
       // The web app swaps the sign-in form for the demo button, and shows the
       // read-only banner, when this is set.
       demo: options.demoMode ?? false,
+      // Whether this instance serves headlines and analyst ratings at all. Off
+      // on a demo and with YAHOO_ENABLED=false; the web app drops News from
+      // its navigation then, rather than offer a page that is always empty.
+      news: newsAvailable,
       // Only a demo has a privacy notice to put a name in.
       ...(options.demoMode ? { demoOperator: options.demoOperator ?? null } : {}),
       // Deployment posture for docs/ops — not a security boundary.
@@ -224,15 +229,16 @@ export function createApp(
   app.route("/system", systemRoutes(db, fxRateService, options.systemInfo, options.providerHealth));
   app.route("/export", exportRoutes(db));
   app.route("/api-tokens", apiTokensRoutes(db));
-  if (options.demoMode) {
-    // Headlines and analyst ratings are third-party content the demo may not
-    // republish. Answered empty rather than left unmounted: the web app
-    // already hides a news card or ratings section that has nothing in it.
+  if (newsAvailable && intelProvider) {
+    app.route("/", intelRoutes(db, intelProvider, provider, fxRateService));
+  } else {
+    // A demo may not republish headlines and analyst ratings (third-party
+    // content), and with YAHOO_ENABLED=false nothing supplies them. Answered
+    // empty rather than left unmounted: the web app already hides a news card
+    // or ratings section that has nothing in it.
     app.get("/asset/:slug/news", (c) => c.json([]));
     app.get("/asset/:slug/ratings", (c) => c.json(null));
     app.get("/news", (c) => c.json([]));
-  } else if (intelProvider) {
-    app.route("/", intelRoutes(db, intelProvider, provider, fxRateService));
   }
 
   return app;

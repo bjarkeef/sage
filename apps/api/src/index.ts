@@ -3,31 +3,27 @@ import { dirname, resolve } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app";
 import { parseEnv } from "./env";
-import type { Env } from "./env";
 import { createDb } from "./db/client";
 import { runMigrations } from "./db/migrate";
 import { expireAllReconciliations } from "./services/dividend-reconciliation";
 import { convertAllReinvestCredits } from "./services/reinvest-credits";
 import { createAuth } from "./auth";
-import type { IMarketDataProvider } from "@sage/provider-interface";
-import { YahooFinanceProvider } from "@sage/provider-yahoo-finance";
 import { OfflineDemoProvider } from "./demo/offline-provider";
-import { EodhdProvider } from "@sage/provider-eodhd";
-import { TwelveDataProvider } from "@sage/provider-twelvedata";
 import { EcbFxFeed } from "@sage/provider-ecb";
 import { CachingMarketDataProvider } from "./market-data/caching-provider";
-import { EnrichingProvider } from "./market-data/enriching-provider";
-import { FallbackMarketDataProvider } from "./market-data/fallback-provider";
 import { EcbFxRateService } from "./market-data/ecb-fx-rate-service";
 import { ensureRatesAvailable } from "./market-data/ecb-sync";
 import { IsinResolver } from "./market-data/isin-resolver";
 import { CustomRoutingProvider, isCustomSymbol } from "./market-data/custom-routing-provider";
-import { CustomIntelGuard } from "./market-data/custom-intel-guard";
 import { ManualPriceProvider } from "./market-data/manual-price-provider";
 import { ProviderHealthRegistry } from "./market-data/provider-health";
-import { HealthTrackingProvider } from "./market-data/health-tracking-provider";
 import { PriceStore } from "./market-data/price-store";
 import { PersistedPriceProvider } from "./market-data/persisted-price-provider";
+import {
+  createDividendProviders,
+  createIntelProvider,
+  createMarketDataProvider,
+} from "./market-data/provider-wiring";
 
 /**
  * Migrations live beside this entry point in both layouts it ships in:
@@ -38,53 +34,6 @@ import { PersistedPriceProvider } from "./market-data/persisted-price-provider";
  * location survives the build.
  */
 const MIGRATIONS_FOLDER = resolve(dirname(fileURLToPath(import.meta.url)), "db/migrations");
-
-function createMarketDataProvider(env: Env, health: ProviderHealthRegistry): IMarketDataProvider {
-  // Every LEAF adapter is wrapped, never the composites: only here do we know
-  // a provider's name, and only a leaf is a single upstream. The several Yahoo
-  // instances all report to one "yahoo" entry.
-  const yahoo = () => new HealthTrackingProvider("yahoo", new YahooFinanceProvider(), health);
-  const eodhd = () =>
-    new HealthTrackingProvider(
-      "eodhd",
-      new EodhdProvider({ apiToken: env.EODHD_API_TOKEN! }),
-      health,
-    );
-  const twelvedata = () =>
-    new HealthTrackingProvider(
-      "twelvedata",
-      new TwelveDataProvider({
-        apiKey: env.TWELVEDATA_API_KEY!,
-        creditsPerMinute: env.TWELVEDATA_CREDITS_PER_MINUTE,
-      }),
-      health,
-    );
-  let primary: IMarketDataProvider;
-  switch (env.MARKET_DATA_PROVIDER) {
-    case "yahoo":
-      primary = yahoo();
-      break;
-    case "eodhd":
-      primary = eodhd();
-      break;
-    case "twelvedata":
-      primary = twelvedata();
-      break;
-  }
-
-  if (env.ENRICHMENT_PROVIDER === "yahoo" && env.MARKET_DATA_PROVIDER !== "yahoo") {
-    primary = new EnrichingProvider(primary, yahoo());
-  }
-
-  // Fallback chain: when the primary can't serve a symbol (missing from its
-  // universe, or a free-tier quota ran out) fall back to Yahoo, which has broad
-  // coverage and no key requirement.
-  if (env.MARKET_DATA_PROVIDER !== "yahoo") {
-    return new FallbackMarketDataProvider([primary, yahoo()]);
-  }
-
-  return primary;
-}
 
 async function main() {
   const env = parseEnv();
@@ -131,32 +80,8 @@ async function main() {
   await ensureRatesAvailable(db, ecbFeed).catch((err: unknown) => {
     console.error("[fx] could not load ECB rates at startup; serving without FX:", err);
   });
-  // Dividend provider fallback chain: primary → EODHD (if key) → Yahoo
-  const dividendProviders: IMarketDataProvider[] = [provider];
-  if (!env.DEMO_MODE && env.MARKET_DATA_PROVIDER !== "eodhd" && env.EODHD_API_TOKEN) {
-    dividendProviders.push(
-      new HealthTrackingProvider(
-        "eodhd",
-        new EodhdProvider({ apiToken: env.EODHD_API_TOKEN }),
-        providerHealth,
-      ),
-    );
-  }
-  if (!env.DEMO_MODE && env.MARKET_DATA_PROVIDER !== "yahoo") {
-    dividendProviders.push(
-      new HealthTrackingProvider("yahoo", new YahooFinanceProvider(), providerHealth),
-    );
-  }
-
-  // News/analyst-ratings: a direct Yahoo handle, bypassing the
-  // IMarketDataProvider wrapper chain (which doesn't expose these
-  // capabilities). Yahoo-only for now regardless of MARKET_DATA_PROVIDER.
-  // The guard keeps custom holdings from ever being sent to it. A demo has
-  // none: headlines and analyst ratings are third-party content it may not
-  // republish, so createApp answers those routes with nothing.
-  const intelProvider = env.DEMO_MODE
-    ? undefined
-    : new CustomIntelGuard((symbol) => isCustomSymbol(db, symbol), new YahooFinanceProvider());
+  const dividendProviders = createDividendProviders(env, provider, providerHealth);
+  const intelProvider = createIntelProvider(env, (symbol) => isCustomSymbol(db, symbol));
 
   const server = serve({
     fetch: createApp(
@@ -179,6 +104,7 @@ async function main() {
           signupsOpen: env.ALLOW_SIGNUP,
           marketData: env.MARKET_DATA_PROVIDER,
           enrichment: env.ENRICHMENT_PROVIDER,
+          yahoo: env.YAHOO_ENABLED,
           keys: {
             eodhd: Boolean(env.EODHD_API_TOKEN),
             twelvedata: Boolean(env.TWELVEDATA_API_KEY),
@@ -190,7 +116,9 @@ async function main() {
     ).fetch,
     port: env.PORT,
   });
-  const enrichLabel = env.ENRICHMENT_PROVIDER !== "none" ? ` +${env.ENRICHMENT_PROVIDER}` : "";
+  const enrichLabel =
+    (env.ENRICHMENT_PROVIDER !== "none" ? ` +${env.ENRICHMENT_PROVIDER}` : "") +
+    (env.YAHOO_ENABLED ? "" : " no-yahoo");
   const signupLabel =
     (env.ALLOW_SIGNUP ? "signup=open" : "signup=closed") + (env.DEMO_MODE ? "; demo" : "");
   console.log(

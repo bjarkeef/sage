@@ -60,6 +60,9 @@ export interface SystemInfo {
   signupsOpen: boolean;
   marketData: string;
   enrichment: string;
+  /** False when YAHOO_ENABLED=false: Yahoo is never contacted. Absent reads
+   *  as true, the default. */
+  yahoo?: boolean;
   /** Whether each API key is configured — never the value. */
   keys: { eodhd: boolean; twelvedata: boolean };
 }
@@ -94,6 +97,8 @@ export interface ProviderHealthStatus {
 export interface ProvidersBody {
   marketData: string;
   enrichment: string;
+  /** Whether this instance may contact Yahoo at all (YAHOO_ENABLED). */
+  yahoo: boolean;
   keys: { eodhd: boolean; twelvedata: boolean };
   /** One row per provider the composition root wired; empty when no registry
    *  was supplied (tests, and any embedder that skips it). */
@@ -339,6 +344,7 @@ export function systemRoutes(
       providers: {
         marketData: info.marketData,
         enrichment: info.enrichment,
+        yahoo: info.yahoo ?? true,
         keys: info.keys,
         health: toHealthStatus(providerHealth, now),
         ...prices,

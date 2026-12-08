@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Field, Input, PageHeader, PageShell, SectionHeader, Switch } from "@sage/ui";
 import {
   deleteAllHoldings,
+  getPublicConfig,
   getUserSettings,
   patchOverviewPrefs,
   updateAutoAddDividends,
@@ -112,6 +113,13 @@ export default function SettingsPage() {
   const [nameSaving, setNameSaving] = useState(false);
   const [nameSaved, setNameSaved] = useState(false);
 
+  // Shown until the instance says otherwise: a stock install has news, and
+  // the row should not pop in after a fetch.
+  const { data: publicConfig } = useQuery({
+    queryKey: qk.publicConfig(),
+    queryFn: getPublicConfig,
+  });
+  const newsAvailable = publicConfig?.news ?? true;
   const { data: settings } = useQuery({
     queryKey: qk.userSettings(),
     queryFn: getUserSettings,
@@ -467,20 +475,24 @@ export default function SettingsPage() {
               </p>
             )}
           </div>
-          <div className="flex items-center justify-between py-3">
-            <div>
-              <p className="text-sm font-medium">News thumbnails</p>
-              <p className="text-xs text-muted-foreground">
-                Article images, loaded from each news source&apos;s servers.
-              </p>
+          {/* No news on this instance (the demo, or YAHOO_ENABLED=false), so a
+              switch for its thumbnails would govern nothing. */}
+          {newsAvailable && (
+            <div className="flex items-center justify-between py-3">
+              <div>
+                <p className="text-sm font-medium">News thumbnails</p>
+                <p className="text-xs text-muted-foreground">
+                  Article images, loaded from each news source&apos;s servers.
+                </p>
+              </div>
+              <Switch
+                aria-label="News thumbnails"
+                checked={showThumbnails ?? false}
+                disabled={showThumbnails === null}
+                onCheckedChange={(v) => void handleShowThumbnailsToggle(v)}
+              />
             </div>
-            <Switch
-              aria-label="News thumbnails"
-              checked={showThumbnails ?? false}
-              disabled={showThumbnails === null}
-              onCheckedChange={(v) => void handleShowThumbnailsToggle(v)}
-            />
-          </div>
+          )}
         </div>
       </div>
 

@@ -120,13 +120,14 @@ describe("visibleNavGroups", () => {
     groups.flatMap((g) => g.items.map((i) => i.href));
 
   it("shows every page on a normal instance", () => {
-    expect(visibleNavGroups(false)).toBe(navGroups);
+    expect(visibleNavGroups(true)).toBe(navGroups);
   });
 
-  // The demo serves no headlines, so its News page could only ever be empty.
-  it("leaves News out of the demo, and nothing else", () => {
-    const demo = hrefs(visibleNavGroups(true));
-    expect(demo).not.toContain("/news");
-    expect(demo).toEqual(navItems.map((i) => i.href).filter((h) => h !== "/news"));
+  // The demo and a Yahoo-free instance serve no headlines, so News could only
+  // ever be empty there.
+  it("leaves News out when the instance serves none, and nothing else", () => {
+    const noNews = hrefs(visibleNavGroups(false));
+    expect(noNews).not.toContain("/news");
+    expect(noNews).toEqual(navItems.map((i) => i.href).filter((h) => h !== "/news"));
   });
 });

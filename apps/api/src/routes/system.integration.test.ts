@@ -146,6 +146,8 @@ describeDb("GET /system/fx", () => {
     expect(body.providers).toEqual({
       marketData: "yahoo",
       enrichment: "none",
+      // SYSTEM_INFO leaves it out, which reads as the default: on.
+      yahoo: true,
       keys: { eodhd: true, twelvedata: false },
       health: [],
       pricesAgeSeconds: null,
@@ -153,6 +155,11 @@ describeDb("GET /system/fx", () => {
       pricesMissing: 1,
       pricesPending: 1,
     });
+  });
+
+  it("says when the operator has switched Yahoo off", async () => {
+    const body = await fetchSystem(liveFx, { ...SYSTEM_INFO, marketData: "eodhd", yahoo: false });
+    expect(body.providers.yahoo).toBe(false);
   });
 
   it("never serialises an API key value", async () => {

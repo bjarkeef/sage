@@ -13,7 +13,7 @@ const CommandPalette = dynamic(() => import("./command-palette").then((m) => m.C
   ssr: false,
 });
 
-export function Sidebar({ demo = false }: { demo?: boolean }) {
+export function Sidebar({ news = true }: { news?: boolean }) {
   const pathname = usePathname();
   // Longest match, resolved once for the whole nav — see `activeNavHref`.
   const currentHref = activeNavHref(pathname);
@@ -22,7 +22,7 @@ export function Sidebar({ demo = false }: { demo?: boolean }) {
 
   return (
     <>
-      <CommandPalette demo={demo} />
+      <CommandPalette news={news} />
       {/* 220px of a 375px phone leaves a 155px content column, so below md the
           sidebar leaves the flow entirely and MobileNav takes over. */}
       {/* `bg-sidebar`, not `bg-background`. Fey sits its sidebar on the same
@@ -52,7 +52,7 @@ export function Sidebar({ demo = false }: { demo?: boolean }) {
         </button>
 
         <nav className="flex flex-1 flex-col gap-4 px-3">
-          {visibleNavGroups(demo).map((group) => (
+          {visibleNavGroups(news).map((group) => (
             <div key={group.label ?? "primary"} className="flex flex-col gap-0.5">
               {group.label && (
                 <div className="label-caps px-2.5 pb-1.5 text-muted-foreground/70">

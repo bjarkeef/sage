@@ -23,6 +23,7 @@ beforeEach(() => {
     allowSignup: true,
     hasAccounts: true,
     demo: false,
+    news: true,
     mode: "open",
   });
   vi.mocked(authClient.signUp.email).mockResolvedValue({ error: null });
@@ -82,6 +83,7 @@ describe("SignUpPage", () => {
       allowSignup: false,
       hasAccounts: true,
       demo: false,
+      news: true,
       mode: "invite_only",
     });
     renderWithClient(<SignUpPage />);
@@ -97,6 +99,7 @@ describe("SignUpPage on the public demo", () => {
       allowSignup: false,
       hasAccounts: true,
       demo: true,
+      news: false,
       mode: "invite_only",
     });
     renderWithClient(<SignUpPage />);

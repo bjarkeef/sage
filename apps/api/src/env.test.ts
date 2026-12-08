@@ -190,6 +190,7 @@ describe("parseEnv", () => {
       NODE_ENV: "",
       MARKET_DATA_PROVIDER: "",
       ENRICHMENT_PROVIDER: "",
+      YAHOO_ENABLED: "",
       TWELVEDATA_CREDITS_PER_MINUTE: "  ",
       AUTH_BASE_URL: "",
       WEB_ORIGIN: "",
@@ -250,6 +251,46 @@ describe("parseEnv", () => {
       expect(() => parseEnv({ ...demo, DEMO_MCP_TOKEN: "sage_pat_short" })).toThrow(
         /DEMO_MCP_TOKEN/,
       );
+    });
+  });
+
+  describe("YAHOO_ENABLED=false", () => {
+    const licensed = { ...base, MARKET_DATA_PROVIDER: "twelvedata", TWELVEDATA_API_KEY: "k" };
+
+    it("is on by default, so a stock install keeps its keyless default", () => {
+      expect(parseEnv(base).YAHOO_ENABLED).toBe(true);
+    });
+
+    it("turns profile lookups off too when ENRICHMENT_PROVIDER is unset", () => {
+      const env = parseEnv({ ...licensed, YAHOO_ENABLED: "false" });
+      expect(env.YAHOO_ENABLED).toBe(false);
+      expect(env.ENRICHMENT_PROVIDER).toBe("none");
+    });
+
+    // The default price provider is Yahoo, so switching Yahoo off without
+    // naming another source would boot an instance that can price nothing.
+    it("refuses to run with Yahoo as the price provider, including by default", () => {
+      expect(() => parseEnv({ ...base, YAHOO_ENABLED: "false" })).toThrow(/MARKET_DATA_PROVIDER/);
+      expect(() =>
+        parseEnv({ ...base, YAHOO_ENABLED: "0", MARKET_DATA_PROVIDER: "yahoo" }),
+      ).toThrow(/MARKET_DATA_PROVIDER/);
+    });
+
+    it("reads the value case-insensitively, and still refuses nonsense", () => {
+      expect(parseEnv({ ...licensed, YAHOO_ENABLED: "FALSE" }).YAHOO_ENABLED).toBe(false);
+      expect(parseEnv({ ...licensed, YAHOO_ENABLED: " False " }).YAHOO_ENABLED).toBe(false);
+      expect(parseEnv({ ...base, YAHOO_ENABLED: "TRUE" }).YAHOO_ENABLED).toBe(true);
+      expect(() => parseEnv({ ...licensed, YAHOO_ENABLED: "no" })).toThrow(/YAHOO_ENABLED/);
+    });
+
+    it("refuses an explicit ENRICHMENT_PROVIDER=yahoo rather than quietly ignore one", () => {
+      expect(() =>
+        parseEnv({ ...licensed, YAHOO_ENABLED: "false", ENRICHMENT_PROVIDER: "yahoo" }),
+      ).toThrow(/ENRICHMENT_PROVIDER/);
+      expect(
+        parseEnv({ ...licensed, YAHOO_ENABLED: "false", ENRICHMENT_PROVIDER: "none" })
+          .ENRICHMENT_PROVIDER,
+      ).toBe("none");
     });
   });
 });

@@ -38,11 +38,11 @@ quote. The honest consequence is that **a free-tier setup still leans on the
 unofficial path**, and adding a key does not by itself change that. Only a paid
 plan with enough call volume and the exchanges you hold does.
 
-**Some data comes from Yahoo whatever the provider.** News and analyst ratings
-on the asset page are read from Yahoo on every install; neither EODHD nor
-Twelve Data is used for them. Company profiles (sector, country, market cap,
-P/E, beta, ETF composition) come from `ENRICHMENT_PROVIDER`, below. There is
-currently no setting that turns Yahoo off entirely.
+**Some data comes only from Yahoo.** News and analyst ratings on the asset
+page are read from Yahoo whatever the provider; neither EODHD nor Twelve Data
+is used for them. Company profiles (sector, country, market cap, P/E, beta, ETF
+composition) come from `ENRICHMENT_PROVIDER`, below. To stop all of it, see
+[Running without Yahoo](#running-without-yahoo).
 
 ### EODHD
 
@@ -93,6 +93,29 @@ region on every holding.
 was removed in August 2026: its free tier of 5 calls a minute could not survive
 a cold portfolio load.
 
+### Running without Yahoo
+
+Set `YAHOO_ENABLED=false` and Sage never contacts Yahoo: no prices, no
+fallback, no profiles, no news and no analyst ratings. That also means it never
+submits Yahoo's EU consent form, which `yahoo-finance2` otherwise accepts on
+your server's behalf to get a session cookie. Use it when you hold a key whose
+plan covers what you hold and want nothing in the instance to come from the
+unofficial path.
+
+It needs `MARKET_DATA_PROVIDER=eodhd` or `twelvedata` with a key; the API
+refuses to start with Yahoo switched off and nothing to replace it. What
+changes:
+
+| Without Yahoo                  | What you see                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| A symbol your plan can't serve | No price for that holding, instead of a silent fallback                          |
+| Dividends                      | From your provider, then EODHD if `EODHD_API_TOKEN` is set                       |
+| Company profiles               | `ENRICHMENT_PROVIDER` defaults to `none`; setting it to `yahoo` refuses to start |
+| News and analyst ratings       | Off: News leaves the navigation, and the asset page shows neither                |
+
+**Settings → System** lists Yahoo as `off`. `sage demo reset` refuses to run,
+because the demo's seed data comes from Yahoo.
+
 ## Licensing
 
 **Twelve Data's individual plans** are for personal, internal, non-commercial
@@ -119,7 +142,7 @@ exhausted quota **does not empty the app**:
 | --------------------------------------- | ------------------------------------------------------------------- |
 | Provider down, prices previously stored | Last known values, plus a notice naming the age and cause           |
 | Provider down, symbol never fetched     | Unavailable for that holding only                                   |
-| Quota exhausted on the primary          | Fallback to Yahoo, usually invisible                                |
+| Quota exhausted on the primary          | Fallback to Yahoo, usually invisible (unless `YAHOO_ENABLED=false`) |
 | Every provider failing                  | Stored values everywhere, one instance-wide notice                  |
 | FX unreachable                          | Unaffected — ECB rates are stored locally and refresh independently |
 

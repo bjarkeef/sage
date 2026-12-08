@@ -23,7 +23,30 @@ const EnvSchema = z
      * install is contacting anyway — no new disclosure. Set `none` to stop
      * profile lookups entirely and accept the `Unknown` buckets.
      */
-    ENRICHMENT_PROVIDER: z.enum(["yahoo", "none"]).default("yahoo"),
+    ENRICHMENT_PROVIDER: z.enum(["yahoo", "none"]).optional(),
+    /**
+     * Set false to never contact Yahoo at all: no prices, no fallback, no
+     * profiles, no news, no analyst ratings, and so no automatic acceptance of
+     * Yahoo's EU consent form either. For an operator with a licensed key who
+     * wants nothing Yahoo-sourced in their instance (docs/MARKET-DATA.md,
+     * "Running without Yahoo").
+     *
+     * Requires MARKET_DATA_PROVIDER to be eodhd or twelvedata. Symbols that
+     * provider cannot serve stay unpriced instead of falling back; News and
+     * analyst ratings, which only Yahoo supplies, are switched off; and
+     * ENRICHMENT_PROVIDER defaults to `none`.
+     */
+    //
+    // Case-insensitive, unlike the older switches: this one is read by
+    // operators copying a value from a legal or compliance note, where
+    // `FALSE` refusing to boot is friction with no upside.
+    YAHOO_ENABLED: z.preprocess(
+      (v) => (typeof v === "string" ? v.trim().toLowerCase() : v),
+      z
+        .enum(["true", "false", "1", "0"])
+        .default("true")
+        .transform((v) => v === "true" || v === "1"),
+    ),
     EODHD_API_TOKEN: z.string().optional(),
     TWELVEDATA_API_KEY: z.string().optional(),
     /**
@@ -151,7 +174,31 @@ const EnvSchema = z
         message: "TWELVEDATA_API_KEY is required when MARKET_DATA_PROVIDER is 'twelvedata'",
       });
     }
-  });
+    if (!data.YAHOO_ENABLED && data.MARKET_DATA_PROVIDER === "yahoo") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["MARKET_DATA_PROVIDER"],
+        message:
+          "YAHOO_ENABLED=false needs another price source: set MARKET_DATA_PROVIDER " +
+          "to 'eodhd' or 'twelvedata' (it defaults to 'yahoo').",
+      });
+    }
+    if (!data.YAHOO_ENABLED && data.ENRICHMENT_PROVIDER === "yahoo") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ENRICHMENT_PROVIDER"],
+        message:
+          "ENRICHMENT_PROVIDER=yahoo contradicts YAHOO_ENABLED=false. Unset it, or set it to 'none'.",
+      });
+    }
+  })
+  // Resolved after validation so the check above can tell an explicit
+  // `ENRICHMENT_PROVIDER=yahoo` (a contradiction) from an unset one (which
+  // follows YAHOO_ENABLED).
+  .transform((data) => ({
+    ...data,
+    ENRICHMENT_PROVIDER: data.ENRICHMENT_PROVIDER ?? (data.YAHOO_ENABLED ? "yahoo" : "none"),
+  }));
 
 /** Validated environment configuration for the API. */
 export type Env = z.infer<typeof EnvSchema>;

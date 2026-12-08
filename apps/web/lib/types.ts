@@ -1012,6 +1012,9 @@ export interface ProviderHealthDTO {
 export interface SystemProvidersDTO {
   marketData: string;
   enrichment: string;
+  /** False when the operator set YAHOO_ENABLED=false. Optional: an API older
+   *  than the switch omits it, and that API always used Yahoo. */
+  yahoo?: boolean;
   /** Whether each key is configured — the API never sends the values.
    *  `twelvedata` is optional: an API older than the Twelve Data adapter omits it. */
   keys: { eodhd: boolean; twelvedata?: boolean };

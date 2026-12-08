@@ -9,6 +9,7 @@ import type { Env } from "../env";
 export const testEnv: Env = {
   DATABASE_URL: "unused",
   MARKET_DATA_PROVIDER: "yahoo",
+  YAHOO_ENABLED: true,
   ENRICHMENT_PROVIDER: "none",
   PORT: 3001,
   NODE_ENV: "test",

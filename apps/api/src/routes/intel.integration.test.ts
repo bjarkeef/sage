@@ -255,4 +255,24 @@ describeDb("intel routes (news + analyst ratings)", () => {
     const res = await app.request("/news");
     expect(res.status).toBe(401);
   });
+
+  // YAHOO_ENABLED=false: index.ts passes no intel provider, since only Yahoo
+  // supplies headlines and ratings. The routes still answer, empty, so the
+  // asset page and any open News tab degrade to "nothing here" instead of an
+  // error.
+  it("answers empty, not 404, when no provider supplies news", async () => {
+    const bare = createApp(tdb.db, new FakeMarketDataProvider(), createAuth(tdb.db, testEnv));
+    const noNewsCookie = await signUpTestUser(bare, "no-news@example.com");
+    const get = (path: string) => bare.request(path, { headers: { cookie: noNewsCookie } });
+
+    const news = await get("/asset/XNAS-AAPL/news");
+    expect(news.status).toBe(200);
+    expect(await news.json()).toEqual([]);
+    const ratings = await get("/asset/XNAS-AAPL/ratings");
+    expect(ratings.status).toBe(200);
+    expect(await ratings.json()).toBeNull();
+    const feed = await get("/news");
+    expect(feed.status).toBe(200);
+    expect(await feed.json()).toEqual([]);
+  });
 });

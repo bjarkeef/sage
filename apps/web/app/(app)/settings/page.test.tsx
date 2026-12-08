@@ -10,6 +10,7 @@ const {
   updateAutoAddDividendsMock,
   updateAllowNegativeDividendGrowthMock,
   updateMediaPrefsMock,
+  getPublicConfigMock,
 } = vi.hoisted(() => ({
   getUserSettingsMock: vi.fn(),
   patchOverviewPrefsMock: vi.fn(),
@@ -17,6 +18,7 @@ const {
   updateAutoAddDividendsMock: vi.fn(),
   updateAllowNegativeDividendGrowthMock: vi.fn(),
   updateMediaPrefsMock: vi.fn(),
+  getPublicConfigMock: vi.fn(),
 }));
 
 vi.mock("@/lib/api", () => ({
@@ -27,6 +29,7 @@ vi.mock("@/lib/api", () => ({
   updateAllowNegativeDividendGrowth: updateAllowNegativeDividendGrowthMock,
   updateMediaPrefs: updateMediaPrefsMock,
   deleteAllHoldings: vi.fn().mockResolvedValue(undefined),
+  getPublicConfig: getPublicConfigMock,
   // Agent access has its own suite (agent-access-section.test.tsx).
   listApiTokens: vi.fn().mockResolvedValue([]),
   createApiToken: vi.fn(),
@@ -96,6 +99,13 @@ function settings(
 beforeEach(() => {
   vi.clearAllMocks();
   getUserSettingsMock.mockResolvedValue(settings());
+  getPublicConfigMock.mockResolvedValue({
+    allowSignup: true,
+    hasAccounts: true,
+    demo: false,
+    news: true,
+    mode: "open",
+  });
   patchOverviewPrefsMock.mockResolvedValue(undefined);
   updateDividendTaxRateMock.mockResolvedValue(undefined);
   updateAutoAddDividendsMock.mockResolvedValue(undefined);
@@ -441,6 +451,23 @@ describe("SettingsPage — Privacy", () => {
     );
     await waitFor(() =>
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["user-settings"] }),
+    );
+  });
+
+  // The demo and YAHOO_ENABLED=false serve no news, so the switch would
+  // govern nothing.
+  it("leaves out the thumbnail switch on an instance without news", async () => {
+    getPublicConfigMock.mockResolvedValue({
+      allowSignup: true,
+      hasAccounts: true,
+      demo: false,
+      news: false,
+      mode: "open",
+    });
+    render(<SettingsPage />);
+    expect(await loaded("Company logos")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("switch", { name: "News thumbnails" })).not.toBeInTheDocument(),
     );
   });
 
