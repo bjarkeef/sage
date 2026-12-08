@@ -10,6 +10,10 @@ dist
 **/*.env
 **/.env*
 !.env.example
+# CI scratch (.github/workflows/docker.yml): must never change the context
+# between the tested build and the pushed one.
+tested
+digests
 docs/superpowers
 .superpowers
 .turbo
