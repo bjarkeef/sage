@@ -1,0 +1,66 @@
+name: MCP Registry
+
+# Publishes server.json to the official MCP Registry
+# (https://registry.modelcontextprotocol.io) as io.github.bjarkeef/sage.
+#
+# Runs when a release is published, after docker.yml has had the tag, and on
+# demand. Authentication is GitHub OIDC: the registry trusts a token minted
+# for a workflow in a bjarkeef/* repository to publish under io.github.bjarkeef,
+# so there is no secret to store or rotate.
+#
+# A release publishes the version from its tag, so server.json's `version`
+# cannot drift from the release it describes; a manual run publishes
+# server.json as committed. The registry refuses a version it already holds,
+# so re-running for the same release fails harmlessly.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'bjarkeef/sage'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      # Pinned: this binary holds a token that can publish under our name.
+      PUBLISHER_VERSION: v1.8.23
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version from the release tag
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          jq --arg v "${TAG#v}" '.version = $v' server.json > server.tmp
+          mv server.tmp server.json
+          jq -r '"publishing " + .name + " " + .version' server.json
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+          ./mcp-publisher --help | head -n 1
+
+      - name: Log in with GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish
+        run: ./mcp-publisher publish
+
+      - name: Listed
+        run: |
+          curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.bjarkeef/sage" \
+            | jq -e '.servers | length > 0'
