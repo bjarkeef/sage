@@ -44,8 +44,7 @@ import {
   toAssetUpcoming,
   type AssetUpcomingRow,
 } from "../services/forward-schedule";
-
-const rangeSchema = z.enum(["1W", "1M", "3M", "YTD", "1Y", "ALL"]).default("1Y");
+import { rangeSchema } from "../services/valuation-series";
 
 function rangeToDate(range: z.infer<typeof rangeSchema>): Date {
   const now = new Date();

@@ -15,7 +15,10 @@ import { vi } from "vitest";
  * the drawing itself is tested through the pure helpers instead — see
  * `components/charts/gain-band.test.ts`.
  */
-export function lightweightChartsStub() {
+// Annotated because the inferred type names vitest's internal `@vitest/spy`
+// package, which tsc refuses to emit (TS2742). Callers only hand the result to
+// `vi.mock`, and the one test that inspects a spy casts it there anyway.
+export function lightweightChartsStub(): Record<string, unknown> {
   const seriesStub = {
     setData: vi.fn(),
     createPriceLine: vi.fn(),

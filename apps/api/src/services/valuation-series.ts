@@ -23,7 +23,16 @@ import { loadPortfolioBook, type PortfolioBook, type TransactionRow } from "./po
 import { getRatesWithProvenance } from "../market-data/fx-provenance";
 import { mapBounded } from "./bounded-map";
 
-export const rangeSchema = z.enum(["1W", "1M", "3M", "YTD", "1Y", "ALL"]).default("1Y");
+const RANGES = ["1W", "1M", "3M", "YTD", "1Y", "ALL"] as const;
+
+/** Zod 4's stock enum message no longer echoes the rejected value, so the 400
+ *  for `?range=6M` would not say which input was wrong. Name it ourselves. */
+export const rangeSchema = z
+  .enum(RANGES, {
+    error: (issue) =>
+      `Invalid range "${String(issue.input)}": expected one of ${RANGES.join(", ")}`,
+  })
+  .default("1Y");
 
 /** Repair fetches in flight at once. Same value as `REFRESH_BUDGET` in
  *  `persisted-price-provider.ts` and the same reasoning -- a fifty-symbol book
