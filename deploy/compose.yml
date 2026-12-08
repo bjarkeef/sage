@@ -1,0 +1,92 @@
+# Sage from the published images: no clone, no build.
+#
+#   mkdir sage && cd sage
+#   curl -fsSLO https://raw.githubusercontent.com/bjarkeef/sage/main/deploy/compose.yml
+#   curl -fsSL https://raw.githubusercontent.com/bjarkeef/sage/main/.env.example -o .env
+#   sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .env
+#   docker compose up -d
+#
+# Then open http://localhost:3000 and create your account. Read docs/DEPLOYMENT.md
+# before running it anywhere but your own machine: the URL variables, the
+# signup window and the rented-server section all apply here unchanged.
+#
+# The root docker-compose.yml is the same stack built from source. Keep the two
+# in step; apps/api/src/compose.test.ts checks the parts that matter.
+#
+# SAGE_VERSION picks the release (e.g. 1.0.0-beta.4); `latest` is the newest
+# tagged release, `edge` the tip of main. Upgrading is a pull and a restart —
+# migrations run when the API starts:
+#
+#   docker compose pull && docker compose up -d
+name: sage
+
+services:
+  db:
+    image: postgres:16-alpine
+    # Left running through reboots and crashes; `unless-stopped` rather than
+    # `always` so an explicit `docker compose stop` stays stopped.
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sage}
+      POSTGRES_DB: ${POSTGRES_DB:-sage}
+    # Loopback only: Postgres holds the whole book and never faces a network.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - sage_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sage}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    image: ${SAGE_IMAGE_PREFIX:-ghcr.io/bjarkeef/sage}-api:${SAGE_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://sage:sage@db:5432/sage}
+      AUTH_BASE_URL: ${AUTH_BASE_URL:-http://localhost:3001}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      PORT: "3001"
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # 127.0.0.1, not localhost: busybox wget resolves localhost to [::1]
+      # first, and the server binds 0.0.0.0, which is IPv4 only.
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:3001/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    image: ${SAGE_IMAGE_PREFIX:-ghcr.io/bjarkeef/sage}-web:${SAGE_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      SAGE_API_URL: ${SAGE_API_URL:-http://api:3001}
+      # Read at run time and handed to the browser: change it and restart.
+      NEXT_PUBLIC_SAGE_API_URL: ${NEXT_PUBLIC_SAGE_API_URL:-http://localhost:3001}
+      # A default logo.dev key only; logos stay off until a user turns them on
+      # in Settings → Privacy.
+      NEXT_PUBLIC_LOGO_DEV_TOKEN: ${NEXT_PUBLIC_LOGO_DEV_TOKEN:-}
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:3000/runtime-config.js || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  sage_db_data:

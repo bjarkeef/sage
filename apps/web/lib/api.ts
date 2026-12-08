@@ -1,4 +1,5 @@
 import { isServer } from "@tanstack/react-query";
+import { runtimeConfig } from "./runtime-config";
 import type {
   PortfolioDTO,
   PortfolioHistoryDTO,
@@ -88,7 +89,7 @@ export async function enterDemo(): Promise<void> {
 
 /** API base URL for client components (browser). */
 export function clientApiBase(): string {
-  return process.env.NEXT_PUBLIC_SAGE_API_URL ?? "http://localhost:3001";
+  return runtimeConfig().apiUrl;
 }
 
 /** One fetch path for both environments: server forwards the request cookies

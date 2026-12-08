@@ -26,6 +26,13 @@ describe("middleware matcher", () => {
     expect(matches("/apple-icon.png")).toBe(false);
   });
 
+  it("serves the runtime config to a signed-out browser", () => {
+    // The sign-in page needs the API URL before anyone has a session. Gated,
+    // the script comes back as the sign-in page's HTML, the browser cannot run
+    // it, and the auth client falls back to localhost on every install.
+    expect(matches("/runtime-config.js")).toBe(false);
+  });
+
   it("still gates the app", () => {
     // The exclusions must stay narrow — the whole point of the middleware.
     expect(matches("/holdings")).toBe(true);

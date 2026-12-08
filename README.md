@@ -73,12 +73,18 @@ addresses. The holdings are fictional, and nothing on it is financial advice.
 
 ### Self-host with Docker Compose
 
+Published images for amd64 and arm64, no clone or build:
+
 ```bash
-git clone https://github.com/bjarkeef/sage.git && cd sage
-cp .env.example .env
-# set BETTER_AUTH_SECRET (and provider keys if needed)
-docker compose up -d --build
+mkdir sage && cd sage
+curl -fsSLO https://raw.githubusercontent.com/bjarkeef/sage/main/deploy/compose.yml
+curl -fsSL https://raw.githubusercontent.com/bjarkeef/sage/main/.env.example -o .env
+# set BETTER_AUTH_SECRET in .env: openssl rand -hex 32
+docker compose up -d
 ```
+
+Or from source: clone the repository, `cp .env.example .env`, set the secret,
+and `docker compose up -d --build`.
 
 Open http://localhost:3000, create your account, then set
 `ALLOW_SIGNUP=false` to keep the instance to yourself. Details, backups and

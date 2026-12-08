@@ -1,0 +1,342 @@
+name: Docker images
+
+# Builds the two published images, ghcr.io/bjarkeef/sage-api and
+# ghcr.io/bjarkeef/sage-web, for amd64 and arm64, and proves each architecture
+# works before anything is pushed: every build runs the full stack from
+# deploy/compose.yml on a native runner of that architecture and passes
+# deploy/smoke.sh. An image that fails there is never tagged.
+#
+# Three jobs, so the one that runs the code under test never holds a token
+# that can write packages:
+#   build    per architecture, read-only: build, start, smoke-test
+#   push     per architecture, main and v* tags only: rebuild from the same
+#            cache with SOURCE_DATE_EPOCH pinned, push by digest, and fail
+#            unless the digest equals the one build tested
+#   publish  per image: tag the multi-arch index
+#
+# Tags:
+#   v1.2.3 / v1.2.3-beta.4 git tag -> 1.2.3 / 1.2.3-beta.4, and latest
+#   push to main                   -> edge
+#   every pushed build             -> sha-<short commit>
+# Pull requests, and manual runs on any other branch, build and smoke-test
+# both architectures and push nothing.
+#
+# `latest` follows every release tag, pre-releases included: until 1.0 every
+# release is a beta, and a self-hoster following the README should get the
+# newest one rather than an image that does not exist.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A superseded PR run is waste; a half-finished publish from main or a tag
+  # is worse than a slow one, so those always run to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+  # Lowercase, as registries require; github.repository_owner may not be.
+  IMAGE_PREFIX: ghcr.io/bjarkeef/sage
+  # Pushes and manual runs publish only from main or a v* tag: a manual run on
+  # a feature branch builds and smoke-tests, and must not move `edge`.
+  PUBLISH: ${{ github.event_name != 'pull_request' && github.repository == 'bjarkeef/sage' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+
+jobs:
+  build:
+    name: Build and smoke-test (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            # Native arm64 rather than QEMU: emulated, the Next build alone
+            # takes the better part of an hour, and a smoke test under
+            # emulation proves less about the real thing.
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    # Read-only. This job runs the code under review, PRs included; only the
+    # push job below, which runs no tests and exists only for main and tags,
+    # can write packages.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version labels
+        id: meta
+        # SOURCE_DATE_EPOCH (the commit time) pins every timestamp BuildKit
+        # writes, so the push job's build of this commit is byte-identical to
+        # the one tested here, and the push job can prove it.
+        run: |
+          echo "epoch=$(git log -1 --format=%ct)" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(jq -r .version package.json)+${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # One build per image, loaded into the local engine for the smoke test.
+      # The cache scope is per image and architecture, so the publishing
+      # build below is a cache hit and pushes exactly what was tested.
+      - name: Build api
+        id: build-api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          load: true
+          tags: sage-api:ci
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+            REVISION=${{ github.sha }}
+            SOURCE_DATE_EPOCH=${{ steps.meta.outputs.epoch }}
+          cache-from: type=gha,scope=api-${{ matrix.arch }}
+          cache-to: type=gha,scope=api-${{ matrix.arch }},mode=max
+
+      - name: Build web
+        id: build-web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          load: true
+          tags: sage-web:ci
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+            REVISION=${{ github.sha }}
+            SOURCE_DATE_EPOCH=${{ steps.meta.outputs.epoch }}
+          cache-from: type=gha,scope=web-${{ matrix.arch }}
+          cache-to: type=gha,scope=web-${{ matrix.arch }},mode=max
+
+      - name: Image sizes
+        run: docker image ls 'sage-*'
+
+      - name: Configure environment
+        # deploy/compose.yml reads .env from its own directory, which is where
+        # a self-hoster following its header puts it.
+        #
+        # The API URL is deliberately not the default. The images were built
+        # without one, so the smoke test's check that the browser is handed
+        # 127.0.0.1 proves the web image reads it at run time.
+        run: |
+          cp .env.example deploy/.env
+          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" deploy/.env
+          sed -i "s|^NEXT_PUBLIC_SAGE_API_URL=.*|NEXT_PUBLIC_SAGE_API_URL=http://127.0.0.1:3001|" deploy/.env
+          printf 'SAGE_IMAGE_PREFIX=sage\nSAGE_VERSION=ci\n' >> deploy/.env
+
+      - name: Start the stack from deploy/compose.yml
+        run: docker compose -f deploy/compose.yml up -d --wait
+
+      - name: Smoke test
+        env:
+          SMOKE_API_URL: http://127.0.0.1:3001
+        run: deploy/smoke.sh docker compose -f deploy/compose.yml
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker compose -f deploy/compose.yml ps
+          docker compose -f deploy/compose.yml logs --no-color --tail=100
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f deploy/compose.yml down -v
+
+      # What the push job must reproduce: the manifest digest, which covers
+      # the config and every layer. BuildKit reports the same digest whether
+      # it loads an image or pushes it, so equal digests mean the pushed
+      # image is the one that just passed the smoke test.
+      - name: Record tested image IDs
+        if: env.PUBLISH == 'true'
+        run: |
+          mkdir -p tested
+          echo "$API_ID" > tested/api
+          echo "$WEB_ID" > tested/web
+        env:
+          API_ID: ${{ steps.build-api.outputs.digest }}
+          WEB_ID: ${{ steps.build-web.outputs.digest }}
+
+      - uses: actions/upload-artifact@v4
+        if: env.PUBLISH == 'true'
+        with:
+          name: tested-${{ matrix.arch }}
+          path: tested/
+          retention-days: 1
+          if-no-files-found: error
+
+  push:
+    name: Push by digest (${{ matrix.arch }})
+    needs: build
+    if: github.event_name != 'pull_request' && github.repository == 'bjarkeef/sage' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-${{ matrix.arch }}
+          path: tested
+
+      - name: Version labels
+        id: meta
+        run: |
+          echo "epoch=$(git log -1 --format=%ct)" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(jq -r .version package.json)+${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Untagged: the publish job tags the multi-arch index once both
+      # architectures are pushed. Same inputs and cache as the tested build.
+      - name: Push api by digest
+        id: push-api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+            REVISION=${{ github.sha }}
+            SOURCE_DATE_EPOCH=${{ steps.meta.outputs.epoch }}
+          cache-from: type=gha,scope=api-${{ matrix.arch }}
+          provenance: false
+          outputs: type=image,name=${{ env.IMAGE_PREFIX }}-api,push-by-digest=true,name-canonical=true,push=true
+
+      - name: Push web by digest
+        id: push-web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+            REVISION=${{ github.sha }}
+            SOURCE_DATE_EPOCH=${{ steps.meta.outputs.epoch }}
+          cache-from: type=gha,scope=web-${{ matrix.arch }}
+          provenance: false
+          outputs: type=image,name=${{ env.IMAGE_PREFIX }}-web,push-by-digest=true,name-canonical=true,push=true
+
+      # A pushed digest is not tagged by anything until the publish job runs,
+      # so failing here leaves nothing a user could pull.
+      - name: Check the pushed images are the tested ones
+        env:
+          API_ID: ${{ steps.push-api.outputs.digest }}
+          WEB_ID: ${{ steps.push-web.outputs.digest }}
+        run: |
+          echo "api tested $(cat tested/api) pushed $API_ID"
+          echo "web tested $(cat tested/web) pushed $WEB_ID"
+          [ "$(cat tested/api)" = "$API_ID" ] && [ "$(cat tested/web)" = "$WEB_ID" ] || {
+            echo "::error::pushed image differs from the smoke-tested one"
+            exit 1
+          }
+
+      - name: Record digests
+        run: |
+          mkdir -p digests/api digests/web
+          touch "digests/api/${API_DIGEST#sha256:}" "digests/web/${WEB_DIGEST#sha256:}"
+        env:
+          API_DIGEST: ${{ steps.push-api.outputs.digest }}
+          WEB_DIGEST: ${{ steps.push-web.outputs.digest }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ matrix.arch }}
+          path: digests/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: Tag multi-arch images
+    needs: push
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image: [api, web]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digests-*
+          path: digests
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: tags
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=edge,branch=main
+            type=sha,prefix=sha-
+
+      # The MCP Registry verifies ownership of an OCI image by this annotation.
+      # The label in apps/api/Dockerfile carries it on each platform's image;
+      # repeated on the index, which is what a registry client resolves first.
+      - name: Create and push the multi-arch index
+        working-directory: digests/${{ matrix.image }}
+        env:
+          IMAGE: ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}
+          ANNOTATION: ${{ matrix.image == 'api' && 'index:io.modelcontextprotocol.server.name=io.github.bjarkeef/sage' || '' }}
+        run: |
+          mapfile -t digests < <(find . -type f -printf '%f\n')
+          [ "${#digests[@]}" -eq 2 ] || { echo "expected one digest per architecture, got: ${digests[*]}"; exit 1; }
+          mapfile -t tags < <(jq -r '.tags[] | ("-t", .)' <<< "$DOCKER_METADATA_OUTPUT_JSON")
+          refs=()
+          for d in "${digests[@]}"; do refs+=("$IMAGE@sha256:$d"); done
+          extra=()
+          if [ -n "$ANNOTATION" ]; then extra+=(--annotation "$ANNOTATION"); fi
+          docker buildx imagetools create "${tags[@]}" "${extra[@]}" "${refs[@]}"
+
+      - name: Inspect
+        run: docker buildx imagetools inspect "${{ env.IMAGE_PREFIX }}-${{ matrix.image }}:${{ steps.tags.outputs.version }}"

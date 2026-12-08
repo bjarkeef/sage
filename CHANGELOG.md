@@ -10,6 +10,25 @@ here.
 
 ## [Unreleased]
 
+### Self-hosting
+
+- Published Docker images for amd64 and arm64, from this release on:
+  `ghcr.io/bjarkeef/sage-api` and `ghcr.io/bjarkeef/sage-web`, tagged with the
+  release version, `latest` and `edge` (main). `deploy/compose.yml` runs them
+  with Postgres, so self-hosting no longer needs a clone or a build. Each
+  architecture is smoke-tested on native hardware before anything is tagged.
+- `NEXT_PUBLIC_SAGE_API_URL` and `NEXT_PUBLIC_LOGO_DEV_TOKEN` are read when the
+  web server starts, not when its image is built. Changing either now takes a
+  restart instead of `docker compose up -d --build web`, and existing `.env`
+  files keep working as they are.
+- The API image is about a third of its old size (92 MB compressed, from
+  263 MB): it now carries only the API's production dependencies instead of
+  every workspace's dev tooling.
+- `docker stop` now stops the API at once. It used to ignore SIGTERM and wait
+  out Docker's ten-second timeout before being killed.
+- `server.json` describes Sage for the MCP Registry, and the API image carries
+  the label the registry verifies it by.
+
 ## [1.0.0-beta.3] - 2026-12-08
 
 Sage learns to talk to AI assistants, gets a public demo you can open without

@@ -93,6 +93,52 @@ comment by hand before merging.
 
 ## Self-host quick path
 
+### From the published images (no clone, no build)
+
+Releases from 1.0.0-beta.4 on are published to GitHub Container Registry for
+amd64 and arm64 (a Raspberry Pi 4 or 5 on a 64-bit OS, an Apple Silicon Mac,
+an ARM VPS): `ghcr.io/bjarkeef/sage-api` and `ghcr.io/bjarkeef/sage-web`.
+Earlier releases have no images; run those from source.
+`deploy/compose.yml` runs them with Postgres:
+
+```bash
+mkdir sage && cd sage
+curl -fsSLO https://raw.githubusercontent.com/bjarkeef/sage/main/deploy/compose.yml
+curl -fsSL https://raw.githubusercontent.com/bjarkeef/sage/main/.env.example -o .env
+sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .env
+docker compose up -d
+# open http://localhost:3000 → create your account
+# then set ALLOW_SIGNUP=false in .env and run the `up -d` again
+```
+
+(On macOS, `sed -i ''` instead of `sed -i`, or open `.env` in an editor.)
+Docker Compose finds `compose.yml` in the current directory by itself, so
+every `docker compose` command elsewhere in this document, from account
+recovery to backups, works unchanged from this directory.
+
+`SAGE_VERSION` in `.env` picks what runs: `latest` (the default) is the newest
+release, pre-releases included while Sage is in beta; a version such as
+`1.0.0-beta.4` pins one; `edge` follows `main`. Upgrading is a pull and a
+restart, and the API applies any new migrations as it starts:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Take a [backup](#backup-and-restore) before an upgrade. Migrations only move
+forward, so going back to an older image after one has run is not supported.
+
+Each image is built and smoke-tested on its own architecture before it is
+tagged (`.github/workflows/docker.yml`): the stack starts from this compose
+file, signs up a user, runs the recovery CLI, and checks the containers run as
+an unprivileged user and stop cleanly. The API image is labelled for the
+[MCP Registry](https://registry.modelcontextprotocol.io), which `server.json`
+at the repository root describes Sage for; see [MCP.md](MCP.md) for connecting
+an assistant.
+
+### From source
+
 ```bash
 cp .env.example .env          # set BETTER_AUTH_SECRET (long random)
 docker compose up -d --build
@@ -100,28 +146,32 @@ docker compose up -d --build
 # then set ALLOW_SIGNUP=false in .env and recreate the API container
 ```
 
-Also set real values when not on localhost:
+The root `docker-compose.yml` is the same stack as `deploy/compose.yml`, built
+from your checkout instead of pulled. A test keeps the two in step.
+
+### URLs
+
+Set real values when not on localhost:
 
 - `AUTH_BASE_URL` — public URL of the API (cookies / better-auth)
 - `WEB_ORIGIN` — public URL of the web app (CORS + trusted origins)
-- `NEXT_PUBLIC_SAGE_API_URL` — browser-reachable API URL. **Build time**, not
-  run time: rebuild the web container after changing it (see below)
+- `NEXT_PUBLIC_SAGE_API_URL` — browser-reachable API URL
 - `SAGE_API_URL` — server-side API URL (Docker network name is fine)
 
-**Three of those take effect on restart; `NEXT_PUBLIC_SAGE_API_URL` takes effect
-on rebuild.** Next freezes `NEXT_PUBLIC_*` into the browser bundle, so editing
-it and running `docker compose up -d` leaves the client calling the previously
-inlined address. The failure is quiet and confusing: the page loads normally,
-then every request fails against `localhost:3001` — sign-up first, before you
-have an account to tell you anything is wrong. After changing it:
+All four take effect on restart (`docker compose up -d` after editing `.env`).
+`NEXT_PUBLIC_SAGE_API_URL` used to be frozen into the web image at build time
+and needed a rebuild; the web server now reads it when it starts and hands it
+to the browser as `/runtime-config.js`, which is what lets one published image
+run at any address. To see what a browser is being told:
 
 ```bash
-docker compose up -d --build web
+curl http://localhost:3000/runtime-config.js
 ```
 
 Company logos and news thumbnails are not env vars: each user turns them on in
-Settings → Privacy, and both start off. `NEXT_PUBLIC_LOGO_DEV_TOKEN` (build
-time) only supplies a default logo.dev key for users who turn logos on.
+Settings → Privacy, and both start off. `NEXT_PUBLIC_LOGO_DEV_TOKEN` only
+supplies a default logo.dev key for users who turn logos on; like the API URL,
+it is read at start.
 
 ## Always-on, and reaching it from your phone
 

@@ -9,8 +9,8 @@ name: Self-host smoke
 #
 # `--wait` is the assertion. It blocks until every service reports healthy and
 # exits non-zero if any does not, so this job fails on exactly the two failures
-# that shipped. The curls afterwards check the app answers, not just that the
-# process is up.
+# that shipped. deploy/smoke.sh then checks the app answers, not just that the
+# process is up. docker.yml runs the same script against the published images.
 
 on:
   push:
@@ -33,48 +33,24 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Configure environment
+        # The API URL is deliberately not the default, so the smoke test's
+        # check of /runtime-config.js proves it is read at run time.
         run: |
           cp .env.example .env
           # A real random secret: better-auth rejects the placeholder, and a
           # hardcoded one here would be a bad example to copy.
           sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i "s|^NEXT_PUBLIC_SAGE_API_URL=.*|NEXT_PUBLIC_SAGE_API_URL=http://127.0.0.1:3001|" .env
 
       - name: Build and start the stack
         run: docker compose up -d --build --wait
 
-      - name: API answers
-        run: |
-          curl --fail --silent --show-error http://localhost:3001/health
-          curl --fail --silent --show-error http://localhost:3001/public-config
-
-      - name: Web answers
-        # `/` redirects to /sign-in for a signed-out visitor, so follow it.
-        run: curl --fail --silent --show-error --location -o /dev/null http://localhost:3000
-
-      - name: Signup works end to end
-        # Exercises the paths a fresh install depends on and nothing else does:
-        # migrations having actually run, and the auth hook seeding a portfolio.
-        run: |
-          curl --fail --silent --show-error \
-            -X POST http://localhost:3001/api/auth/sign-up/email \
-            -H 'Content-Type: application/json' \
-            -d '{"email":"smoke@example.com","password":"correct-horse-battery-staple","name":"Smoke"}' \
-            -o /dev/null
-
-      - name: Account recovery works in the shipped image
-        # Guards the Dockerfile's `RUN printf ... /usr/local/bin/sage` block --
-        # nothing else in the repo notices if that install step is deleted or
-        # broken -- and the one path no unit test can reach: a real reset
-        # against a real database, through the wrapper, with no TTY.
-        #
-        # `-T` requests no TTY on purpose. That is what a locked-out
-        # self-hoster's script gets, and it selects the branch that generates
-        # a password instead of prompting for one. Its stdout is discarded
-        # because that generated password would otherwise be published in the
-        # workflow log; the exit code is the assertion.
-        run: |
-          docker compose exec -T api sage list
-          docker compose exec -T api sage reset-password smoke@example.com > /dev/null
+      - name: Smoke test
+        # The same checks docker.yml runs against the published images:
+        # health, signup, the `sage` recovery CLI, non-root, prompt stop.
+        env:
+          SMOKE_API_URL: http://127.0.0.1:3001
+        run: deploy/smoke.sh docker compose
 
       - name: Diagnostics on failure
         if: failure()
