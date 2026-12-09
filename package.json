@@ -20,7 +20,6 @@
     "test:e2e": "pnpm --filter @sage/e2e test:e2e"
   },
   "devDependencies": {
-    "@changesets/cli": "catalog:",
     "@sage/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
