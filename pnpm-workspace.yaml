@@ -28,7 +28,6 @@ allowBuilds:
 
 # Single source of truth for shared dependency versions (pnpm catalogs).
 catalog:
-  "@changesets/cli": ^2
   "@eslint/js": ^9
   # The /mcp endpoint. Its zod peer accepts ^3.25 || ^4.0.
   "@modelcontextprotocol/sdk": ^1.32.2
