@@ -24,6 +24,10 @@ describeDb("GET /dividends/income", () => {
   const DAY = 24 * 60 * 60 * 1000;
   const announcedEx = new Date(Date.now() + 100 * DAY).toISOString().slice(0, 10);
   const announcedPay = new Date(Date.now() + 120 * DAY).toISOString().slice(0, 10);
+  // The AAPL history is clock-relative too. Fixed 2025 dates aged out of the
+  // trailing-12-month window on 2026-12-16, after which projections came back
+  // empty and three tests here went red with no code change.
+  const daysAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString().slice(0, 10);
 
   beforeAll(async () => {
     tdb = await withTestDb();
@@ -32,7 +36,7 @@ describeDb("GET /dividends/income", () => {
     app = createApp(tdb.db, provider, auth);
     cookie = await signUpTestUser(app, "div-income@example.com");
 
-    // Add a buy transaction for AAPL: 10 shares on 2025-01-01
+    // Add a buy transaction for AAPL: 10 shares, before the first ex-date
     await app.request("/transactions", {
       method: "POST",
       headers: { "content-type": "application/json", cookie },
@@ -41,36 +45,37 @@ describeDb("GET /dividends/income", () => {
         type: "buy",
         quantity: "10",
         price: "100",
-        tradeDate: "2025-01-01",
+        tradeDate: daysAgo(330),
       }),
     });
 
-    // Seed dividend history directly
+    // Seed dividend history directly: four quarterly ex-dates inside the
+    // trailing year, the last one recent.
     await tdb.db.insert(dividendHistory).values([
       {
         symbol: "AAPL",
-        exDate: "2025-03-15",
+        exDate: daysAgo(280),
         amountPerShare: "0.25",
         currency: "USD",
         source: "test",
       },
       {
         symbol: "AAPL",
-        exDate: "2025-06-15",
+        exDate: daysAgo(190),
         amountPerShare: "0.25",
         currency: "USD",
         source: "test",
       },
       {
         symbol: "AAPL",
-        exDate: "2025-09-15",
+        exDate: daysAgo(100),
         amountPerShare: "0.25",
         currency: "USD",
         source: "test",
       },
       {
         symbol: "AAPL",
-        exDate: "2025-12-15",
+        exDate: daysAgo(10),
         amountPerShare: "0.25",
         currency: "USD",
         source: "test",
@@ -117,9 +122,8 @@ describeDb("GET /dividends/income", () => {
     expect(["high", "low"]).toContain(body.projected[0]!.confidence);
 
     // Summary totals are single-currency here. The trailing amount is deliberately
-    // not pinned: it depends on today's date against fixed 2025 ex-dates. The
-    // "sums only trailing-12-month payments" test below covers that exactly,
-    // using clock-relative fixtures.
+    // not pinned: the "sums only trailing-12-month payments" test below covers
+    // that exactly.
     expect(body.summary.trailingTwelveMonthIncome).toHaveLength(1);
     expect(body.summary.trailingTwelveMonthIncome[0]!.currency).toBe("USD");
     expect(body.summary.projectedTwelveMonthIncome).toHaveLength(1);
