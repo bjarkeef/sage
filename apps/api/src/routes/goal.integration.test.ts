@@ -56,41 +56,46 @@ describeDb("/goal", () => {
         tradeDate: buyDate,
       }),
     });
-    // Past dividend so KO has history → forward projection → non-null yield.
+    // Past dividends so KO has history → forward projection → non-null yield.
+    // Clock-relative: fixed dates age out of the trailing-12-month window and
+    // turn this suite red with no code change (the 2026-03 seed would have on
+    // 2027-03-01).
+    const daysAgo = (n: number) =>
+      new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     await tdb.db.insert(dividendHistory).values([
       {
         symbol: "KO",
-        exDate: "2026-03-01",
+        exDate: daysAgo(20),
         amountPerShare: "0.46",
         currency: "USD",
-        paymentDate: "2026-03-15",
+        paymentDate: daysAgo(6),
         paymentDateEstimated: false,
         source: "test",
       },
       {
         symbol: "KO",
-        exDate: "2025-12-01",
+        exDate: daysAgo(110),
         amountPerShare: "0.46",
         currency: "USD",
-        paymentDate: "2025-12-15",
+        paymentDate: daysAgo(96),
         paymentDateEstimated: false,
         source: "test",
       },
       {
         symbol: "KO",
-        exDate: "2025-09-01",
+        exDate: daysAgo(200),
         amountPerShare: "0.46",
         currency: "USD",
-        paymentDate: "2025-09-15",
+        paymentDate: daysAgo(186),
         paymentDateEstimated: false,
         source: "test",
       },
       {
         symbol: "KO",
-        exDate: "2025-06-01",
+        exDate: daysAgo(290),
         amountPerShare: "0.46",
         currency: "USD",
-        paymentDate: "2025-06-15",
+        paymentDate: daysAgo(276),
         paymentDateEstimated: false,
         source: "test",
       },
