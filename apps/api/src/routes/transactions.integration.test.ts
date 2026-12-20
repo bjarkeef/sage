@@ -3,6 +3,8 @@ import { FakeMarketDataProvider } from "@sage/provider-interface/testing";
 import { describeDb, withTestDb, testEnv, signUpTestUser, type TestDb } from "../testing";
 import { createApp } from "../app";
 import { createAuth } from "../auth";
+import { transaction } from "../db/schema";
+import { eq } from "drizzle-orm";
 
 const apple = {
   symbol: "AAPL",
@@ -437,5 +439,44 @@ describeDb("transaction routes", () => {
     expect(res.status).toBe(400);
     // EUR from the buy, never USD from the dividend that sits between them.
     expect(await res.json()).toMatchObject({ expected: "EUR", got: "USD" });
+  });
+
+  it("hands an auto-added dividend to the user once they move its date", async () => {
+    const inst = { ...apple, symbol: "REDATE", name: "Redate Co" };
+    expect(
+      (
+        await post({
+          instrument: inst,
+          type: "buy",
+          quantity: "10",
+          price: "50",
+          tradeDate: "2026-01-01",
+        })
+      ).status,
+    ).toBe(201);
+    const div = await post({
+      instrument: inst,
+      type: "dividend",
+      quantity: "10",
+      price: "0.5",
+      tradeDate: "2026-03-22",
+    });
+    const { id } = (await div.json()) as { id: string };
+    await tdb.db.update(transaction).set({ source: "auto" }).where(eq(transaction.id, id));
+    const edit = (tradeDate: string) =>
+      app.request(`/transactions/${id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ type: "dividend", quantity: "10", price: "0.5", tradeDate }),
+      });
+
+    // Same date: still Sage's row.
+    expect(((await (await edit("2026-03-22")).json()) as { source: string | null }).source).toBe(
+      "auto",
+    );
+    // New date: the user's, so the reconciler won't move it back.
+    expect(
+      ((await (await edit("2026-03-15")).json()) as { source: string | null }).source,
+    ).toBeNull();
   });
 });
