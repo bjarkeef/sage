@@ -9,7 +9,7 @@ Uses the Sage tools (`get_holdings`, `get_dividend_income` and so on). All of th
 
 1. Ask which year if the owner did not say. Default to the last full calendar year.
 2. Call `list_dividend_payments` with `from` = "<year>-01-01", `to` = "<year>-12-31" and `certainty` = ["paid"]. Paid rows are the dividends in the owner's Sage ledger for that year.
-3. Also call `list_transactions` with `type` = "dividend" and the same dates, to show each entry in the currency it was recorded in. Each entry's `source` says where it came from:
+3. Also call `list_transactions` with `type` = "dividend", the same dates and `limit` = 1000, to show each entry in the currency it was recorded in. If `truncated` is true, the year has more entries than one call returns: split it into quarters and call once per quarter. Each entry's `source` says where it came from:
    - empty: the owner entered or imported it, so it reflects their broker's record.
    - `auto`: Sage added it from the issuer's payment history and the shares held, because "Add dividends automatically" is on. It is what the owner was owed, not a confirmation that the cash arrived.
    - `custom-income`: Sage generated it from the income rate the owner set on a custom holding.
