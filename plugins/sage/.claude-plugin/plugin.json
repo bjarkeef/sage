@@ -1,7 +1,7 @@
 {
   "name": "sage-portfolio",
   "displayName": "Sage Portfolio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Dividend review, portfolio checkup and yearly income statement skills for your own self-hosted Sage portfolio, read through Sage's read-only MCP server.",
   "author": {
     "name": "Sage contributors",

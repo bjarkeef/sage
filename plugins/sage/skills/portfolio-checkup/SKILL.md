@@ -5,7 +5,7 @@ description: Give the owner a health check of their Sage portfolio - returns aga
 
 # Portfolio checkup
 
-Uses the Sage MCP tools (`get_holdings`, `get_dividend_income` and so on). All of them only read. If they are not available, stop and tell the owner to connect their Sage server first: create a token under Settings → Agent access in Sage and run the `claude mcp add` command shown there. https://github.com/bjarkeef/sage/blob/main/docs/MCP.md covers other apps.
+Uses the Sage tools (`get_holdings`, `get_dividend_income` and so on). All of them only read. If they are not available, stop and tell the owner that their Sage server is not connected to Claude yet, and that the Sage documentation on agent access explains how to connect it.
 
 1. `get_holdings` for positions, weights and totals.
 2. `get_performance` with `range` = "1Y" and `benchmarks` = ["msci-world", "sp500"]. If the owner names another range, use that.
