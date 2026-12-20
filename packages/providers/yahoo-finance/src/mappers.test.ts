@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { Decimal } from "@sage/core";
+import { Decimal, Money } from "@sage/core";
+import type { Dividend } from "@sage/provider-interface";
 import {
   mapQuote,
   mapPriceBar,
@@ -10,6 +11,7 @@ import {
   mapFundProfile,
   mapNewsArticle,
   mapAnalystRatings,
+  applyDividendCalendar,
 } from "./mappers";
 import type {
   YfQuote,
@@ -543,5 +545,51 @@ describe("mapAnalystRatings", () => {
     };
     const out = mapAnalystRatings(raw, asOf)!;
     expect(out.currentPrice?.toJSON()).toEqual({ amount: "188", currency: "USD" });
+  });
+});
+
+describe("applyDividendCalendar", () => {
+  const div = (ex: string): Dividend => ({
+    symbol: "O",
+    amountPerShare: Money.of("0.27", "USD"),
+    exDividendDate: new Date(`${ex}T13:30:00Z`),
+    paymentDate: null,
+    announcedDate: null,
+    recordDate: null,
+    period: null,
+  });
+  const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
+  const cal = (ex: string, pay: string) => ({
+    exDividendDate: new Date(`${ex}T00:00:00Z`),
+    dividendDate: new Date(`${pay}T00:00:00Z`),
+  });
+
+  it("dates only the matching ex-date", () => {
+    const out = applyDividendCalendar(
+      [div("2026-10-31"), div("2026-11-28")],
+      cal("2026-11-28", "2026-12-15"),
+    );
+    expect(out.map((d) => day(d.paymentDate))).toEqual([null, "2026-12-15"]);
+  });
+
+  it("adds nothing for a next ex-date the history does not have yet", () => {
+    const out = applyDividendCalendar([div("2026-11-28")], cal("2026-12-31", "2027-01-15"));
+    expect(out.map((d) => day(d.paymentDate))).toEqual([null]);
+    expect(out).toHaveLength(1);
+  });
+
+  it("ignores a payment date before the ex-date or implausibly far after it", () => {
+    expect(
+      applyDividendCalendar([div("2026-11-28")], cal("2026-11-28", "2026-11-14"))[0]!.paymentDate,
+    ).toBeNull();
+    expect(
+      applyDividendCalendar([div("2026-11-28")], cal("2026-11-28", "2027-04-01"))[0]!.paymentDate,
+    ).toBeNull();
+  });
+
+  it("leaves the history alone when either date is missing", () => {
+    const rows = [div("2026-11-28")];
+    expect(applyDividendCalendar(rows, {})).toBe(rows);
+    expect(applyDividendCalendar(rows, { exDividendDate: new Date("2026-11-28") })).toBe(rows);
   });
 });

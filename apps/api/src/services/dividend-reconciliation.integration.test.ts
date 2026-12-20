@@ -133,6 +133,28 @@ describeDb("reconcileDividends", () => {
     expect((await allTxs()).filter((t) => t.source === "auto")).toHaveLength(2);
   });
 
+  it("moves an auto dividend when the history learns its real payment date", async () => {
+    const setPay = (paymentDate: string, paymentDateEstimated: boolean) =>
+      tdb.db
+        .update(dividendHistory)
+        .set({ paymentDate, paymentDateEstimated })
+        .where(and(eq(dividendHistory.symbol, "KO"), eq(dividendHistory.exDate, "2025-09-01")));
+    const septemberRow = async () =>
+      (await allTxs()).filter((t) => t.source === "auto" && t.tradeDate.startsWith("2025-09"));
+
+    await setPay("2025-09-10", false);
+    await forceNextRun();
+    await reconcileDividends(tdb.db, userId);
+    expect((await septemberRow()).map((t) => t.tradeDate)).toEqual(["2025-09-10"]);
+    expect((await allTxs()).filter((t) => t.source === "auto")).toHaveLength(2);
+
+    // Put the fixture back for the tests that follow.
+    await setPay("2025-09-15", false);
+    await forceNextRun();
+    await reconcileDividends(tdb.db, userId);
+    expect((await septemberRow()).map((t) => t.tradeDate)).toEqual(["2025-09-15"]);
+  });
+
   it("never resurrects a deleted auto dividend (tombstone)", async () => {
     const [victim] = (await allTxs()).filter((t) => t.source === "auto");
     await tdb.db.delete(transaction).where(eq(transaction.id, victim!.id));

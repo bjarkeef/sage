@@ -315,3 +315,32 @@ export function supersededAutoDividends(input: {
   }
   return out;
 }
+
+/**
+ * The auto-added dividends whose cash date has moved since Sage booked them —
+ * the transactions to re-date.
+ *
+ * A row is booked on its payment date, and with no real payment date from the
+ * provider that date was an estimate: ex-date plus a default lag. Once the
+ * history learns the payer's real lag the estimate moves, but the booked row
+ * kept the old date, which could put a December payment in January's tax
+ * year. Only a move to a date that has already passed is applied: a row's
+ * existence already says the cash landed.
+ */
+export function redatedAutoDividends(input: {
+  dividends: DividendHistoryRow[];
+  auto: { symbol: string; exDate: string; transactionId: string; tradeDate: string }[];
+  today: string;
+}): { transactionId: string; tradeDate: string }[] {
+  const cashDate = new Map(
+    input.dividends.map((d) => [`${d.symbol}|${d.exDate}`, d.paymentDate ?? d.exDate]),
+  );
+  const out: { transactionId: string; tradeDate: string }[] = [];
+  for (const a of input.auto) {
+    const date = cashDate.get(`${a.symbol}|${a.exDate}`);
+    if (date && date !== a.tradeDate && date <= input.today) {
+      out.push({ transactionId: a.transactionId, tradeDate: date });
+    }
+  }
+  return out;
+}

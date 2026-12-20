@@ -20,11 +20,13 @@ import type {
   YfSummaryResult,
   YfSearchNews,
   YfRatingsResult,
+  YfCalendarEvents,
 } from "./client";
 import {
   mapQuote,
   mapPriceBar,
   mapDividend,
+  applyDividendCalendar,
   mapSearchResult,
   mapAssetProfile,
   applyAssetProfileModule,
@@ -39,6 +41,7 @@ export interface YahooFinanceProviderClient {
   quote(symbol: string): Promise<YfQuote>;
   quoteSummary?(symbol: string): Promise<YfSummaryResult>;
   fundSummary?(symbol: string): Promise<YfSummaryResult>;
+  dividendCalendar?(symbol: string): Promise<YfCalendarEvents>;
   chart(symbol: string, from: Date, to: Date): Promise<YfChartResult>;
   search(query: string): Promise<YfSearchResult>;
   news(symbol: string): Promise<YfSearchNews[]>;
@@ -77,7 +80,16 @@ export class YahooFinanceProvider
     const result = await this.client.chart(symbol, DIVIDEND_LOOKBACK, new Date());
     const currency = result.meta.currency;
     const events = result.events?.dividends ?? [];
-    return events.map((e) => mapDividend(e, result.meta.symbol, currency));
+    const dividends = events.map((e) => mapDividend(e, result.meta.symbol, currency));
+    if (dividends.length === 0 || !this.client.dividendCalendar) return dividends;
+    // The chart feed has no payment dates, which left Sage guessing a flat
+    // ex + 21 days for every payer. The calendar module dates one dividend
+    // fully; attaching it gives the sync a real ex->pay lag to learn from.
+    try {
+      return applyDividendCalendar(dividends, await this.client.dividendCalendar(symbol));
+    } catch {
+      return dividends;
+    }
   }
 
   async searchSymbol(query: string): Promise<SearchResult[]> {

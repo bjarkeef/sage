@@ -7,6 +7,7 @@ import {
   planAutoDividends,
   excludeMatchedInFlight,
   supersededAutoDividends,
+  redatedAutoDividends,
 } from "./auto-dividends";
 
 const TODAY = "2026-07-16";
@@ -485,5 +486,52 @@ describe("supersededAutoDividends", () => {
       auto: [{ symbol: "KO", exDate: "2026-03-01", transactionId: "t" }],
     });
     expect(out).toEqual([]);
+  });
+});
+
+describe("redatedAutoDividends", () => {
+  it("moves an auto-added payment to the cash date the history now gives", () => {
+    const out = redatedAutoDividends({
+      dividends: [div("KO", "2026-03-01", "2026-03-15"), div("KO", "2026-06-01", "2026-06-15")],
+      auto: [
+        { symbol: "KO", exDate: "2026-03-01", transactionId: "t-mar", tradeDate: "2026-03-22" },
+        { symbol: "KO", exDate: "2026-06-01", transactionId: "t-jun", tradeDate: "2026-06-15" },
+      ],
+      today: TODAY,
+    });
+    expect(out).toEqual([{ transactionId: "t-mar", tradeDate: "2026-03-15" }]);
+  });
+
+  it("never moves a payment to a date still to come", () => {
+    const out = redatedAutoDividends({
+      dividends: [div("O", "2026-07-01", "2026-07-20")],
+      auto: [
+        { symbol: "O", exDate: "2026-07-01", transactionId: "t-jul", tradeDate: "2026-07-14" },
+      ],
+      today: TODAY,
+    });
+    expect(out).toEqual([]);
+  });
+
+  it("leaves a row alone when its dividend is no longer in the history", () => {
+    const out = redatedAutoDividends({
+      dividends: [],
+      auto: [
+        { symbol: "O", exDate: "2026-04-01", transactionId: "t-apr", tradeDate: "2026-04-22" },
+      ],
+      today: TODAY,
+    });
+    expect(out).toEqual([]);
+  });
+
+  it("falls back to the ex-date as cash date, as booking does", () => {
+    const out = redatedAutoDividends({
+      dividends: [div("O", "2026-04-01", null)],
+      auto: [
+        { symbol: "O", exDate: "2026-04-01", transactionId: "t-apr", tradeDate: "2026-04-22" },
+      ],
+      today: TODAY,
+    });
+    expect(out).toEqual([{ transactionId: "t-apr", tradeDate: "2026-04-01" }]);
   });
 });

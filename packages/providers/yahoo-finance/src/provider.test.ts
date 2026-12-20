@@ -210,6 +210,45 @@ describe("getDividendHistory", () => {
     expect(divs[0]!.amountPerShare.currency).toBe("USD");
   });
 
+  it("puts the calendar's payment date on the dividend with the same ex-date", async () => {
+    const client = mockClient({
+      chart: () =>
+        Promise.resolve(
+          makeChart({
+            events: {
+              dividends: [
+                { amount: 0.25, date: new Date("2026-08-11T13:30:00Z") },
+                { amount: 0.26, date: new Date("2026-11-12T14:30:00Z") },
+              ],
+            },
+          }),
+        ),
+      dividendCalendar: () =>
+        Promise.resolve({
+          exDividendDate: new Date("2026-11-12T00:00:00Z"),
+          dividendDate: new Date("2026-11-16T00:00:00Z"),
+        }),
+    });
+    const divs = await new YahooFinanceProvider(client).getDividendHistory("AAPL");
+    expect(divs.map((d) => d.paymentDate?.toISOString().slice(0, 10) ?? null)).toEqual([
+      null,
+      "2026-11-16",
+    ]);
+  });
+
+  it("still returns the history when the calendar call fails", async () => {
+    const client = mockClient({
+      chart: () =>
+        Promise.resolve(
+          makeChart({ events: { dividends: [{ amount: 0.25, date: new Date("2026-08-11") }] } }),
+        ),
+      dividendCalendar: () => Promise.reject(new Error("429")),
+    });
+    const divs = await new YahooFinanceProvider(client).getDividendHistory("AAPL");
+    expect(divs).toHaveLength(1);
+    expect(divs[0]!.paymentDate).toBeNull();
+  });
+
   it("returns empty array when no dividend events", async () => {
     const provider = new YahooFinanceProvider(mockClient());
     const divs = await provider.getDividendHistory("AAPL");

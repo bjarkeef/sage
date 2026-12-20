@@ -5,6 +5,7 @@ import {
   dedupeDividends,
   planAutoDividends,
   supersededAutoDividends,
+  redatedAutoDividends,
   type PositionTransaction,
 } from "@sage/core";
 import type { Database } from "../db/client";
@@ -136,6 +137,37 @@ export async function reconcileDividends(db: Database, userId: string): Promise<
       .where(and(inArray(transaction.id, [...superseded]), eq(transaction.source, "auto")));
   }
   const ledgerTxs = txs.filter((t) => !superseded.has(t.id));
+
+  // An auto row was booked on its estimated payment date. When the history
+  // has since learned the payer's real lag, move the row with it; still only
+  // rows Sage owns.
+  const autoTradeDate = new Map(
+    ledgerTxs.filter((t) => t.source === "auto").map((t) => [t.id, t.tradeDate]),
+  );
+  const redated = redatedAutoDividends({
+    dividends: divRows.map((r) => ({
+      symbol: r.symbol,
+      exDate: r.exDate,
+      amountPerShare: r.amountPerShare,
+      currency: r.currency,
+      paymentDate: r.paymentDate,
+    })),
+    auto: liveAuto
+      .filter((a) => autoTradeDate.has(a.transactionId!))
+      .map((a) => ({
+        symbol: a.symbol,
+        exDate: a.exDate,
+        transactionId: a.transactionId!,
+        tradeDate: autoTradeDate.get(a.transactionId!)!,
+      })),
+    today: new Date().toISOString().slice(0, 10),
+  });
+  for (const r of redated) {
+    await db
+      .update(transaction)
+      .set({ tradeDate: r.tradeDate })
+      .where(and(eq(transaction.id, r.transactionId), eq(transaction.source, "auto")));
+  }
 
   const ledger = await db
     .select({ symbol: autoDividend.symbol, exDate: autoDividend.exDate })
