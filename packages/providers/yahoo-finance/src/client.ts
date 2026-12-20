@@ -104,6 +104,13 @@ export interface YfAssetProfile {
   companyOfficers?: YfCompanyOfficer[];
 }
 
+/** Yahoo's `calendarEvents` module, dividend part: the latest or next
+ *  dividend's ex-date and its payment date (`dividendDate`). */
+export interface YfCalendarEvents {
+  exDividendDate?: Date;
+  dividendDate?: Date;
+}
+
 export interface YfSummaryResult {
   defaultKeyStatistics?: YfKeyStatistics;
   assetProfile?: YfAssetProfile;
@@ -223,6 +230,15 @@ export class YahooFinanceClient {
           modules: ["defaultKeyStatistics", "assetProfile", "summaryDetail"],
         }) as unknown as Promise<YfSummaryResult>,
     );
+  }
+
+  /** The one dividend Yahoo dates fully: ex-date and payment date. The chart
+   *  feed carries ex-dates only, so this is the only payment date Yahoo has. */
+  async dividendCalendar(symbol: string): Promise<YfCalendarEvents> {
+    const summary = await this.wrap(symbol, () =>
+      this.yf.quoteSummary(symbol, { modules: ["calendarEvents"] }),
+    );
+    return summary.calendarEvents ?? {};
   }
 
   /** Fund/ETF-only modules. Requested separately so the stock path is untouched. */

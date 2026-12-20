@@ -19,6 +19,7 @@ import type {
   YfAssetProfile,
   YfSearchNews,
   YfRatingsResult,
+  YfCalendarEvents,
 } from "./client";
 import { countryNameToIso } from "@sage/provider-interface";
 import { exchangeToCurrency } from "./currency";
@@ -65,6 +66,35 @@ export function mapDividend(event: YfChartDividend, symbol: string, currency: st
     recordDate: null,
     period: null,
   };
+}
+
+/** Longest ex-date to payment gap believed. Yahoo sometimes pairs the next
+ *  ex-date with the previous payment date, or a stale one; such a pair is
+ *  dropped rather than taught to every estimate. */
+const MAX_PAYMENT_LAG_DAYS = 90;
+
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * Put the calendar's payment date on the history row with the same ex-date.
+ * Nothing else changes: a calendar ex-date not in the history (the next
+ * dividend, before it goes ex) adds no row, because the calendar carries no
+ * amount.
+ */
+export function applyDividendCalendar(
+  dividends: Dividend[],
+  calendar: YfCalendarEvents,
+): Dividend[] {
+  const { exDividendDate: ex, dividendDate: pay } = calendar;
+  if (!ex || !pay) return dividends;
+  const lagDays = (pay.getTime() - ex.getTime()) / 86_400_000;
+  if (lagDays < 0 || lagDays > MAX_PAYMENT_LAG_DAYS) return dividends;
+  const exDay = isoDay(ex);
+  return dividends.map((d) =>
+    isoDay(d.exDividendDate) === exDay && d.paymentDate == null
+      ? { ...d, paymentDate: new Date(`${isoDay(pay)}T00:00:00Z`) }
+      : d,
+  );
 }
 
 function mapQuoteType(quoteType: string): AssetType {

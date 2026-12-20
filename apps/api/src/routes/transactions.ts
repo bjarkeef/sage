@@ -465,6 +465,13 @@ export function transactionsRoutes(db: Database, provider?: IMarketDataProvider)
         tradeDate: body.tradeDate,
         fee: body.fee ?? null,
         feeCurrency: body.feeCurrency ?? null,
+        // Re-dating an auto-added dividend states when the cash really landed.
+        // The row is the user's from then on, like one an import adopts: the
+        // reconciler re-dates rows still sourced 'auto' to the provider's
+        // payment date, and would otherwise undo this edit on its next run.
+        ...(existing.source === "auto" && body.tradeDate !== existing.tradeDate
+          ? { source: null }
+          : {}),
       })
       .where(and(eq(transaction.id, id), eq(transaction.portfolioId, portfolioId)))
       .returning();
