@@ -12,6 +12,7 @@ import { buildTransactionRows } from "../services/export-view";
 import { BENCHMARKS } from "../services/valuation-series";
 import { reconcileDividends } from "../services/dividend-reconciliation";
 import { syncCustomIncome } from "../services/custom-income-sync";
+import { withWeights } from "./weights";
 
 export interface McpDeps {
   db: Database;
@@ -152,7 +153,7 @@ export function createSageMcpServer(
     {
       title: "Holdings",
       description:
-        "Every open position with quantity, average cost, current price, market value, gain/loss, daily change, dividends received and share of the portfolio, plus portfolio totals and today's change.",
+        "Every open position with quantity, average cost, current price, market value, gain/loss, daily change, dividends received and weight (its fraction of the book's market value; null when unpriced or when values span currencies Sage has no rate for), plus totals per currency and today's change.",
       inputSchema: { currency: currencyArg },
       annotations: READ_ONLY,
     },
@@ -165,6 +166,7 @@ export function createSageMcpServer(
           todayChange: view.todayChange,
           totalReturn: view.totalReturn,
           ...view.body,
+          positions: withWeights(view.body.positions),
         });
       } catch (err) {
         return failure(err);
