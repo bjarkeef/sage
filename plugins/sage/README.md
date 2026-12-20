@@ -31,8 +31,8 @@ skills that put them to work:
   diversification and progress toward your goal.
 - **Income statement**: the dividends in your Sage ledger for a calendar year,
   by payer and by month, for bookkeeping. It marks the payments Sage added
-  itself, so you can check them against your broker. Sage keeps no record of
-  withholding tax, and it is not tax advice.
+  itself, so you can check them against your broker, and separates withholding
+  your broker reported from Sage's estimate. It is not tax advice.
 
 The skills describe; they do not recommend trades.
 

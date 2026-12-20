@@ -14,11 +14,11 @@ Uses the Sage tools (`get_holdings`, `get_dividend_income` and so on). All of th
    - `auto`: Sage added it from the issuer's payment history and the shares held, because "Add dividends automatically" is on. It is what the owner was owed, not a confirmation that the cash arrived.
    - `custom-income`: Sage generated it from the income rate the owner set on a custom holding.
 4. Produce:
-   - A table by payer: symbol, name, number of payments, total, currency, and how many of those payments Sage added rather than the owner recorded.
+   - A table by payer: symbol, name, number of payments, gross total, withholding, currency, and how many of those payments Sage added rather than the owner recorded.
    - A table by month: month, total.
    - The year's total per currency. Never add amounts in different currencies together.
    - If any entries are `auto` or `custom-income`, say so in one sentence with their count and total, and suggest checking them against the broker's annual statement.
-5. Sage keeps no record of the tax withheld on each payment, so do not present any figure as tax withheld. Entries Sage added are gross amounts. Entries the owner recorded are as their broker reported them, which can be gross or net of withholding depending on the broker.
-6. End with one line saying the statement comes from the owner's Sage ledger, that Sage keeps no record of withholding tax, and that it is not tax advice.
+5. On a dividend entry, `quantity` × `price` is the payment before withholding and `fee` (in `feeCurrency`) is the tax withheld. On an entry the owner recorded, `fee` is the withholding their broker reported; an empty `fee` means none was recorded, not that none was taken. On an `auto` or `custom-income` entry, `fee` is Sage's estimate at the single dividend tax rate the owner set, and empty when no rate is set. Show withholding per payer and per currency, and label the estimated part as an estimate.
+6. End with one line saying the statement comes from the owner's Sage ledger, that withholding is shown as recorded or estimated as described above, and that it is not tax advice.
 
 If there are no paid rows for the year, say so and check `list_transactions` for that year before concluding nothing was received.
