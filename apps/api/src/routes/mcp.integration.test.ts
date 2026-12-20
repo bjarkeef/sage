@@ -1,5 +1,6 @@
 import { it, expect, beforeAll, afterAll, describe } from "vitest";
 import { eq } from "drizzle-orm";
+import { Money } from "@sage/core";
 import { FakeMarketDataProvider } from "@sage/provider-interface/testing";
 import { describeDb, withTestDb, testEnv, signUpTestUser, type TestDb } from "../testing";
 import { createApp } from "../app";
@@ -104,7 +105,18 @@ describeDb("agent access: API tokens and /mcp", () => {
 
   beforeAll(async () => {
     tdb = await withTestDb();
-    app = createApp(tdb.db, new FakeMarketDataProvider(), createAuth(tdb.db, testEnv));
+    // AAPL is priced so get_holdings can state a weight; MSFT is left unpriced.
+    const provider = new FakeMarketDataProvider({
+      quotes: {
+        AAPL: {
+          symbol: "AAPL",
+          price: Money.of("200.00", "USD"),
+          asOf: new Date(),
+          previousClose: null,
+        },
+      },
+    });
+    app = createApp(tdb.db, provider, createAuth(tdb.db, testEnv));
     owner = await seedUser(tdb, app, "agent-owner@example.com", "AAPL");
     other = await seedUser(tdb, app, "agent-other@example.com", "MSFT");
     const created = await createToken(app, owner.cookie);
@@ -256,14 +268,14 @@ describeDb("agent access: API tokens and /mcp", () => {
     });
 
     it("get_holdings returns the token owner's book and nobody else's", async () => {
-      const { isError, data } = await callTool<{ positions: { symbol: string }[] }>(
-        app,
-        secret,
-        "get_holdings",
-      );
+      const { isError, data } = await callTool<{
+        positions: { symbol: string; weight: number | null }[];
+      }>(app, secret, "get_holdings");
       expect(isError).toBe(false);
       const symbols = data.positions.map((p) => p.symbol);
       expect(symbols).toEqual(["AAPL"]);
+      // One priced position is the whole book.
+      expect(data.positions[0]!.weight).toBe(1);
       expect(JSON.stringify(data)).not.toContain("MSFT");
     });
 

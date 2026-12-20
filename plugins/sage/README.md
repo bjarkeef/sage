@@ -29,8 +29,10 @@ skills that put them to work:
   next 60, forward against trailing income, and concentration.
 - **Portfolio checkup**: returns against a benchmark, risk, concentration,
   diversification and progress toward your goal.
-- **Income statement**: the dividends actually received in a calendar year, by
-  payer and by month, for bookkeeping. It is not tax advice.
+- **Income statement**: the dividends in your Sage ledger for a calendar year,
+  by payer and by month, for bookkeeping. It marks the payments Sage added
+  itself, so you can check them against your broker, and separates withholding
+  your broker reported from Sage's estimate. It is not tax advice.
 
 The skills describe; they do not recommend trades.
 
