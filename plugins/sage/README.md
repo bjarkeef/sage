@@ -2,8 +2,8 @@
 
 Ask Claude about your own Sage portfolio: what you earned in dividends last
 quarter, what is coming next month, how concentrated your income is, or how
-you are doing against MSCI World this year. Claude reads the answer from your own self-hosted Sage server, using the
-same figures the Sage web app shows.
+you are doing against MSCI World this year. Claude reads the answer from your
+own self-hosted Sage server, using the same figures the Sage web app shows.
 
 Everything is **read-only**. No tool can buy, sell, import, edit or delete
 anything.
@@ -36,9 +36,8 @@ The skills describe; they do not recommend trades.
 
 ## What it sends, and where
 
-- The plugin is three skills: written instructions for Claude, with no code,
-  hooks, settings or connections of its own. It sends nothing and stores
-  nothing.
+- The plugin is three skills: written instructions for Claude, with no code
+  or connections of its own. It sends nothing and stores nothing.
 - The skills use the Sage tools you connected yourself. What those tools
   return goes to Claude, and so to Anthropic under the terms of your Claude
   plan. That can be your whole portfolio: positions, amounts, dividends and
