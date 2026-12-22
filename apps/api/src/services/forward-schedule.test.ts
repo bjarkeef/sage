@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Decimal, type DividendHistoryRow, type ProjectedDividendRow } from "@sage/core";
+import { planPaymentDateEstimates } from "../market-data/dividend-sync";
 import {
   forwardGrowth,
   forwardScheduleForSymbol,
@@ -61,6 +62,37 @@ function scheduled(
 }
 
 describe("forwardScheduleForSymbol", () => {
+  it("dates projected payments with the gap the sync learned from an announced dividend", () => {
+    const undated = QUARTERLY.map((d) => ({ ...d, paymentDate: null }));
+    const estimates = planPaymentDateEstimates(
+      undated.map((d) => ({
+        ...d,
+        paymentDate: null,
+        paymentDateEstimated: false,
+        recordDate: null,
+        declarationDate: null,
+        period: null,
+      })),
+      32,
+    );
+    const paid = new Map(estimates.map((e) => [e.exDate, e.paymentDate]));
+    const s = forwardScheduleForSymbol({
+      symbol: "KO",
+      quantity: new Decimal(1),
+      history: undated.map((d) => ({
+        ...d,
+        paymentDate: paid.get(d.exDate)!,
+        paymentDateEstimated: true,
+      })),
+      now: NOW,
+      growth: null,
+    });
+    expect(s.projected.length).toBeGreaterThan(0);
+    for (const r of s.projected) {
+      expect((Date.parse(r.paymentDate!) - Date.parse(r.exDate)) / 86_400_000).toBe(32);
+    }
+  });
+
   it("keeps the 12-month schedule inside (today, today + 1 year]", () => {
     const s = forwardScheduleForSymbol({
       symbol: "KO",

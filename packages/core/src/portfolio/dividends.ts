@@ -143,13 +143,43 @@ function isoAddDays(dateStr: string, days: number): string {
     .slice(0, 10);
 }
 
-function medianPaymentLag(history: DividendHistoryRow[]): number {
-  const lags = history
+/** The dates of a dividend row that its ex->pay lag is read from. */
+export interface PaymentLagRow {
+  exDate: string;
+  paymentDate?: string | null;
+  paymentDateEstimated?: boolean;
+}
+
+/**
+ * Days from ex-date to payment to assume for a payer's undated dividends. The
+ * one place this rule lives: the dividend sync dates stored rows with it and
+ * the projection dates future ones, so the two cannot disagree. First of:
+ *
+ * 1. the median lag of the real payment dates in `rows`;
+ * 2. `expectedLagDays`, the lag of an announced dividend that has not gone ex;
+ * 3. the lag the newest estimate in `rows` already uses. That carries a learned
+ *    lag to the projection, and keeps a sync that got no expected lag (a failed
+ *    calendar call, say) from moving every date to the default and back;
+ * 4. the default, 21 days.
+ */
+export function estimatePaymentLagDays(
+  rows: PaymentLagRow[],
+  expectedLagDays: number | null = null,
+): number {
+  const lags = rows
     .filter((r) => r.paymentDate && !r.paymentDateEstimated)
     .map((r) => daysBetween(r.exDate, r.paymentDate!))
     .filter((lag) => lag >= 0)
     .sort((a, b) => a - b);
-  return lags.length > 0 ? lags[Math.floor(lags.length / 2)]! : DEFAULT_PAYMENT_LAG_DAYS;
+  if (lags.length > 0) return lags[Math.floor(lags.length / 2)]!;
+  if (expectedLagDays !== null) return expectedLagDays;
+
+  const newestEstimate = rows
+    .filter((r) => r.paymentDate && r.paymentDateEstimated)
+    .reduce<PaymentLagRow | null>((a, r) => (a && a.exDate >= r.exDate ? a : r), null);
+  return newestEstimate
+    ? daysBetween(newestEstimate.exDate, newestEstimate.paymentDate!)
+    : DEFAULT_PAYMENT_LAG_DAYS;
 }
 
 /** The last ex-date `projectDividendSchedule` will generate: one year from
@@ -190,7 +220,7 @@ function addYearsIso(asOf: Date, years: number): string {
  *    (low confidence), skipping any date colliding with an announced one;
  *  - regular payers step `FREQUENCY_INTERVAL_DAYS` from the last known ex-date
  *    (history or announced) through `asOf + 12 months`, amount from
- *    `regularDividendAmount`, payment date = ex + median real ex→pay lag.
+ *    `regularDividendAmount`, payment date = ex + `estimatePaymentLagDays`.
  *
  * All generated ex-dates are strictly `> asOf` and `<= asOf + 12 months`, and
  * never collide with an announced date, so nothing is double counted. Pure: no
@@ -242,7 +272,7 @@ export function projectDividendSchedule(input: {
   const cleaned = excludeSpecialDividends(dedupeDividends(history));
   if (cleaned.length === 0) return rows;
   const currency = cleaned[cleaned.length - 1]!.currency;
-  const lag = medianPaymentLag(cleaned);
+  const lag = estimatePaymentLagDays(cleaned);
 
   const latestPeriod = [...cleaned].reverse().find((r) => r.period)?.period ?? null;
   const frequency =

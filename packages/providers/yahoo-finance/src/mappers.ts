@@ -77,9 +77,11 @@ const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
  * Put the calendar's payment date on the history row with the same ex-date.
- * Nothing else changes: a calendar ex-date not in the history (the next
- * dividend, before it goes ex) adds no row, because the calendar carries no
- * amount.
+ *
+ * Once Yahoo lists the next dividend, its ex-date is not in the history yet.
+ * It adds no row, because the calendar carries no amount, but its ex-to-payment
+ * gap goes on the newest row as `expectedPaymentLagDays`, so the payer's
+ * estimates can use it before that dividend goes ex.
  */
 export function applyDividendCalendar(
   dividends: Dividend[],
@@ -90,6 +92,14 @@ export function applyDividendCalendar(
   const lagDays = (pay.getTime() - ex.getTime()) / 86_400_000;
   if (lagDays < 0 || lagDays > MAX_PAYMENT_LAG_DAYS) return dividends;
   const exDay = isoDay(ex);
+  const newest = dividends.reduce<Dividend | null>(
+    (a, d) => (a && a.exDividendDate >= d.exDividendDate ? a : d),
+    null,
+  );
+  if (newest && exDay > isoDay(newest.exDividendDate)) {
+    const expectedPaymentLagDays = Math.round(lagDays);
+    return dividends.map((d) => (d === newest ? { ...d, expectedPaymentLagDays } : d));
+  }
   return dividends.map((d) =>
     isoDay(d.exDividendDate) === exDay && d.paymentDate == null
       ? { ...d, paymentDate: new Date(`${isoDay(pay)}T00:00:00Z`) }

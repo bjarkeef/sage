@@ -1,12 +1,11 @@
 import { and, eq } from "drizzle-orm";
-import { dedupeDividends } from "@sage/core";
+import { dedupeDividends, estimatePaymentLagDays } from "@sage/core";
 import type { IMarketDataProvider } from "@sage/provider-interface";
 import type { Database } from "../db/client";
 import { dividendHistory, instrument } from "../db/schema";
 import { correctDividendCurrencies } from "../services/dividend-currency-correction";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DEFAULT_PAYMENT_LAG_DAYS = 21;
 
 function isoAddDays(dateStr: string, days: number): string {
   return new Date(new Date(`${dateStr}T00:00:00Z`).getTime() + days * DAY_MS)
@@ -86,27 +85,15 @@ export function planDividendReconciliation(
 }
 
 /**
- * For rows without a provider-sourced payment date, estimate one as
- * ex-date + the symbol's median observed ex->pay lag (default 21 days when the
- * symbol has no real payment dates at all). Previously estimated dates are
- * re-derived; provider-sourced dates are never touched.
+ * For rows without a provider-sourced payment date, estimate one as ex-date +
+ * the symbol's ex->pay lag, by `estimatePaymentLagDays`. Previously estimated
+ * dates are re-derived; provider-sourced dates are never touched.
  */
 export function planPaymentDateEstimates(
   rows: StoredDividendRow[],
-  defaultLagDays = DEFAULT_PAYMENT_LAG_DAYS,
+  expectedLagDays: number | null = null,
 ): { exDate: string; paymentDate: string }[] {
-  const lags = rows
-    .filter((r) => r.paymentDate && !r.paymentDateEstimated)
-    .map(
-      (r) =>
-        (new Date(`${r.paymentDate}T00:00:00Z`).getTime() -
-          new Date(`${r.exDate}T00:00:00Z`).getTime()) /
-        DAY_MS,
-    )
-    .filter((lag) => lag >= 0)
-    .sort((a, b) => a - b);
-
-  const lag = lags.length > 0 ? lags[Math.floor(lags.length / 2)]! : defaultLagDays;
+  const lag = estimatePaymentLagDays(rows, expectedLagDays);
 
   return rows
     .filter((r) => !r.paymentDate || r.paymentDateEstimated)
@@ -218,6 +205,7 @@ export async function syncDividends(
       declarationDate: r.declarationDate,
       period: r.period,
     })),
+    dividends.find((d) => d.expectedPaymentLagDays != null)?.expectedPaymentLagDays,
   );
   for (const e of estimates) {
     await db

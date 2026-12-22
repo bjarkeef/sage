@@ -18,7 +18,8 @@ one year from today. For each holding you own today:
    quarterly, semi-annual, annual) from the provider's reported period or from
    the spacing of past payments, and repeats the current regular amount at that
    cadence. Special (one-off) distributions are left out. The payment date is the
-   ex-date plus the holding's usual delay between the two.
+   ex-date plus the holding's usual delay between the two, or 21 days when Sage has
+   not seen one.
 3. **An irregular payer** repeats each of its last 12 months' payments one year
    later, and is marked low confidence.
 4. **A custom holding with income settings** (a savings account, for example) follows the
