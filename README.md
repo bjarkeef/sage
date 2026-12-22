@@ -37,7 +37,7 @@ your own Postgres. It leads with what a dividend investor actually watches, the
 income the book pays over the next twelve months, and measures performance the
 way it should be measured.
 
-**Status:** public beta, `v1.0.0-beta.4`. Every feature below is built and in
+**Status:** public beta, `v1.0.0-beta.5`. Every feature below is built and in
 daily use on the maintainer's own instance. Beta means the shape is settled and
 the arithmetic is tested, not that nothing will change.
 
@@ -79,7 +79,7 @@ the compose file, the settings and the images all come from that release:
 
 ```bash
 mkdir sage && cd sage
-v=1.0.0-beta.4
+v=1.0.0-beta.5
 curl -fsSLO "https://raw.githubusercontent.com/bjarkeef/sage/v$v/deploy/compose.yml"
 curl -fsSL "https://raw.githubusercontent.com/bjarkeef/sage/v$v/.env.example" -o .env
 echo "SAGE_VERSION=$v" >> .env

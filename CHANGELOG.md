@@ -9,6 +9,28 @@ release has them. Each entry is written for someone running Sage.
 
 ## [Unreleased]
 
+## [1.0.0-beta.5] - 2026-12-22
+
+Dividend payment dates from Yahoo now follow each company's real schedule instead
+of a flat 21 days, and an instance with its own market-data key can switch Yahoo
+off entirely.
+
+### Dividends
+
+- Sage reads the real payment date of a payer's latest dividend from Yahoo when
+  Yahoo has it, and estimates the others from that payer's own gap between
+  ex-date and payment. Yahoo's dividend history has ex-dates only, so until now
+  every payment was put 21 days after the ex-date. That is still the fallback
+  for a payer whose real date Sage has not seen.
+- Dividends Sage added for you move to the corrected date when it changes, so a
+  December payment is less likely to be counted in January's tax year. This
+  includes past dividends, so income totals for earlier months and years can
+  change after upgrading; check any figure you have already used for tax.
+- Dividends you entered or imported are never moved, and neither is one you have
+  re-dated yourself from this release on. If you changed the date of an
+  automatically added dividend in an earlier version, it may move. Set the date
+  again and it stays.
+
 ### Self-hosting
 
 - `YAHOO_ENABLED=false` switches Yahoo off entirely: no price fallback, no
@@ -16,6 +38,16 @@ release has them. Each entry is written for someone running Sage.
   acceptance of Yahoo's EU consent form. It needs `MARKET_DATA_PROVIDER` set to
   `eodhd` or `twelvedata`. News leaves the navigation, and Settings → System
   shows Yahoo as off. See `docs/MARKET-DATA.md`, "Running without Yahoo".
+
+### MCP and the Claude plugin
+
+- `get_holdings` gives each position a `weight`, its share of the portfolio's
+  market value. It is null when the position has no price, or when the values
+  span currencies Sage has no exchange rate for.
+- Plugin 0.3.2: the income statement marks the dividends Sage added itself and
+  labels estimated withholding tax as an estimate, and the portfolio checkup
+  handles having no goal set. Its setup instructions now point to the Agent
+  access page in Sage.
 
 ## [1.0.0-beta.4] - 2026-12-08
 
@@ -327,7 +359,8 @@ before this release. The log starts here.
 - Sage records and measures; it does not advise. See
   [`docs/DISCLAIMER.md`](./docs/DISCLAIMER.md).
 
-[Unreleased]: https://github.com/bjarkeef/sage/compare/v1.0.0-beta.4...HEAD
+[Unreleased]: https://github.com/bjarkeef/sage/compare/v1.0.0-beta.5...HEAD
+[1.0.0-beta.5]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.5
 [1.0.0-beta.4]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.4
 [1.0.0-beta.3]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/bjarkeef/sage/releases/tag/v1.0.0-beta.2

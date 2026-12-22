@@ -2,7 +2,7 @@
 # .env.example from the release you mean to run, and pin that release:
 #
 #   mkdir sage && cd sage
-#   v=1.0.0-beta.4
+#   v=1.0.0-beta.5
 #   curl -fsSLO "https://raw.githubusercontent.com/bjarkeef/sage/v$v/deploy/compose.yml"
 #   curl -fsSL "https://raw.githubusercontent.com/bjarkeef/sage/v$v/.env.example" -o .env
 #   echo "SAGE_VERSION=$v" >> .env
@@ -17,7 +17,7 @@
 # The root docker-compose.yml is the same stack built from source. Keep the two
 # in step; apps/api/src/compose.test.ts checks the parts that matter.
 #
-# SAGE_VERSION picks the release (e.g. 1.0.0-beta.4). Unset, it is `latest`:
+# SAGE_VERSION picks the release (e.g. 1.0.0-beta.5). Unset, it is `latest`:
 # whichever release was tagged most recently, which moves under you. `edge` is
 # the tip of main. To upgrade, fetch the new release's copy of this file, set
 # SAGE_VERSION to it, then pull and restart; migrations run when the API starts
