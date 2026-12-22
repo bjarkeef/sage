@@ -28,6 +28,7 @@ export {
   excludeSpecialDividends,
   regularDividendAmount,
   projectDividendSchedule,
+  estimatePaymentLagDays,
   projectionHorizonIso,
   longRangeThroughIso,
   classifyDividendTrend,

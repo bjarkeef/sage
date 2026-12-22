@@ -12,6 +12,7 @@ import {
   excludeSpecialDividends,
   regularDividendAmount,
   projectDividendSchedule,
+  estimatePaymentLagDays,
   projectionHorizonIso,
   longRangeThroughIso,
   classifyDividendTrend,
@@ -292,6 +293,20 @@ describe("computeYieldOnCost", () => {
   it("returns null when there are no qualifying dividends", () => {
     const cost = Money.of("100", "USD");
     expect(computeYieldOnCost([], cost, asOf)).toBeNull();
+  });
+});
+
+describe("estimatePaymentLagDays", () => {
+  const real = { exDate: "2026-01-30", paymentDate: "2026-02-13" }; // 14 days
+  const older = { exDate: "2026-02-27", paymentDate: "2026-03-20", paymentDateEstimated: true }; // 21
+  const newer = { exDate: "2026-03-31", paymentDate: "2026-04-15", paymentDateEstimated: true }; // 15
+  const undated = { exDate: "2026-04-30", paymentDate: null };
+
+  it("takes real dates, then the expected lag, then the newest estimate's, then 21", () => {
+    expect(estimatePaymentLagDays([newer, real, older], 30)).toBe(14);
+    expect(estimatePaymentLagDays([newer, older], 30)).toBe(30);
+    expect(estimatePaymentLagDays([newer, older, undated])).toBe(15);
+    expect(estimatePaymentLagDays([undated])).toBe(21);
   });
 });
 
