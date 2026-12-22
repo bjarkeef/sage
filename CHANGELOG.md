@@ -23,10 +23,13 @@ off entirely.
   every payment was put 21 days after the ex-date. That is still the fallback
   for a payer whose real date Sage has not seen.
 - Dividends Sage added for you move to the corrected date when it changes, so a
-  December payment is less likely to be counted in January's tax year. Dividends you entered
-  or imported are never moved, and neither is one you have re-dated yourself
-  from this release on. If you changed the date of an automatically added
-  dividend in an earlier version, check it after upgrading: it may move once.
+  December payment is less likely to be counted in January's tax year. This
+  includes past dividends, so income totals for earlier months and years can
+  change after upgrading; check any figure you have already used for tax.
+- Dividends you entered or imported are never moved, and neither is one you have
+  re-dated yourself from this release on. If you changed the date of an
+  automatically added dividend in an earlier version, it may move. Set the date
+  again and it stays.
 
 ### Self-hosting
 
