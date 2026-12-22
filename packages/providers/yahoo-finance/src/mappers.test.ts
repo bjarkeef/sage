@@ -572,10 +572,24 @@ describe("applyDividendCalendar", () => {
     expect(out.map((d) => day(d.paymentDate))).toEqual([null, "2026-12-15"]);
   });
 
-  it("adds nothing for a next ex-date the history does not have yet", () => {
-    const out = applyDividendCalendar([div("2026-11-28")], cal("2026-12-31", "2027-01-15"));
-    expect(out.map((d) => day(d.paymentDate))).toEqual([null]);
-    expect(out).toHaveLength(1);
+  it("puts only the gap of a next dividend on the newest row, whatever the order", () => {
+    const out = applyDividendCalendar(
+      [div("2026-11-28"), div("2026-10-31")],
+      cal("2026-12-31", "2027-01-15"),
+    );
+    expect(out.map((d) => day(d.paymentDate))).toEqual([null, null]);
+    expect(out.map((d) => d.expectedPaymentLagDays)).toEqual([15, undefined]);
+  });
+
+  it("learns nothing from a next ex-date paired with the previous payment date", () => {
+    const rows = [div("2026-11-28")];
+    expect(applyDividendCalendar(rows, cal("2026-12-31", "2026-12-15"))).toBe(rows);
+  });
+
+  it("learns nothing from an unmatched ex-date older than the newest row", () => {
+    const out = applyDividendCalendar([div("2026-11-28")], cal("2026-08-31", "2026-09-15"));
+    expect(out[0]!.paymentDate).toBeNull();
+    expect(out[0]!.expectedPaymentLagDays).toBeUndefined();
   });
 
   it("ignores a payment date before the ex-date or implausibly far after it", () => {

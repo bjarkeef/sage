@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { Money } from "@sage/core";
+import type { Dividend } from "@sage/provider-interface";
 import { FakeMarketDataProvider } from "@sage/provider-interface/testing";
 import {
   planDividendReconciliation,
@@ -216,6 +217,31 @@ describe("planPaymentDateEstimates", () => {
       { exDate: "2026-02-27", paymentDate: "2026-03-13" },
     ]);
   });
+
+  it("uses an announced dividend's lag when no real payment dates exist", () => {
+    const rows = [
+      rowHelper("2026-10-30", "2026-11-20", true), // default estimate -> re-derived to +15
+      rowHelper("2026-11-30", null),
+    ];
+    expect(planPaymentDateEstimates(rows, 15)).toEqual([
+      { exDate: "2026-10-30", paymentDate: "2026-11-14" },
+      { exDate: "2026-11-30", paymentDate: "2026-12-15" },
+    ]);
+  });
+
+  it("prefers real payment dates over an announced dividend's lag", () => {
+    const rows = [rowHelper("2026-01-30", "2026-02-13"), rowHelper("2026-02-27", null)];
+    expect(planPaymentDateEstimates(rows, 30)).toEqual([
+      { exDate: "2026-02-27", paymentDate: "2026-03-13" },
+    ]);
+  });
+
+  it("keeps the lag already in use when a sync learns nothing new", () => {
+    const rows = [rowHelper("2026-10-30", "2026-11-14", true), rowHelper("2026-11-30", null)];
+    expect(planPaymentDateEstimates(rows)).toEqual([
+      { exDate: "2026-11-30", paymentDate: "2026-12-15" },
+    ]);
+  });
 });
 
 describeDb("syncDividends (integration)", () => {
@@ -286,5 +312,37 @@ describeDb("syncDividends (integration)", () => {
       .from(dividendHistory)
       .where(and(eq(dividendHistory.symbol, "HUDSON"), eq(dividendHistory.exDate, "2026-05-29")));
     expect(stale).toHaveLength(0);
+  }, 30_000);
+
+  it("estimates from the lag of an announced dividend, and keeps it when the next sync has none", async () => {
+    const symbol = "TIDEWAY";
+    await tdb.db.insert(instrument).values({
+      symbol,
+      name: "Tideway Realty",
+      exchange: "NYSE",
+      currency: "USD",
+      assetType: "stock",
+    });
+    const dividend = {
+      symbol,
+      amountPerShare: Money.of("0.27", "USD"),
+      exDividendDate: new Date("2026-11-30T00:00:00Z"),
+      paymentDate: null,
+      announcedDate: null,
+      recordDate: null,
+      period: null,
+    };
+    const sync = async (d: Dividend) => {
+      const provider = new FakeMarketDataProvider({ dividends: { [symbol]: [d] } });
+      await syncDividends(tdb.db, [provider], symbol);
+      const [stored] = await tdb.db
+        .select()
+        .from(dividendHistory)
+        .where(eq(dividendHistory.symbol, symbol));
+      return [stored!.paymentDate, stored!.paymentDateEstimated];
+    };
+
+    expect(await sync({ ...dividend, expectedPaymentLagDays: 15 })).toEqual(["2026-12-15", true]);
+    expect(await sync(dividend)).toEqual(["2026-12-15", true]);
   }, 30_000);
 });

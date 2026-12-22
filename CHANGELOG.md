@@ -9,6 +9,14 @@ release has them. Each entry is written for someone running Sage.
 
 ## [Unreleased]
 
+### Dividends
+
+- When Yahoo already lists a company's next dividend, Sage now uses that
+  dividend's gap between ex-date and payment to estimate the others. Before, it
+  ignored the next dividend and put every payment 21 days after the ex-date
+  until that dividend went ex. As in beta.5, dividends Sage added for you move
+  to the corrected date, so past income totals can change.
+
 ## [1.0.0-beta.5] - 2026-12-22
 
 Dividend payment dates from Yahoo now follow each company's real schedule instead

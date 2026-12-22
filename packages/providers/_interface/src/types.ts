@@ -30,6 +30,10 @@ export interface Dividend {
   recordDate: Date | null;
   /** Provider-reported cadence, e.g. "Monthly", "Quarterly". Null when unknown. */
   period: string | null;
+  /** Days from ex-date to payment of an announced dividend that has not gone ex,
+   *  set on the newest row when the provider knows it. A hint for estimating
+   *  this payer's missing payment dates, not a date for this row. */
+  expectedPaymentLagDays?: number;
 }
 
 /** Broad category of a tradable asset; shown to users via plain-language labels. */

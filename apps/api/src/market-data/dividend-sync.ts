@@ -85,28 +85,46 @@ export function planDividendReconciliation(
   return { upserts, deleteExDates };
 }
 
+/** Days from ex-date to payment date; null when the row has no payment date. */
+function paymentLagDays(row: StoredDividendRow): number | null {
+  if (!row.paymentDate) return null;
+  return (
+    (new Date(`${row.paymentDate}T00:00:00Z`).getTime() -
+      new Date(`${row.exDate}T00:00:00Z`).getTime()) /
+    DAY_MS
+  );
+}
+
 /**
- * For rows without a provider-sourced payment date, estimate one as
- * ex-date + the symbol's median observed ex->pay lag (default 21 days when the
- * symbol has no real payment dates at all). Previously estimated dates are
- * re-derived; provider-sourced dates are never touched.
+ * For rows without a provider-sourced payment date, estimate one as ex-date +
+ * the symbol's ex->pay lag. Previously estimated dates are re-derived;
+ * provider-sourced dates are never touched. The lag is the first of:
+ *
+ * 1. the median lag of the symbol's real payment dates;
+ * 2. `expectedLagDays`, the lag of an announced dividend that has not gone ex;
+ * 3. the lag its newest estimate already uses. A sync that gets no expected lag
+ *    (a failed calendar call, say) must not move every date back to the
+ *    default and forward again on the next one;
+ * 4. the default, 21 days.
  */
 export function planPaymentDateEstimates(
   rows: StoredDividendRow[],
-  defaultLagDays = DEFAULT_PAYMENT_LAG_DAYS,
+  expectedLagDays: number | null = null,
 ): { exDate: string; paymentDate: string }[] {
   const lags = rows
-    .filter((r) => r.paymentDate && !r.paymentDateEstimated)
-    .map(
-      (r) =>
-        (new Date(`${r.paymentDate}T00:00:00Z`).getTime() -
-          new Date(`${r.exDate}T00:00:00Z`).getTime()) /
-        DAY_MS,
-    )
-    .filter((lag) => lag >= 0)
+    .filter((r) => !r.paymentDateEstimated)
+    .map(paymentLagDays)
+    .filter((lag): lag is number => lag !== null && lag >= 0)
     .sort((a, b) => a - b);
+  const newestEstimate = rows
+    .filter((r) => r.paymentDate && r.paymentDateEstimated)
+    .reduce<StoredDividendRow | null>((a, r) => (a && a.exDate >= r.exDate ? a : r), null);
 
-  const lag = lags.length > 0 ? lags[Math.floor(lags.length / 2)]! : defaultLagDays;
+  const lag =
+    lags[Math.floor(lags.length / 2)] ??
+    expectedLagDays ??
+    (newestEstimate && paymentLagDays(newestEstimate)) ??
+    DEFAULT_PAYMENT_LAG_DAYS;
 
   return rows
     .filter((r) => !r.paymentDate || r.paymentDateEstimated)
@@ -218,6 +236,7 @@ export async function syncDividends(
       declarationDate: r.declarationDate,
       period: r.period,
     })),
+    dividends.find((d) => d.expectedPaymentLagDays != null)?.expectedPaymentLagDays,
   );
   for (const e of estimates) {
     await db
