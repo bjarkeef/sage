@@ -23,7 +23,7 @@ always match:
 
 ```bash
 mkdir sage && cd sage
-v=1.0.0-beta.4   # the release to run
+v=1.0.0-beta.5   # the release to run
 curl -fsSLO "https://raw.githubusercontent.com/bjarkeef/sage/v$v/deploy/compose.yml"
 curl -fsSL "https://raw.githubusercontent.com/bjarkeef/sage/v$v/.env.example" -o .env
 echo "SAGE_VERSION=$v" >> .env
@@ -46,7 +46,7 @@ Before running it anywhere but your own machine, read
 
 | Tag                      | What it is                                                                              |
 | ------------------------ | --------------------------------------------------------------------------------------- |
-| `1.0.0-beta.4` and so on | One release, never moved. What the commands above use.                                  |
+| `1.0.0-beta.5` and so on | One release, never moved. What the commands above use.                                  |
 | `latest` (if unset)      | The release that was tagged most recently, pre-releases included while Sage is in beta. |
 | `edge`                   | The tip of `main`: unreleased, for testing only.                                        |
 | `sha-<commit>`           | One build of one commit.                                                                |
@@ -85,7 +85,7 @@ Read the release's [changelog](../CHANGELOG.md) entry for new settings; your
 
 ```bash
 git clone https://github.com/bjarkeef/sage && cd sage
-git checkout v1.0.0-beta.4    # or stay on main for unreleased work
+git checkout v1.0.0-beta.5    # or stay on main for unreleased work
 cp .env.example .env          # set BETTER_AUTH_SECRET: openssl rand -hex 32
 docker compose up -d --build
 # open http://localhost:3000 → create your account
