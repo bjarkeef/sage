@@ -126,6 +126,9 @@ describeDb("demo mode", () => {
 
   describe("once seeded", () => {
     let cookie: string;
+    // Counted straight after the seed: a visitor's page load posts any savings
+    // interest due by the real clock, which runs past the fixed `today` here.
+    let seededTrades: number;
 
     beforeAll(async () => {
       await resetDemo({
@@ -136,6 +139,8 @@ describeDb("demo mode", () => {
         mcpToken: MCP_TOKEN,
         today,
       });
+      const [seeded] = await tdb.db.select({ n: count() }).from(transaction);
+      seededTrades = seeded!.n;
       cookie = await enter(app);
     }, 120_000);
 
@@ -274,7 +279,6 @@ describeDb("demo mode", () => {
     });
 
     it("rebuilds the same book on a second reset, and signs everyone out", async () => {
-      const before = await tdb.db.select({ n: count() }).from(transaction);
       const result = await resetDemo({
         db: tdb.db,
         auth: createAuth(tdb.db, demoEnv),
@@ -285,7 +289,7 @@ describeDb("demo mode", () => {
       });
       expect(result.firstTrade.startsWith("2022-01")).toBe(true);
       const after = await tdb.db.select({ n: count() }).from(transaction);
-      expect(after[0]!.n).toBe(before[0]!.n);
+      expect(after[0]!.n).toBe(seededTrades);
       const users = await tdb.db.select().from(user).where(eq(user.email, DEMO_EMAIL));
       expect(users).toHaveLength(1);
       const stale = await app.request("/portfolio", {
