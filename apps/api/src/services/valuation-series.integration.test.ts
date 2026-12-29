@@ -893,6 +893,7 @@ describeDb("portfolio history — prices carried too far", () => {
   let app: ReturnType<typeof createApp>;
   let provider: FakeMarketDataProvider;
   let userId: string;
+  let cookie: string;
 
   const BUY = daysAgo(120);
   const STOPPED = daysAgo(40); // last bar for the stale holding
@@ -910,7 +911,7 @@ describeDb("portfolio history — prices carried too far", () => {
     });
     const auth = createAuth(tdb.db, testEnv);
     app = createApp(tdb.db, provider, auth);
-    const cookie = await signUpTestUser(app, "stale-prices@test.com");
+    cookie = await signUpTestUser(app, "stale-prices@test.com");
     const [row] = await tdb.db
       .select({ id: user.id })
       .from(user)
@@ -999,6 +1000,30 @@ describeDb("portfolio history — prices carried too far", () => {
     const series = await buildValuationSeries({ db: tdb.db, provider }, userId, { range: "ALL" });
     if ("empty" in series) throw new Error("expected a non-empty series");
     expect(series.stalePrices.map((p) => p.symbol)).not.toContain("FRESHCO");
+  });
+
+  // Last: it sells what the tests above rely on.
+  it("says nothing about a holding sold before its price grew old", async () => {
+    await app.request("/transactions", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        instrument: {
+          symbol: "STALECO",
+          name: "STALECO",
+          exchange: "NMS",
+          currency: "USD",
+          assetType: "stock",
+        },
+        type: "sell",
+        quantity: "10",
+        price: "100",
+        tradeDate: STOPPED,
+      }),
+    });
+    const series = await buildValuationSeries({ db: tdb.db, provider }, userId, { range: "ALL" });
+    if ("empty" in series) throw new Error("expected a non-empty series");
+    expect(series.stalePrices).toEqual([]);
   });
 });
 

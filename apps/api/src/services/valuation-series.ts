@@ -573,17 +573,6 @@ export async function buildValuationSeries(
       const native = own ? { ...own, date } : lastClose.get(symbol);
       if (!native) continue; // before the symbol's first bar — no known price yet
       lastClose.set(symbol, native);
-      // Carried further than a closed market explains. Recorded, never dropped:
-      // see STALE_PRICE_DAYS. Custom holdings are exempt — a manual mark is
-      // MEANT to stand until the owner changes it, so "stale" is its normal
-      // state and flagging it would make the signal useless.
-      if (!own && !customSymbols.has(symbol)) {
-        const ageMs = Date.parse(`${date}T00:00:00Z`) - Date.parse(`${native.date}T00:00:00Z`);
-        if (ageMs > STALE_PRICE_DAYS * 86_400_000) {
-          const seen = stalePricedAsOf.get(symbol);
-          if (seen === undefined || native.date < seen) stalePricedAsOf.set(symbol, native.date);
-        }
-      }
       const divisor = divisorFor(date, native.currency);
       if (!divisor) {
         fxBlocked.add(symbol); // cannot value this bar in the target currency
@@ -593,6 +582,18 @@ export async function buildValuationSeries(
       priceable.add(symbol);
       const rawQty = snap.quantities.get(symbol);
       if (!rawQty || rawQty.isZero()) continue; // not held on this date (pre-buy or fully sold)
+      // Carried further than a closed market explains. Recorded, never dropped:
+      // see STALE_PRICE_DAYS. Custom holdings are exempt — a manual mark is
+      // MEANT to stand until the owner changes it, so "stale" is its normal
+      // state and flagging it would make the signal useless. Checked only for a
+      // day the holding was held: one sold long ago has no price to be old.
+      if (!own && !customSymbols.has(symbol)) {
+        const ageMs = Date.parse(`${date}T00:00:00Z`) - Date.parse(`${native.date}T00:00:00Z`);
+        if (ageMs > STALE_PRICE_DAYS * 86_400_000) {
+          const seen = stalePricedAsOf.get(symbol);
+          if (seen === undefined || native.date < seen) stalePricedAsOf.set(symbol, native.date);
+        }
+      }
       // Back-adjusted price history is quoted on the POST-split basis for every
       // date, including ones before the split happened, while the ledger's
       // quantity for those dates is pre-split. Multiplying the two mixes bases.
