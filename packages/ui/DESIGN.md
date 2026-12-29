@@ -131,6 +131,10 @@ with its line; alone it cannot be seen. The word is "Declared", never
   the figures in a visually hidden table.
 - Draw what has happened and what is expected differently, and mark today.
 - One scale per chart.
+- Axis labels come from `axisMoney`, which takes a currency code off the figures
+  and writes it once above them. A value axis comes from `valueRange`, so a quiet
+  month is not drawn as a storm.
+- The readout stands beside what it describes, never on top of it.
 
 ## 6. Motion
 

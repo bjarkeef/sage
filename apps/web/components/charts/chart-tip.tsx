@@ -1,24 +1,29 @@
 import type { ReactNode } from "react";
 
-/** The readout over a chart. `x` is the mark it describes; the box is kept
- *  inside a plot of the given width. */
+const BOX = 236;
+
+/** The readout beside a mark at `x`, `clear` pixels away from its centre so it
+ *  does not cover what it describes. It flips at the edge of the plot. */
 export function ChartTip({
   x,
   width,
   title,
+  clear = 14,
   children,
 }: {
   x: number;
   width: number;
   title: string;
+  clear?: number;
   children: ReactNode;
 }) {
-  const half = 96;
-  const left = Math.min(Math.max(x, half), Math.max(width - half, half));
+  const right = x + clear;
+  const left =
+    right + BOX <= width ? right : Math.min(Math.max(0, x - clear - BOX), Math.max(0, width - BOX));
   return (
     <div
-      className="pointer-events-none absolute top-0 z-10 w-48 -translate-x-1/2 rounded-control bg-foreground px-4 py-3 text-xs text-background"
-      style={{ left }}
+      className="pointer-events-none absolute top-0 z-10 rounded-control bg-foreground px-4 py-3 text-xs text-background"
+      style={{ left, width: BOX }}
     >
       <div className="font-semibold">{title}</div>
       {children}

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { PenLine, Search, Shapes, Upload, type LucideIcon } from "lucide-react";
+import { PenLine, Plus, Search, Settings, Shapes, Upload, type LucideIcon } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -61,8 +61,13 @@ function AddMenu() {
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button type="button" className={buttonVariants()}>
-            Add
+          <button
+            type="button"
+            aria-label="Add"
+            className={cn(buttonVariants(), "gap-1.5 max-sm:w-11 max-sm:px-0 sm:pl-4 sm:pr-5")}
+          >
+            <Plus className="h-[18px] w-[18px]" strokeWidth={2} />
+            <span className="max-sm:sr-only">Add</span>
           </button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-64 p-2">
@@ -102,26 +107,37 @@ function AccountMenu() {
     enabled: false,
   });
   const email = session?.user?.email ?? "";
-  const name = session?.user?.name?.trim() || email;
+  const name = session?.user?.name?.trim() ?? "";
   const close = () => setOpen(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="Account"
-          className={cn(roundButton, "bg-surface-active text-sm font-semibold")}
+          aria-label="Settings and account"
+          title="Settings and account"
+          className={cn(
+            roundButton,
+            "-mr-3 hover:bg-surface-hover data-[state=open]:bg-surface-active",
+          )}
         >
-          <span suppressHydrationWarning>{name ? name[0]!.toUpperCase() : "?"}</span>
+          <Settings className="h-5 w-5" strokeWidth={1.8} />
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-2">
-        {email && <p className="truncate px-3 pb-2 pt-1 text-xs text-muted-foreground">{email}</p>}
-        {accountItems.map(({ href, icon, label }) => (
-          <MenuLink key={href} href={href} icon={icon} onSelect={close}>
-            {label}
-          </MenuLink>
-        ))}
+        {email && (
+          <div className="mb-2 border-b border-hairline px-3 pb-3 pt-1.5">
+            {name && <p className="truncate text-sm font-semibold">{name}</p>}
+            <p className="truncate text-xs text-muted-foreground">{email}</p>
+          </div>
+        )}
+        {accountItems
+          .filter((item) => item.href !== "/import")
+          .map(({ href, icon, label }) => (
+            <MenuLink key={href} href={href} icon={icon} onSelect={close}>
+              {label}
+            </MenuLink>
+          ))}
         <div className="my-2 border-t border-hairline" />
         <div className="flex min-h-11 items-center justify-between px-3 text-sm">
           Currency
@@ -146,13 +162,35 @@ function AccountMenu() {
 export function AppHeader({ news = true }: { news?: boolean }) {
   const pathname = usePathname();
   const current = activePlace(pathname);
+  const bar = React.useRef<HTMLElement>(null);
+  const [scrolled, setScrolled] = React.useState(false);
+  // The page scrolls inside the shell, not the window.
+  React.useEffect(() => {
+    const scroller = bar.current?.parentElement;
+    if (!scroller) return;
+    const read = () => setScrolled(scroller.scrollTop > 4);
+    read();
+    scroller.addEventListener("scroll", read, { passive: true });
+    return () => scroller.removeEventListener("scroll", read);
+  }, []);
   return (
     <>
       <CommandPalette news={news} />
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto flex w-full max-w-page items-center justify-between gap-4 px-4 py-3 sm:px-8 md:py-[18px]">
-          <Link href="/" className="flex min-h-11 items-center gap-2.5 text-lg font-semibold">
-            <SageMark size={24} color="var(--income)" />
+      <header
+        ref={bar}
+        className={cn(
+          "sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm transition-colors",
+          scrolled ? "border-hairline" : "border-transparent",
+        )}
+      >
+        {/* Equal outer columns, so the places sit in the middle of the page
+            whatever stands beside them. */}
+        <div className="mx-auto flex w-full max-w-page items-center justify-between gap-4 px-4 py-2.5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] md:py-[18px]">
+          <Link
+            href="/"
+            className="flex min-h-11 items-center gap-2.5 justify-self-start text-lg font-semibold"
+          >
+            <SageMark size={28} color="var(--income)" />
             Sage
           </Link>
           <nav aria-label="Main" className="hidden gap-1 md:flex">
@@ -164,7 +202,7 @@ export function AppHeader({ news = true }: { news?: boolean }) {
                   href={place.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center rounded-full px-3 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:px-4",
+                    "flex min-h-11 items-center rounded-full px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:px-4",
                     active
                       ? "bg-surface-active font-semibold text-foreground"
                       : "font-medium text-muted-foreground hover:text-foreground",
@@ -175,7 +213,7 @@ export function AppHeader({ news = true }: { news?: boolean }) {
               );
             })}
           </nav>
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 justify-self-end sm:gap-2">
             <button
               type="button"
               aria-label="Search"

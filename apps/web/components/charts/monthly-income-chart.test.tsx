@@ -68,8 +68,8 @@ describe("MonthlyIncomeChart", () => {
     const group = screen.getByRole("group", { name: /arrow keys/ });
     fireEvent.keyDown(group, { key: "ArrowRight" });
     expect(group.querySelector("[aria-live]")).toHaveTextContent(
-      "January 2027: €50.00, average per month €12.50",
+      "January 2027: €50.00, 12-month average €12.50",
     );
-    expect(screen.getByRole("columnheader", { name: "Average per month" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "12-month average" })).toBeInTheDocument();
   });
 });

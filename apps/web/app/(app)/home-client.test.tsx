@@ -101,38 +101,79 @@ describe("Home", () => {
   it("opens with the income a month, a year and a day as separate figures", async () => {
     renderHome();
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Your dividends before tax" }),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Your next 12 months of dividends before tax",
+      }),
     ).toBeInTheDocument();
     const figure = (name: string) => screen.getByText(name).parentElement!;
     expect(figure("Average a month")).toHaveTextContent("€304");
-    expect(figure("Next 12 months")).toHaveTextContent("€3,650Up 10% on the last 12");
+    expect(figure("In total")).toHaveTextContent("€3,65010% more than the past 12 months");
     expect(figure("A day")).toHaveTextContent("€10");
-    expect(await within(figure("A day")).findByText("Your goal is €20.00")).toBeInTheDocument();
+    expect(await within(figure("A day")).findByText(/50% of your €20.00 goal/)).toBeInTheDocument();
   });
 
-  it("says where the average line stands and where it ends", async () => {
+  it("sets the average expected against the average now", async () => {
     renderHome();
-    expect(await screen.findByText(/^Your average is/)).toHaveTextContent(
-      /Your average is €\d+ a month now, and should/,
+    expect(await screen.findByText(/^Up from €\S+ now$/)).toBeInTheDocument();
+  });
+
+  it("writes a currency code apart from its figure", async () => {
+    renderHome(
+      dashboard({
+        income: {
+          projectedTwelveMonth: { amount: "3650", currency: "DKK" },
+          trailingTwelveMonth: null,
+          dividendTaxRate: null,
+        },
+      } as never),
     );
+    const total = (await screen.findByText("In total")).parentElement!;
+    expect(within(total).getByText("DKK")).toBeInTheDocument();
+    expect(total).toHaveTextContent("DKK 3,650");
   });
 
-  it("sets daily income against the goal", async () => {
+  it("says when the goal is reached and what that counts on", async () => {
     renderHome();
-    const title = await screen.findByRole("heading", { name: "50% of the way to your goal" });
+    const title = await screen.findByRole("heading", {
+      name: "You should reach your goal around 2034",
+    });
     const card = title.closest<HTMLElement>("[data-card]")!;
-    expect(within(card).getByText("€10.00 a day")).toBeInTheDocument();
-    expect(within(card).getByText("€20.00 a day")).toBeInTheDocument();
     expect(card).toHaveTextContent("Your goal is €608 a month.");
-    expect(card).toHaveTextContent("Keep adding €400 a month and you should get there around 2034");
+    expect(card).toHaveTextContent("This counts on you adding €400 a month.");
   });
 
-  it("says when the goal is counted with inflation", async () => {
+  it("says what inflation does to the goal", async () => {
     vi.mocked(api.getGoal).mockResolvedValue(goal({ amount: "6000" }));
     renderHome();
     expect(
-      await screen.findByText(/Your goal is €500 a month, counted with inflation up to 2040/),
+      await screen.findByText(/€500 a month in today's money, or €608 by 2040 with inflation/),
     ).toBeInTheDocument();
+  });
+
+  it("says so when the plan falls short", async () => {
+    vi.mocked(api.getGoal).mockResolvedValue(goal({}, { achievedYear: null }));
+    renderHome();
+    expect(
+      await screen.findByRole("heading", { name: "Your plan does not reach your goal yet" }),
+    ).toBeInTheDocument();
+  });
+
+  it("draws the progress of a value goal, which the top of the page does not", async () => {
+    vi.mocked(api.getGoal).mockResolvedValue(
+      goal(
+        { type: "value", amount: "20000" },
+        {
+          currentMetric: "10000",
+          goalAtTargetYear: "20000",
+        },
+      ),
+    );
+    renderHome();
+    expect(
+      await screen.findByRole("img", { name: "50.0 percent of your goal" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("€10,000 of €20,000, 50%")).toBeInTheDocument();
   });
 
   it("offers to set a goal when there is none", async () => {
@@ -184,7 +225,7 @@ describe("Home", () => {
         positions: [],
         incomeStream: [],
         subtotalsByCurrency: [],
-        history: { points: [] },
+        history: { points: [], stalePrices: [] },
       } as never),
     );
     expect(await screen.findByRole("link", { name: "Import from a broker CSV" })).toHaveAttribute(
@@ -199,7 +240,9 @@ describe("Home", () => {
     vi.mocked(api.getDashboard).mockResolvedValue(dashboard());
     renderWithClient(<HomeClient />, makeTestQueryClient());
     fireEvent.click(await screen.findByRole("button", { name: /retry|try again/i }));
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Your dividends");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+      "Your next 12 months",
+    );
   });
 
   it("asks for a longer history only when the range is changed", async () => {

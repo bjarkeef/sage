@@ -15,19 +15,28 @@ The first part of Sage 2.0: a calmer interface in light and dark, and a Home pag
 that answers first.
 
 - Home opens with three figures: what your portfolio should pay you a month, over
-  the next year, and a day. Then come two years of dividends with a line for how
-  your monthly average moves, the next payments, what the portfolio is worth, and
-  your daily income against your goal.
+  the next year, and a day, with how far that is towards your goal. Then come two
+  years of dividends with a line for your 12-month average, the next payments,
+  what the portfolio is worth, and when you should reach your goal.
 - The menu has five places instead of twelve pages: Home, Portfolio, Income,
   Performance and Goal. Categories, allocation and news are tabs under Portfolio;
-  import and corporate actions are under your account. No address has changed.
+  settings and corporate actions are behind the gear at the top right, and
+  importing is under Add. No address has changed.
 - New colours and typefaces. Green now always means dividends and blue what the
   portfolio is worth. Sage follows your device's light or dark setting until you
   choose one.
 - "Confirmed" payments are now called "Declared".
-- The display currency is chosen in the account menu.
+- The display currency is chosen behind the gear.
 - Removed: the scrolling income track, the greeting, and the switches in Settings
   that turned parts of the old overview on and off.
+
+### Prices
+
+- Opening Sage after a long break now catches up on every holding in one visit.
+  Before, it fetched new prices for five holdings per page load and could go on
+  showing the old ones for 15 minutes, so the portfolio's value drew a flat line
+  for the time Sage had been closed. Home also refreshes itself while it catches
+  up, and opening a short range first no longer leaves a gap behind it.
 
 ### Dividends
 

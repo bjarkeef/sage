@@ -66,6 +66,7 @@ export function ValueCard({
   }));
   const last = points.at(-1);
   const chartCurrency = history.points.at(-1)?.value.currency;
+  const charted = points.length > 1 && chartCurrency !== undefined;
   const gain = last ? last.value - last.invested : 0;
   const today = todayChange ? Number(todayChange.amount.amount) : null;
 
@@ -86,47 +87,45 @@ export function ValueCard({
             ? `Your portfolio is worth ${formatMoneyWhole(single.marketValue)}`
             : `Your portfolio is in ${subtotals.length} currencies`}
       </CardTitle>
-      {single ? (
-        <p className="text-sm text-muted-foreground">
-          {today !== null && (
-            <>
-              <Change value={today}>
-                {sign(today)}
-                {formatMoneyWhole({
-                  amount: String(Math.abs(today)),
-                  currency: todayChange!.amount.currency,
-                })}
-              </Change>{" "}
-              today
-            </>
-          )}
-          {today !== null && ytdTwr !== null && ", "}
-          {ytdTwr !== null && (
-            <>
-              <Change value={ytdTwr}>
-                {sign(ytdTwr)}
-                {Math.abs(ytdTwr * 100).toFixed(1)}%
-              </Change>{" "}
-              this year
-              {dashboard.ytdTwrIncomplete && ", though some prices from this year are missing"}
-            </>
-          )}
-        </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          {subtotals.map((s) => formatMoney(s.marketValue)).join(", ")}. Choose a currency under
-          your account to see one total.
-        </p>
-      )}
-      {points.length > 1 && chartCurrency ? (
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        {single ? (
+          <p className="text-sm text-muted-foreground">
+            {today !== null && (
+              <>
+                <Change value={today}>
+                  {sign(today)}
+                  {formatMoneyWhole({
+                    amount: String(Math.abs(today)),
+                    currency: todayChange!.amount.currency,
+                  })}
+                </Change>{" "}
+                today
+              </>
+            )}
+            {today !== null && ytdTwr !== null && ", "}
+            {ytdTwr !== null && (
+              <>
+                <Change value={ytdTwr}>
+                  {sign(ytdTwr)}
+                  {Math.abs(ytdTwr * 100).toFixed(1)}%
+                </Change>{" "}
+                this year
+                {dashboard.ytdTwrIncomplete && ", though some prices from this year are missing"}
+              </>
+            )}
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {subtotals.map((s) => formatMoney(s.marketValue)).join(", ")}. Choose a currency under
+            your account to see one total.
+          </p>
+        )}
+        {charted && (
+          <SegmentedControl size="sm" options={RANGES} value={range} onChange={setRange} />
+        )}
+      </div>
+      {charted ? (
         <>
-          <SegmentedControl
-            size="sm"
-            options={RANGES}
-            value={range}
-            onChange={setRange}
-            className="mt-3 self-start"
-          />
           <div className="mt-4">
             <ValueChart key={range} points={points} currency={chartCurrency} />
           </div>
@@ -136,7 +135,7 @@ export function ValueCard({
             </p>
           ) : (
             <p className="mt-auto pt-4 text-base text-muted-foreground">
-              The shaded gap is your {gain < 0 ? "loss" : "gain"}:{" "}
+              The gap today is your {gain < 0 ? "loss" : "gain"}:{" "}
               <span className="font-semibold text-foreground">
                 {formatMoneyWhole({ amount: Math.abs(gain).toFixed(2), currency: chartCurrency })}
               </span>

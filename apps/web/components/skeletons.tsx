@@ -155,8 +155,7 @@ export function HomePageSkeleton() {
         <Skeleton className="h-[440px] rounded-card lg:col-span-12" />
         <Skeleton className="h-[460px] rounded-card lg:col-span-5" />
         <Skeleton className="h-[460px] rounded-card lg:col-span-7" />
-        <Skeleton className="h-[270px] rounded-card lg:col-span-5" />
-        <Skeleton className="h-[270px] rounded-card lg:col-span-7" />
+        <Skeleton className="h-[190px] rounded-card lg:col-span-12" />
       </div>
     </div>
   );

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Card, CardTitle } from "@sage/ui";
 import { formatDate, formatMoney, formatMoneyWhole } from "../../lib/format";
 import type { Arrivals } from "../../lib/home";
-import { CERTAINTY_LABEL, CertaintySwatch } from "../charts/certainty-bars";
+import { CertaintySwatch } from "../charts/certainty-bars";
 
-const MAX_ROWS = 5;
+const MAX_ROWS = 6;
 
 function monthName(month: string): string {
   return new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", {
@@ -20,7 +20,8 @@ function headline(arrivals: Arrivals, money: string): string {
   return `${money} arrives in ${month}`;
 }
 
-/** The next payments, one row each, with how sure they are. */
+/** The next payments, one row each. Only an estimate says so: a declared payment
+ *  is what the card promises, and saying it on every row would drown the names. */
 export function ArrivalsCard({
   arrivals,
   currency,
@@ -40,7 +41,7 @@ export function ArrivalsCard({
       ? money(arrivals.total)
       : formatMoneyWhole({ amount: arrivals.total.toFixed(2), currency });
   return (
-    <Card>
+    <Card className="flex flex-col">
       <CardTitle
         as="h2"
         className="mb-4 flex-nowrap"
@@ -52,11 +53,12 @@ export function ArrivalsCard({
       >
         {headline(arrivals, total)}
       </CardTitle>
-      <ul>
+      {/* The rows share out the height of the card beside this one, within reason. */}
+      <ul className="flex flex-1 flex-col">
         {shown.map((r) => (
           <li
             key={`${r.symbol}-${r.date}-${r.certainty}`}
-            className="grid grid-cols-[60px_minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-t border-hairline py-3 text-base"
+            className="grid max-h-[76px] flex-1 content-center grid-cols-[60px_minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-t border-hairline py-3.5 text-base"
           >
             <span className="text-muted-foreground">
               {formatDate(r.date, { year: "auto" }).replace(/, \d{4}$/, "")}
@@ -68,10 +70,12 @@ export function ArrivalsCard({
               {names.get(r.symbol) ?? r.symbol}
             </Link>
             <span className="font-semibold tabular-nums">{money(r.amount)}</span>
-            <span className="col-start-2 inline-flex items-center gap-2 text-xs text-muted-foreground">
-              <CertaintySwatch cert={r.certainty} />
-              {CERTAINTY_LABEL[r.certainty]}
-            </span>
+            {r.certainty === "estimated" && (
+              <span className="col-start-2 inline-flex items-center gap-2 text-xs text-muted-foreground">
+                <CertaintySwatch cert="estimated" />
+                Estimated
+              </span>
+            )}
           </li>
         ))}
       </ul>

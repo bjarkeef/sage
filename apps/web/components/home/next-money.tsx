@@ -23,9 +23,9 @@ export function NextMoney() {
   const next = nextMoney(categories, goal);
   if (!next) return null;
   return (
-    <aside className="mt-6 border-t border-hairline pt-5 text-base">
-      <p className="text-pretty">
-        <span className="font-semibold">
+    <aside className="text-base">
+      <p className="text-pretty text-muted-foreground">
+        <span className="font-semibold text-foreground">
           {next.amount
             ? `Your next ${formatMoneyWhole(next.amount)} fits in ${next.name}.`
             : `${next.name} is furthest below your target.`}

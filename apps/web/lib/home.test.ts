@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   addMonths,
-  biggestMonth,
   incomeLead,
   incomeMonths,
   monthlyAverages,
   nextArrivals,
   nextMoney,
-  type IncomeMonth,
 } from "./home";
 import type {
   CategoriesViewDTO,
@@ -57,32 +55,6 @@ describe("incomeMonths", () => {
     );
     expect(months[11]).toMatchObject({ paid: 7.5, confirmed: 15, estimated: 22.5, total: 45 });
     expect(months.reduce((s, m) => s + m.total, 0)).toBe(45);
-  });
-});
-
-describe("biggestMonth", () => {
-  const month = (m: string, total: number): IncomeMonth => ({
-    month: m,
-    total,
-    paid: 0,
-    confirmed: 0,
-    estimated: total,
-  });
-
-  it("names a coming month that stands clear of the next", () => {
-    const months = [
-      month("2026-05", 900), // already past
-      month("2027-01", 100),
-      month("2027-05", 300),
-      month("2027-09", 120),
-    ];
-    expect(biggestMonth(months, TODAY)?.month).toBe("2027-05");
-  });
-
-  it("says nothing when the year is even, or there is little of it", () => {
-    const even = [month("2027-01", 100), month("2027-02", 105), month("2027-03", 100)];
-    expect(biggestMonth(even, TODAY)).toBeNull();
-    expect(biggestMonth([month("2027-01", 100)], TODAY)).toBeNull();
   });
 });
 

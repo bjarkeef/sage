@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { formatDate, formatMoneyWhole } from "../../lib/format";
-import { niceTicks } from "../../lib/nice-scale";
+import { axisMoney, niceTicks, valueRange } from "../../lib/nice-scale";
 import { ChartTip, ChartTipRow } from "./chart-tip";
 import { useWidth } from "./use-width";
 
@@ -13,20 +13,7 @@ export interface ValuePoint {
 }
 
 const HEIGHT = 290;
-const TOP = 16;
 const BOTTOM = 34;
-
-/** "€80k" on an axis: the exact figure is in the sentence above and on hover. */
-export function axisMoney(amount: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    notation: "compact",
-    maximumFractionDigits: 1,
-  })
-    .format(amount)
-    .replace("K", "k");
-}
 
 /**
  * What the portfolio is worth against what was put in, with the gap shaded:
@@ -37,13 +24,15 @@ export function ValueChart({ points, currency }: { points: ValuePoint[]; currenc
   const [active, setActive] = React.useState<number | null>(null);
 
   const all = points.flatMap((p) => [p.value, p.invested]);
-  const ticks = niceTicks(Math.min(...all), Math.max(...all));
+  const ticks = niceTicks(...valueRange(all));
+  const axis = axisMoney(ticks, currency);
+  const TOP = axis.unit ? 34 : 16;
   const lo = ticks[0]!;
   const hi = ticks.at(-1)!;
   const wide = width !== null && width >= 480;
   const last = points.at(-1)!;
   const investedLabel = formatMoneyWhole({ amount: String(last.invested), currency });
-  const left = Math.ceil(Math.max(...ticks.map((t) => axisMoney(t, currency).length)) * 7.8) + 12;
+  const left = Math.ceil(Math.max(...ticks.map((t) => axis.label(t).length)) * 7.8) + 12;
   const right = wide ? Math.max(70, investedLabel.length * 7.8 + 16) : 8;
 
   const plot = Math.max(1, (width ?? 0) - left - right);
@@ -105,11 +94,16 @@ export function ValueChart({ points, currency }: { points: ValuePoint[]; currenc
         {width !== null && (
           <svg width={width} height={HEIGHT} aria-hidden className="block overflow-visible text-xs">
             <path d={area} fill="var(--chart-area)" />
+            {axis.unit && (
+              <text x={left - 12} y={TOP - 14} textAnchor="end" fill="var(--muted-foreground)">
+                {axis.unit}
+              </text>
+            )}
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={left} x2={width - right} y1={y(t)} y2={y(t)} stroke="var(--hairline)" />
                 <text x={left - 12} y={y(t) + 5} textAnchor="end" fill="var(--muted-foreground)">
-                  {axisMoney(t, currency)}
+                  {axis.label(t)}
                 </text>
               </g>
             ))}
@@ -213,6 +207,10 @@ export function ValueChart({ points, currency }: { points: ValuePoint[]; currenc
           >
             <ChartTipRow label="Value" value={money(hovered.value)} />
             <ChartTipRow label="Invested" value={money(hovered.invested)} />
+            <ChartTipRow
+              label={hovered.value < hovered.invested ? "Loss" : "Gain"}
+              value={money(Math.abs(hovered.value - hovered.invested))}
+            />
           </ChartTip>
         )}
         <p className="sr-only" aria-live="polite">

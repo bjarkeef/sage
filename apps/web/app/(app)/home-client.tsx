@@ -12,7 +12,6 @@ import { FxUnavailableCallout } from "../../components/fx-unavailable-callout";
 import { ArrivalsCard } from "../../components/home/arrivals-card";
 import { GoalCard } from "../../components/home/goal-card";
 import { IncomeMonthsCard } from "../../components/home/income-months-card";
-import { LargestHoldingsCard } from "../../components/home/largest-holdings-card";
 import { HomeLead } from "../../components/home/lead";
 import { ValueCard } from "../../components/home/value-card";
 import { HomePageSkeleton } from "../../components/skeletons";
@@ -61,7 +60,17 @@ export function HomeClient() {
     data: dashboard,
     isError,
     refetch,
-  } = useQuery({ queryKey: qk.dashboard(), queryFn: () => getDashboard() });
+  } = useQuery({
+    queryKey: qk.dashboard(),
+    queryFn: () => getDashboard(),
+    // The API answers with the prices it has and fetches newer ones behind the
+    // response. After a break, ask again a few times so the chart catches up
+    // while the page is open.
+    refetchInterval: (query) =>
+      query.state.data?.history.stalePrices.length && query.state.dataUpdateCount < 5
+        ? 10_000
+        : false,
+  });
 
   if (!dashboard) {
     return (
@@ -90,9 +99,11 @@ export function HomeClient() {
   const names = new Map(positions.map((p) => [p.symbol, p.name]));
 
   const lead = incomeLead(dashboard, todayISO);
-  // In the chart's own currency, or not at all.
-  const expected =
-    lead && lead.perMonth.currency === incomeCurrency ? Number(lead.perMonth.amount) : null;
+  const averages = monthlyAverages(stream, months, taxRate);
+  const averageNow =
+    lead?.perMonth.currency === incomeCurrency
+      ? (averages[months.findIndex((m) => m.month === todayISO.slice(0, 7))] ?? null)
+      : null;
 
   const header =
     positions.length === 0 ? (
@@ -103,6 +114,7 @@ export function HomeClient() {
     ) : (
       <HomeLead
         income={lead}
+        averageNow={averageNow}
         value={subtotals.length === 1 ? subtotals[0]!.marketValue : null}
         partialCurrency={subtotals.length > 1 ? incomeCurrency : null}
       />
@@ -129,8 +141,7 @@ export function HomeClient() {
               months={months}
               todayISO={todayISO}
               currency={incomeCurrency}
-              averages={monthlyAverages(stream, months, taxRate)}
-              expected={expected}
+              averages={averages}
             />
           </div>
         )}
@@ -146,19 +157,17 @@ export function HomeClient() {
             <ValueCard dashboard={dashboard} worthInLead={lead === null && positions.length > 0} />
           </div>
         )}
-        <div className="grid min-w-0 lg:col-span-5">
-          <GoalCard perDay={lead?.perDay} />
+        <div className="grid min-w-0 lg:col-span-12">
+          <GoalCard />
         </div>
-        <div className="grid min-w-0 lg:col-span-7">
-          {positions.length > 0 ? (
-            <LargestHoldingsCard positions={positions} />
-          ) : (
+        {positions.length === 0 && (
+          <div className="lg:col-span-12">
             <EmptyState
               message="Add a transaction, or bring in your portfolio from a broker CSV."
               action={<TransactionDialog mode="add" />}
             />
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </PageShell>
   );

@@ -85,16 +85,6 @@ export function monthlyAverages(
   });
 }
 
-/** The coming month that stands clear of the rest, or null when the year is
- *  even enough that naming one would be noise. */
-export function biggestMonth(months: IncomeMonth[], todayISO: string): IncomeMonth | null {
-  const current = todayISO.slice(0, 7);
-  const ahead = months.filter((m) => m.month > current && m.total > 0);
-  if (ahead.length < 3) return null;
-  const [first, second] = [...ahead].sort((a, b) => b.total - a.total);
-  return first!.total >= second!.total * 1.1 ? first! : null;
-}
-
 export interface Arrival {
   date: string;
   symbol: string;

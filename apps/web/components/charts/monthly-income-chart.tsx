@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { barTicks } from "../../lib/nice-scale";
+import { axisMoney, barTicks } from "../../lib/nice-scale";
 import { formatMoney, formatMoneyWhole } from "../../lib/format";
 import type { IncomeMonth } from "../../lib/home";
 import { CERTAINTY_FILL, CERTAINTY_LABEL, CERTAINTY_LINE, type Cert } from "./certainty-bars";
@@ -38,16 +38,14 @@ export function MonthlyIncomeChart({
   months,
   currentMonth,
   currency,
-  labelled = [],
   averages,
 }: {
   months: IncomeMonth[];
   currentMonth: string;
   currency: string;
-  /** Months that carry their total at rest. Keep it to one or two. */
-  labelled?: string[];
   /** The average per month as it stood in each of `months`, drawn as one line
-   *  over the bars. The card names it in its legend. */
+   *  over the bars. Where there is room it carries its own figures: where it
+   *  started, where it is, and where it ends. */
   averages?: (number | null)[];
 }) {
   const { ref, width } = useWidth<HTMLDivElement>(1176);
@@ -73,9 +71,12 @@ export function MonthlyIncomeChart({
   // up past it would spend the plot on empty space.
   const ticks = rounded.at(-1)! > max * 1.1 && rounded.length > 2 ? rounded.slice(0, -1) : rounded;
   const top = Math.max(max, ticks.at(-1)!);
-  // Tick labels are money, and "DKK 12,500" is three times as long as "€150".
-  const gutter = Math.ceil(Math.max(...ticks.map((t) => whole(t).length)) * 7.8) + 12;
-  const plotWidth = Math.max(0, (width ?? 0) - gutter - 4 - SPLIT);
+  const axis = axisMoney(ticks, currency);
+  const gutter = Math.ceil(Math.max(...ticks.map((t) => axis.label(t).length)) * 7.8) + 12;
+  const lastAverage = shownAverages.at(-1) ?? null;
+  const right = !narrow && lastAverage !== null ? 86 : 4;
+  const edge = (width ?? 0) - right;
+  const plotWidth = Math.max(0, edge - gutter - SPLIT);
   const slot = plotWidth / shown.length;
   const barWidth = Math.min(36, Math.max(6, slot * 0.7));
   const plotHeight = height - TOP - BOTTOM;
@@ -88,6 +89,21 @@ export function MonthlyIncomeChart({
   const linePath = line.length > 1 ? `M${line.join("L")}` : null;
   const marked = active ?? shownSplit - 1;
   const markedAverage = shownAverages[marked] ?? null;
+
+  const startAt = shownAverages.findIndex((a) => a !== null);
+  const startAverage = shownAverages[startAt] ?? null;
+  // The axis has already said "DKK".
+  const onLine = (n: number) => (axis.unit ? Math.round(n).toLocaleString("en-US") : whole(n));
+  // Edged like the line, so a figure stays readable over a bar.
+  const lineLabel = {
+    textAnchor: "middle",
+    fontWeight: 600,
+    fill: "var(--foreground)",
+    stroke: "var(--card)",
+    strokeWidth: 4,
+    strokeLinejoin: "round",
+    paintOrder: "stroke",
+  } as const;
 
   function move(event: React.KeyboardEvent) {
     if (event.key === "Escape") return setActive(null);
@@ -114,17 +130,22 @@ export function MonthlyIncomeChart({
     >
       {width !== null && (
         <svg width={width} height={height} aria-hidden className="block overflow-visible text-xs">
+          {axis.unit && (
+            <text x={gutter - 12} y={TOP - 14} textAnchor="end" fill="var(--muted-foreground)">
+              {axis.unit}
+            </text>
+          )}
           {ticks.map((t) => (
             <g key={t}>
               <line
                 x1={gutter}
-                x2={width - 4}
+                x2={edge}
                 y1={y(t)}
                 y2={y(t)}
                 stroke={t === 0 ? "var(--link-rule)" : "var(--hairline-faint)"}
               />
               <text x={gutter - 12} y={y(t) + 5} textAnchor="end" fill="var(--muted-foreground)">
-                {whole(t)}
+                {axis.label(t)}
               </text>
             </g>
           ))}
@@ -162,17 +183,6 @@ export function MonthlyIncomeChart({
                     />
                   );
                 })}
-                {labelled.includes(m.month) && m.total > 0 && active === null && (
-                  <text
-                    x={centre(i)}
-                    y={y(m.total) - 9}
-                    textAnchor="middle"
-                    fontWeight={600}
-                    fill="var(--foreground)"
-                  >
-                    {whole(m.total)}
-                  </text>
-                )}
                 {(shownSplit - 1 - i) % every === 0 && (
                   <text
                     x={centre(i)}
@@ -218,6 +228,35 @@ export function MonthlyIncomeChart({
               )}
             </g>
           )}
+          {active === null && !narrow && startAverage !== null && startAt < shownSplit - 3 && (
+            <text {...lineLabel} x={centre(startAt)} y={y(startAverage) - 10}>
+              {onLine(startAverage)}
+            </text>
+          )}
+          {active === null && markedAverage !== null && (
+            <text
+              {...lineLabel}
+              textAnchor="end"
+              x={ruleX - 8}
+              y={y(Math.max(markedAverage, shown[marked]!.total)) - 10}
+            >
+              {onLine(markedAverage)}
+              {!narrow && " now"}
+            </text>
+          )}
+          {!narrow && lastAverage !== null && (
+            <text x={edge + 12} y={y(lastAverage) + 5} fill="var(--muted-foreground)">
+              <tspan fontWeight={600} fill="var(--foreground)">
+                {onLine(lastAverage)}
+              </tspan>
+              <tspan x={edge + 12} dy={18}>
+                12-month
+              </tspan>
+              <tspan x={edge + 12} dy={17}>
+                average
+              </tspan>
+            </text>
+          )}
           {/* The whole column answers, not only the bar in it. */}
           {shown.map((m, i) => (
             <rect
@@ -238,18 +277,24 @@ export function MonthlyIncomeChart({
         <ChartTip
           x={centre(active!)}
           width={width}
+          clear={barWidth / 2 + 10}
           title={`${monthName(hovered.month, "long")} ${hovered.month.slice(0, 4)}`}
         >
+          {STACK.filter((c) => hovered[c] > 0).length > 1 && (
+            <ChartTipRow label="Total" value={exact(hovered.total)} />
+          )}
           {STACK.filter((c) => hovered[c] > 0).map((c) => (
             <ChartTipRow key={c} label={CERTAINTY_LABEL[c]} value={exact(hovered[c])} />
           ))}
           {hovered.total === 0 && <div>Nothing due</div>}
-          {markedAverage !== null && <ChartTipRow label="Average" value={exact(markedAverage)} />}
+          {markedAverage !== null && (
+            <ChartTipRow label="12-month average" value={exact(markedAverage)} />
+          )}
         </ChartTip>
       )}
       <p className="sr-only" aria-live="polite">
         {hovered &&
-          `${monthName(hovered.month, "long")} ${hovered.month.slice(0, 4)}: ${exact(hovered.total)}${markedAverage === null ? "" : `, average per month ${exact(markedAverage)}`}`}
+          `${monthName(hovered.month, "long")} ${hovered.month.slice(0, 4)}: ${exact(hovered.total)}${markedAverage === null ? "" : `, 12-month average ${exact(markedAverage)}`}`}
       </p>
       {/* In a box: a table ignores the one-pixel width that hides it. */}
       <div className="sr-only">
@@ -263,7 +308,7 @@ export function MonthlyIncomeChart({
                   {CERTAINTY_LABEL[c]}
                 </th>
               ))}
-              {averages && <th scope="col">Average per month</th>}
+              {averages && <th scope="col">12-month average</th>}
             </tr>
           </thead>
           <tbody>

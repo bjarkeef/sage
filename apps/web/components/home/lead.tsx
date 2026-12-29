@@ -11,49 +11,87 @@ import type { MoneyDTO } from "../../lib/types";
 
 const compact = (m: MoneyDTO) => (Number(m.amount) < 10 ? formatMoney(m) : formatMoneyWhole(m));
 
+/** "DKK 2,249" with the code set small: at this size three capitals would
+ *  outweigh the figure, and on a phone two of them do not fit side by side. */
+function Amount({ children }: { children: string }) {
+  const [, code, figure] = /^([^\d\s]{2,})\s?(.+)$/.exec(children) ?? [];
+  if (!code) return children;
+  return (
+    <>
+      <span className="font-sans text-base font-medium tracking-normal text-muted-foreground">
+        {code}
+      </span>{" "}
+      {figure}
+    </>
+  );
+}
+
+/** A name, a figure and a note. The three rows are shared with the figures
+ *  beside it, so names, baselines and notes line up whatever their size. */
 function Figure({
   name,
   value,
-  note,
   first = false,
+  className,
+  children,
 }: {
   name: string;
   value: string;
-  note?: React.ReactNode;
   /** The one the eye should land on. */
   first?: boolean;
+  className?: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <div className={cn("min-w-0", first && "max-md:col-span-2")}>
+    <div
+      className={cn(
+        "row-span-3 grid min-w-0 grid-rows-subgrid",
+        first && "max-md:col-span-2 max-md:mb-5",
+        className,
+      )}
+    >
       <dt className="text-base text-muted-foreground">{name}</dt>
-      <dd className={cn("mt-2.5", first ? "lead-num" : "hero-num")}>{value}</dd>
-      {note && <dd className="mt-1.5 text-sm text-muted-foreground">{note}</dd>}
+      <dd className={cn("self-baseline-last", first ? "lead-num pt-2" : "hero-num")}>
+        <Amount>{value}</Amount>
+      </dd>
+      <dd className="text-sm text-muted-foreground">{children}</dd>
     </div>
   );
 }
 
-function yearNote(changePct: number | null) {
+function Change({ changePct }: { changePct: number | null }) {
   if (changePct === null) return null;
   const rounded = Math.round(changePct);
-  if (rounded === 0) return "About the same as the last 12";
+  if (rounded === 0) return <>About the same as the past 12 months</>;
   return (
     <>
       <span className={cn("font-semibold", rounded > 0 ? "text-gain" : "text-loss")}>
-        {rounded > 0 ? "Up" : "Down"} {Math.abs(rounded)}%
+        {Math.abs(rounded)}% {rounded > 0 ? "more" : "less"}
       </span>{" "}
-      on the last 12
+      than the past 12 months
     </>
   );
+}
+
+/** Where the monthly average stands today, set against the one expected. */
+function averageNote(expected: MoneyDTO, now: number | null): string | null {
+  if (now === null) return null;
+  const current = compact({ amount: now.toFixed(2), currency: expected.currency });
+  if (current === compact(expected)) return "The same as now";
+  return `${now < Number(expected.amount) ? "Up" : "Down"} from ${current} now`;
 }
 
 /** What Home opens with: what the portfolio should pay a month, a year and a
  *  day, each as a figure of its own so none has to be read out of a sentence. */
 export function HomeLead({
   income,
+  averageNow,
   value,
   partialCurrency,
 }: {
   income: IncomeLead | null;
+  /** The average per month over the 12 months ending with this one. */
+  averageNow: number | null;
   /** Worth, for a book that is not expected to pay anything. */
   value: MoneyDTO | null;
   /** Set when only payments in this currency could be added up. */
@@ -81,44 +119,60 @@ export function HomeLead({
     );
   }
 
-  const target =
+  const goal =
     view?.goal?.type === "passive_income" && view.result?.currency === income.perDay.currency
-      ? Number(view.result.goalAtTargetYear) / 365
-      : 0;
+      ? {
+          perDay: formatMoney({
+            amount: (Number(view.result.goalAtTargetYear) / 365).toFixed(2),
+            currency: income.perDay.currency,
+          }),
+          pct: Math.max(0, view.result.progressPct),
+        }
+      : null;
   return (
-    <section className="pb-9 pt-1 md:pt-3">
+    <section className="pb-10 pt-1 md:pt-3">
       <h1 className="text-lead font-semibold">
-        Your dividends{" "}
-        <span className="font-normal text-muted-foreground">
+        Your next 12 months of dividends{" "}
+        <span className="whitespace-nowrap font-normal text-muted-foreground">
           {income.taxed ? "after" : "before"} tax
         </span>
       </h1>
-      <dl className="mt-6 grid grid-cols-2 items-end gap-x-6 gap-y-7 md:grid-cols-[1.25fr_1fr_1fr] md:gap-x-10">
+      <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-2.5 md:grid-cols-12">
         <Figure
+          className="md:col-span-5"
           first
           name="Average a month"
           value={compact(income.perMonth)}
-          note="Over the next 12 months"
-        />
-        <Figure
-          name="Next 12 months"
-          value={compact(income.year)}
-          note={yearNote(income.changePct)}
-        />
-        <Figure
-          name="A day"
-          value={compact(income.perDay)}
-          note={
-            target > 0
-              ? `Your goal is ${formatMoney({ amount: target.toFixed(2), currency: income.perDay.currency })}`
-              : null
-          }
-        />
+        >
+          {averageNote(income.perMonth, averageNow)}
+        </Figure>
+        <Figure className="md:col-span-4" name="In total" value={compact(income.year)}>
+          <Change changePct={income.changePct} />
+        </Figure>
+        <Figure className="md:col-span-3" name="A day" value={compact(income.perDay)}>
+          {goal &&
+            (goal.pct >= 100 ? (
+              `You have reached your ${goal.perDay} goal`
+            ) : (
+              <>
+                <span
+                  aria-hidden
+                  className="mb-2 mt-1 block h-1.5 overflow-hidden rounded-full bg-track"
+                >
+                  <span
+                    className="block h-full rounded-full bg-income-fill"
+                    style={{ width: `${goal.pct}%` }}
+                  />
+                </span>
+                {Math.min(99, Math.round(goal.pct))}% of your {goal.perDay} goal
+              </>
+            ))}
+        </Figure>
       </dl>
       {partialCurrency && (
         <p className="mt-5 text-sm text-muted-foreground">
-          This counts payments in {partialCurrency} only. Choose a currency under your account to
-          add up the rest.
+          This counts payments in {partialCurrency} only. Choose a currency under Settings and
+          account, at the top right, to add up the rest.
         </p>
       )}
     </section>
