@@ -7,6 +7,7 @@ import { getGoal } from "../../lib/api";
 import { formatMoney, formatMoneyWhole } from "../../lib/format";
 import { qk } from "../../lib/query/keys";
 import type { GoalViewDTO, MoneyDTO } from "../../lib/types";
+import { NextMoney } from "./next-money";
 
 const goalLink = (
   <Link href="/goal" className="text-link">
@@ -78,6 +79,7 @@ export function GoalCard({ perDay }: { perDay?: MoneyDTO | null }) {
             Set a goal
           </Link>
         </p>
+        <NextMoney />
       </Card>
     );
   }
@@ -144,6 +146,7 @@ export function GoalCard({ perDay }: { perDay?: MoneyDTO | null }) {
           : `Your goal is ${goalText}.`}
         {pct < 100 && ` ${goalOutlook(data)}`}
       </p>
+      <NextMoney />
     </Card>
   );
 }

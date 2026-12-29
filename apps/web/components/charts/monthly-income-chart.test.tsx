@@ -55,4 +55,21 @@ describe("MonthlyIncomeChart", () => {
     fireEvent.keyDown(group, { key: "Escape" });
     expect(live()).toBe("");
   });
+
+  it("reads out the average with each month", () => {
+    render(
+      <MonthlyIncomeChart
+        months={months}
+        currentMonth="2026-12"
+        currency="EUR"
+        averages={months.map(() => 12.5)}
+      />,
+    );
+    const group = screen.getByRole("group", { name: /arrow keys/ });
+    fireEvent.keyDown(group, { key: "ArrowRight" });
+    expect(group.querySelector("[aria-live]")).toHaveTextContent(
+      "January 2027: €50.00, average per month €12.50",
+    );
+    expect(screen.getByRole("columnheader", { name: "Average per month" })).toBeInTheDocument();
+  });
 });

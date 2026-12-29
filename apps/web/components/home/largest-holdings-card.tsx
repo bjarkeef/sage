@@ -3,7 +3,7 @@ import { Card, CardTitle, cn } from "@sage/ui";
 import { formatMoneyWhole, moneyToNumber } from "../../lib/format";
 import type { PositionDTO } from "../../lib/types";
 
-const SHOWN = 3;
+const SHOWN = 5;
 
 export function LargestHoldingsCard({ positions }: { positions: PositionDTO[] }) {
   const top = [...positions]

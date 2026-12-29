@@ -58,6 +58,33 @@ export function incomeMonths(
   return months;
 }
 
+/** The average dividend per month as it stood in each of `months`: the twelve
+ *  months ending there, so a big April does not move it, only a real change in
+ *  what the portfolio pays does. A younger book averages the months it has. */
+export function monthlyAverages(
+  stream: IncomeStreamPointDTO[],
+  months: IncomeMonth[],
+  taxRate: number | null,
+): (number | null)[] {
+  const net = netFactor(taxRate);
+  const byMonth = new Map<string, number>();
+  for (const p of stream) {
+    const month = p.date.slice(0, 7);
+    byMonth.set(month, (byMonth.get(month) ?? 0) + Number(p.amount) * net);
+  }
+  const first = [...byMonth.keys()].sort()[0];
+  return months.map(({ month }) => {
+    if (first === undefined || month < first) return null;
+    let sum = 0;
+    let count = 0;
+    for (let m = month; count < 12 && m >= first; m = addMonths(m, -1)) {
+      sum += byMonth.get(m) ?? 0;
+      count += 1;
+    }
+    return sum / count;
+  });
+}
+
 /** The coming month that stands clear of the rest, or null when the year is
  *  even enough that naming one would be noise. */
 export function biggestMonth(months: IncomeMonth[], todayISO: string): IncomeMonth | null {

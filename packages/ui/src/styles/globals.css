@@ -111,6 +111,16 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* The first figure on Home. One per page. */
+@utility lead-num {
+  font-family: var(--ff-serif);
+  font-size: clamp(56px, 6vw, 76px);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 @utility stat-num {
   font-family: var(--ff-serif);
   font-size: 30px;

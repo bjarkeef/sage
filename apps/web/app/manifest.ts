@@ -21,8 +21,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // The dark ground: a single static colour, and the mark is drawn on it.
     // Per-scheme status-bar colour is handled by the viewport export in
     // layout.tsx, which the manifest cannot express.
-    background_color: "#1b2420",
-    theme_color: "#1b2420",
+    background_color: "#121211",
+    theme_color: "#121211",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

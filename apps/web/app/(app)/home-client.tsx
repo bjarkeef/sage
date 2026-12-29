@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { EmptyState, ErrorState, PageShell, buttonVariants } from "@sage/ui";
 import { getDashboard } from "../../lib/api";
-import { incomeLead, incomeMonths, nextArrivals } from "../../lib/home";
+import { incomeLead, incomeMonths, monthlyAverages, nextArrivals } from "../../lib/home";
 import { qk } from "../../lib/query/keys";
 import type { DashboardDTO } from "../../lib/types";
 import { FxStaleCallout } from "../../components/fx-stale-callout";
@@ -91,7 +91,7 @@ export function HomeClient() {
 
   const lead = incomeLead(dashboard, todayISO);
   // In the chart's own currency, or not at all.
-  const average =
+  const expected =
     lead && lead.perMonth.currency === incomeCurrency ? Number(lead.perMonth.amount) : null;
 
   const header =
@@ -129,7 +129,8 @@ export function HomeClient() {
               months={months}
               todayISO={todayISO}
               currency={incomeCurrency}
-              average={average}
+              averages={monthlyAverages(stream, months, taxRate)}
+              expected={expected}
             />
           </div>
         )}

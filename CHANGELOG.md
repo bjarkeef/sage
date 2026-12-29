@@ -14,9 +14,10 @@ release has them. Each entry is written for someone running Sage.
 The first part of Sage 2.0: a calmer interface in light and dark, and a Home page
 that answers first.
 
-- Home opens with what your portfolio should pay you a month, a day and a year,
-  then shows two years of dividends, the next payments, what the portfolio is
-  worth, and your daily income against your goal.
+- Home opens with three figures: what your portfolio should pay you a month, over
+  the next year, and a day. Then come two years of dividends with a line for how
+  your monthly average moves, the next payments, what the portfolio is worth, and
+  your daily income against your goal.
 - The menu has five places instead of twelve pages: Home, Portfolio, Income,
   Performance and Goal. Categories, allocation and news are tabs under Portfolio;
   import and corporate actions are under your account. No address has changed.

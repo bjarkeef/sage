@@ -8,65 +8,65 @@
    ───────────────────────────────────────────────────────────── */
 :root {
   /* ground and text */
-  --background: #f3f5f1;
-  --foreground: #17231d;
+  --background: #f7f6f4;
+  --foreground: #1e1d1b;
   --card: #ffffff;
-  --card-foreground: #17231d;
+  --card-foreground: #1e1d1b;
   --popover: #ffffff;
-  --popover-foreground: #17231d;
-  --muted: #eaefe8;
-  --muted-foreground: #55635b;
+  --popover-foreground: #1e1d1b;
+  --muted: #efeeeb;
+  --muted-foreground: #66645f;
 
   /* actions. `--primary` is the filled button, `--link-rule` the underline
      that marks a text link (links are ink, never coloured). */
-  --primary: #1f4638;
+  --primary: #22211f;
   --primary-foreground: #ffffff;
-  --secondary: #eaefe8;
-  --secondary-foreground: #17231d;
-  --accent: #eaefe8;
-  --accent-foreground: #17231d;
-  --destructive: #a8402f;
+  --secondary: #efeeeb;
+  --secondary-foreground: #1e1d1b;
+  --accent: #efeeeb;
+  --accent-foreground: #1e1d1b;
+  --destructive: #b5402f;
   --destructive-foreground: #ffffff;
-  --link-rule: #aab7b0;
+  --link-rule: #b7b4ad;
 
-  --border: #e3e8e1;
-  --input: #c9d3cb;
-  --ring: #23614a;
+  --border: #e8e6e2;
+  --input: #d3d0ca;
+  --ring: #1b7a53;
   --radius: 20px;
 
   /* surfaces. A card is a solid sheet on the ground: no border, no shadow. */
   --surface-card: #ffffff;
-  --surface-hover: rgba(23, 35, 29, 0.04);
-  --surface-active: #e4eae2;
-  --surface-focus: #dde5db;
+  --surface-hover: rgba(30, 29, 27, 0.04);
+  --surface-active: #e9e7e3;
+  --surface-focus: #e2e0db;
   --surface-selected: #ffffff;
-  --hairline: #e3e8e1;
-  --hairline-faint: #e8ece6;
-  --track: #e6ebe4;
+  --hairline: #e8e6e2;
+  --hairline-faint: #eeece9;
+  --track: #eae8e4;
 
   /* change figures */
-  --gain: #1b7549;
+  --gain: #17784c;
   --gain-foreground: #ffffff;
-  --loss: #a8402f;
+  --loss: #b5402f;
   --loss-foreground: #ffffff;
-  --neutral: #55635b;
+  --neutral: #66645f;
   --neutral-foreground: #ffffff;
 
   /* Dividends, by how sure they are: solid, lighter, outlined. The estimated
      fill is nearly the card itself, so it must always be drawn with its line. */
-  --certainty-paid: #23614a;
-  --certainty-confirmed: #6a9e85;
-  --certainty-estimated: #f1f7f3;
-  --certainty-estimated-line: #6a9e85;
+  --certainty-paid: #1f8259;
+  --certainty-confirmed: #5f9f80;
+  --certainty-estimated: #eaf5ef;
+  --certainty-estimated-line: #5f9f80;
 
-  --income: #23614a;
-  --income-fill: #23614a;
-  --income-muted: #6a9e85;
+  --income: #1f8259;
+  --income-fill: #1f8259;
+  --income-muted: #5f9f80;
 
   /* portfolio value and anything measured against it */
-  --chart-line: #3e5c76;
-  --chart-area: #e7edf2;
-  --chart-comparison-1: #7f8e86;
+  --chart-line: #3b6ea8;
+  --chart-area: #e8eff7;
+  --chart-comparison-1: #8b8881;
   --chart-comparison-2: #a0713a;
   --chart-marker: var(--foreground);
   --chart-marker-halo: var(--card);
@@ -86,57 +86,57 @@
 }
 
 .dark {
-  --background: #1b2420;
-  --foreground: #f1f3ec;
-  --card: #28352f;
-  --card-foreground: #f1f3ec;
-  --popover: #303d37;
-  --popover-foreground: #f1f3ec;
-  --muted: #303d37;
-  --muted-foreground: #b3beb6;
+  --background: #121211;
+  --foreground: #f4f3f0;
+  --card: #1c1c1a;
+  --card-foreground: #f4f3f0;
+  --popover: #262624;
+  --popover-foreground: #f4f3f0;
+  --muted: #262624;
+  --muted-foreground: #a9a7a1;
 
-  --primary: #e9efe8;
-  --primary-foreground: #1b2420;
-  --secondary: #3b4a43;
-  --secondary-foreground: #f1f3ec;
-  --accent: #303d37;
-  --accent-foreground: #f1f3ec;
-  --destructive: #f0a090;
-  --destructive-foreground: #1b2420;
-  --link-rule: #62766b;
+  --primary: #f4f3f0;
+  --primary-foreground: #161615;
+  --secondary: #2e2e2b;
+  --secondary-foreground: #f4f3f0;
+  --accent: #262624;
+  --accent-foreground: #f4f3f0;
+  --destructive: #f2907d;
+  --destructive-foreground: #161615;
+  --link-rule: #5c5b56;
 
-  --border: #3b4a43;
-  --input: #53655c;
-  --ring: #a8d5ba;
+  --border: #2d2d2a;
+  --input: #45443f;
+  --ring: #4fbd8b;
 
-  --surface-card: #28352f;
-  --surface-hover: rgba(241, 243, 236, 0.05);
-  --surface-active: #35433c;
-  --surface-focus: #3e4d46;
-  --surface-selected: #4a5c54;
-  --hairline: #3b4a43;
-  --hairline-faint: #35433c;
-  --track: #3e4d46;
+  --surface-card: #1c1c1a;
+  --surface-hover: rgba(244, 243, 240, 0.05);
+  --surface-active: #2a2a27;
+  --surface-focus: #33332f;
+  --surface-selected: #3a3a36;
+  --hairline: #2d2d2a;
+  --hairline-faint: #272725;
+  --track: #30302d;
 
-  --gain: #8fd3a8;
-  --gain-foreground: #1b2420;
-  --loss: #f0a090;
-  --loss-foreground: #1b2420;
-  --neutral: #b3beb6;
-  --neutral-foreground: #1b2420;
+  --gain: #5cc896;
+  --gain-foreground: #161615;
+  --loss: #f2907d;
+  --loss-foreground: #161615;
+  --neutral: #a9a7a1;
+  --neutral-foreground: #161615;
 
-  --certainty-paid: #a8d5ba;
-  --certainty-confirmed: #5f937b;
-  --certainty-estimated: #2f4038;
-  --certainty-estimated-line: #7ba892;
+  --certainty-paid: #45b583;
+  --certainty-confirmed: #2f7a5a;
+  --certainty-estimated: #1d2b24;
+  --certainty-estimated-line: #40866a;
 
-  --income: #a8d5ba;
-  --income-fill: #a8d5ba;
-  --income-muted: #7ba892;
+  --income: #45b583;
+  --income-fill: #45b583;
+  --income-muted: #40866a;
 
-  --chart-line: #a9c0d6;
-  --chart-area: #2f3d46;
-  --chart-comparison-1: #8a9d92;
+  --chart-line: #82b1e4;
+  --chart-area: #1f2a37;
+  --chart-comparison-1: #8b8982;
   --chart-comparison-2: #d9ab6e;
 
   --seg-1: #6197d3;

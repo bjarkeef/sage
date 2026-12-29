@@ -1,8 +1,7 @@
 # Sage design system
 
-Sage 2.0 reads like a letter about your money, not a terminal. Every page opens
-with a sentence that holds the answer, and the charts and lists under it are the
-evidence. Light and dark are equals; a new visitor gets whichever their device
+Sage 2.0 answers at a glance. Every page opens with the answer, as a figure or a
+short sentence, and the charts and lists under it are the evidence. Light and dark are equals; a new visitor gets whichever their device
 asks for.
 
 Live values are in `src/styles/tokens.css` and `src/styles/globals.css`. This
@@ -10,8 +9,9 @@ file says what they are for.
 
 ## 1. The rules that matter most
 
-1. **Open with the answer.** Home says "Your portfolio should pay you about €159
-   a month." Card titles do the same where they can: "€128 arrives in January",
+1. **Open with the answer.** One answer can be a sentence. Several figures stand
+   apart, each under its own name, as at the top of Home: nobody should have to
+   read a figure out of a paragraph. Card titles do the same where they can: "€128 arrives in January",
    not "Upcoming payments". If a title could sit on anyone's page, look for the
    figure it should have held.
 2. **One page, one question.** Lead with one figure. Before adding another, name
@@ -33,6 +33,7 @@ Two families. There is no monospace and there are no capitals.
 | The sentence a page opens  | `lead-sentence`                       | Newsreader 400, 34 to 54px. One per page, and it is the `h1`  |
 | Page title                 | `PageHeader`                          | Newsreader 400, 36px (`text-title`)                           |
 | Card and section title     | `CardTitle`, `SectionHeader`          | Newsreader 500, 24px (`text-heading`)                         |
+| The first figure on Home   | `lead-num`                            | Newsreader 400, 56 to 76px. One per page                      |
 | Large figure               | `hero-num`, `stat-num` through `Stat` | Newsreader, 44px and 30px                                     |
 | The line under a sentence  | `text-lead`                           | Hanken Grotesk, 18px                                          |
 | Body                       | `text-base`                           | 16px                                                          |
@@ -47,10 +48,14 @@ Two families. There is no monospace and there are no capitals.
 
 ## 3. Colour
 
+The ground is neutral in both themes: warm off-white, and near-black for dark. It
+is never tinted green, because green is a meaning. In dark, a card is one step
+lighter than the ground, and what floats is one step lighter again.
+
 | Token                            | Means                                                                   |
 | -------------------------------- | ----------------------------------------------------------------------- |
 | `--income`, `--certainty-*`      | **Green is dividends.** Nothing else in the app is this green           |
-| `--chart-line`, `--chart-area`   | **Slate blue is what the portfolio is worth**                           |
+| `--chart-line`, `--chart-area`   | **Blue is what the portfolio is worth**                                 |
 | `--gain`, `--loss`               | Small change figures only. Never a large figure, an area or a status    |
 | `--primary`                      | The filled button and a switch that is on                               |
 | `--seg-1` to `--seg-7`, seg-rest | Categories, in fixed order. A colour follows its category, not its rank |

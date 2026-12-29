@@ -4,6 +4,7 @@ import {
   biggestMonth,
   incomeLead,
   incomeMonths,
+  monthlyAverages,
   nextArrivals,
   nextMoney,
   type IncomeMonth,
@@ -193,5 +194,35 @@ describe("nextMoney", () => {
     expect(nextMoney(categories([["Funds", 20, null]]), undefined)).toBeNull();
     expect(nextMoney(categories([["Funds", 29.6, 30]]), undefined)).toBeNull();
     expect(nextMoney(undefined, undefined)).toBeNull();
+  });
+});
+
+describe("monthlyAverages", () => {
+  const averages = (stream: IncomeStreamPointDTO[], tax: number | null = null) => {
+    const months = incomeMonths(stream, TODAY, tax);
+    const values = monthlyAverages(stream, months, tax);
+    return new Map(months.map((m, i) => [m.month, values[i]]));
+  };
+
+  it("counts the twelve months ending there, including those before the chart", () => {
+    const result = averages([
+      point("2025-01-10", "600", "paid"), // out of every window shown
+      point("2025-03-10", "120", "paid"), // in January's and February's
+      point("2026-03-10", "240", "paid"),
+    ]);
+    expect(result.get("2026-02")).toBe(10);
+    expect(result.get("2026-03")).toBe(20);
+    expect(result.get("2027-02")).toBe(20);
+    expect(result.get("2027-03")).toBe(0);
+  });
+
+  it("averages a young book over the months it has, after tax", () => {
+    const result = averages(
+      [point("2026-10-10", "100", "paid"), point("2026-12-10", "20", "paid")],
+      25,
+    );
+    expect(result.get("2026-09")).toBeNull();
+    expect(result.get("2026-10")).toBe(75);
+    expect(result.get("2026-12")).toBe(30);
   });
 });

@@ -148,8 +148,8 @@ export function HomePageSkeleton() {
   return (
     <div data-skeleton-shape="home" role="status" aria-label="Loading home">
       <div className="pb-9 pt-1 md:pt-3">
-        <Skeleton className="h-[clamp(75px,8.8vw,119px)] w-[min(780px,95%)]" />
-        <Skeleton className="mt-4 h-7 w-[min(520px,80%)]" />
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="mt-6 h-[126px] w-full" />
       </div>
       <div className="grid gap-6 lg:grid-cols-12">
         <Skeleton className="h-[440px] rounded-card lg:col-span-12" />

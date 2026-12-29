@@ -98,19 +98,23 @@ beforeEach(() => {
 });
 
 describe("Home", () => {
-  it("opens with the income a month, then the day and the year", async () => {
+  it("opens with the income a month, a year and a day as separate figures", async () => {
     renderHome();
     expect(
-      await screen.findByRole("heading", { level: 1, name: /pay you about €304 a month/ }),
+      await screen.findByRole("heading", { level: 1, name: "Your dividends before tax" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/That is €10 a day, or €3,650 over the next 12/)).toHaveTextContent(
-      /before tax, up 10% on the last 12/,
-    );
+    const figure = (name: string) => screen.getByText(name).parentElement!;
+    expect(figure("Average a month")).toHaveTextContent("€304");
+    expect(figure("Next 12 months")).toHaveTextContent("€3,650Up 10% on the last 12");
+    expect(figure("A day")).toHaveTextContent("€10");
+    expect(await within(figure("A day")).findByText("Your goal is €20.00")).toBeInTheDocument();
   });
 
-  it("names the average the chart draws", async () => {
+  it("says where the average line stands and where it ends", async () => {
     renderHome();
-    expect(await screen.findByText(/Average ahead €304/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Your average is/)).toHaveTextContent(
+      /Your average is €\d+ a month now, and should/,
+    );
   });
 
   it("sets daily income against the goal", async () => {
@@ -195,7 +199,7 @@ describe("Home", () => {
     vi.mocked(api.getDashboard).mockResolvedValue(dashboard());
     renderWithClient(<HomeClient />, makeTestQueryClient());
     fireEvent.click(await screen.findByRole("button", { name: /retry|try again/i }));
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/€304 a month/);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Your dividends");
   });
 
   it("asks for a longer history only when the range is changed", async () => {
