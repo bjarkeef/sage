@@ -138,9 +138,10 @@ export class CachingMarketDataProvider implements IMarketDataProvider {
     );
   }
 
-  /** Drop every cached window for one symbol. The key carries the window, so
+  /** Drop every cached window for one symbol, for when new bars reach the store
+   *  behind this cache. The key carries the window, so
    *  `this.history.delete(symbol)` would be a silent no-op — it has to scan. */
-  private dropHistory(symbol: string): void {
+  dropHistory(symbol: string): void {
     const prefix = `${symbol}|`;
     for (const key of this.history.keys()) {
       if (key.startsWith(prefix)) this.history.delete(key);
