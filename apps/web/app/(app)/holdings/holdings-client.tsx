@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { PageShell, SectionHeader, buttonVariants } from "@sage/ui";
+import { PageHeader, PageShell, SectionHeader, buttonVariants } from "@sage/ui";
 import { getPortfolio } from "../../../lib/api";
 import { qk } from "../../../lib/query/keys";
 import { HoldingsList } from "../../../components/holdings-list";
 import { TransactionDialog } from "../../../components/transaction-dialog";
 import { TransactionsList } from "../../../components/transactions-list";
-import { AppPageHeader } from "../../../components/app-page-header";
 
 export function HoldingsClient() {
   const { data: portfolio } = useQuery({
@@ -20,7 +19,7 @@ export function HoldingsClient() {
 
   return (
     <PageShell>
-      <AppPageHeader
+      <PageHeader
         title="Holdings"
         description="All positions across your portfolio."
         actions={

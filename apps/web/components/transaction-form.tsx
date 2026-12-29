@@ -183,7 +183,7 @@ export function TransactionForm({
         </Field>
       ) : (
         <div className="flex items-center gap-3">
-          <span className="font-mono text-sm font-medium">{instrument?.symbol}</span>
+          <span className="text-sm font-medium">{instrument?.symbol}</span>
           <span className="truncate text-xs text-muted-foreground">{instrument?.name}</span>
         </div>
       )}

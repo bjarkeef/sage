@@ -87,7 +87,7 @@ export function WhatItIsSection({
                 href={profile.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary hover:underline"
+                className="text-link"
               >
                 {profile.website.replace(/^https?:\/\/(www\.)?/, "")}
               </a>

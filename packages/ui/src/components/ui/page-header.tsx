@@ -24,8 +24,8 @@ export function PageHeader({ title, description, actions, className }: PageHeade
     // the actions out, and the actions themselves wrap rather than refusing to.
     <div className={cn("mb-8 flex flex-wrap items-start justify-between gap-4", className)}>
       <div className="min-w-0">
-        <h1 className="font-display text-title font-semibold tracking-[-0.03em]">{title}</h1>
-        {description && <div className="mt-1 text-sm text-muted-foreground">{description}</div>}
+        <h1 className="font-display text-title font-normal tracking-[-0.015em]">{title}</h1>
+        {description && <div className="mt-2 text-base text-muted-foreground">{description}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-3 sm:shrink-0">{actions}</div>}
     </div>

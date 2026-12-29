@@ -15,6 +15,8 @@ import {
   SegmentedControl,
   Stat,
   StatStrip,
+  cn,
+  fieldClass,
 } from "@sage/ui";
 import {
   previewSnowballImport,
@@ -234,7 +236,7 @@ export default function ImportPage() {
   }
 
   return (
-    <PageShell className="py-10">
+    <PageShell className="pb-10">
       {/* Sentence case, like every other page title in the app. */}
       <PageHeader
         title="Import portfolio"
@@ -264,7 +266,7 @@ export default function ImportPage() {
             <span className="text-sm font-medium">
               {loading ? "Processing..." : "Drop CSV file here or click to browse"}
             </span>
-            <span className="mt-1 text-xs text-muted-foreground">
+            <span className="mt-1 text-center text-xs text-muted-foreground">
               {format === "snowball"
                 ? "Snowball Analytics export (.csv)"
                 : "Any CSV with trade rows — you will map columns next"}
@@ -308,7 +310,7 @@ export default function ImportPage() {
                   {f.note && <span className="block text-xs opacity-70">{f.note}</span>}
                 </span>
                 <select
-                  className="rounded-control border border-hairline bg-surface-active px-3 py-2 text-sm"
+                  className={fieldClass}
                   value={String(mapping[f.key] ?? "")}
                   onChange={(e) => {
                     const v = e.target.value || null;
@@ -330,7 +332,7 @@ export default function ImportPage() {
             <label className="grid grid-cols-[160px_1fr] items-center gap-3 text-sm">
               <span className="text-muted-foreground">Date format</span>
               <select
-                className="rounded-control border border-hairline bg-surface-active px-3 py-2 text-sm"
+                className={fieldClass}
                 value={mapping.dateFormat ?? "auto"}
                 onChange={(e) =>
                   setMapping((m) => ({
@@ -405,7 +407,7 @@ export default function ImportPage() {
                       </span>
                       <select
                         aria-label={`Type for ${v.value}`}
-                        className="rounded-control border border-hairline bg-surface-active px-3 py-1.5 text-sm"
+                        className={cn(fieldClass, "w-auto")}
                         value={override ?? ""}
                         onChange={(e) =>
                           setTypeAlias(
@@ -437,7 +439,7 @@ export default function ImportPage() {
                   <thead className="border-b border-hairline">
                     <tr>
                       {inspect.headers.map((h) => (
-                        <th key={h} className="label-caps py-1 pr-2 text-muted-foreground">
+                        <th key={h} className="label-quiet py-1 pr-2 text-muted-foreground">
                           {h}
                         </th>
                       ))}
@@ -479,8 +481,8 @@ export default function ImportPage() {
             <Callout>
               This is a Snowball Analytics export, so Sage read it with the Snowball importer
               instead of asking you to map columns. That keeps the exchange on each ticker —{" "}
-              <span className="font-mono">KOBANK.CO</span> rather than a second, empty{" "}
-              <span className="font-mono">KOBANK</span> — and reads dividend amounts the way
+              <span className="font-medium">KOBANK.CO</span> rather than a second, empty{" "}
+              <span className="font-medium">KOBANK</span> — and reads dividend amounts the way
               Snowball writes them.
             </Callout>
           )}
@@ -514,9 +516,9 @@ export default function ImportPage() {
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-hairline">
                     <tr>
-                      <th className="label-caps py-1.5 pr-3 text-muted-foreground">Symbol</th>
-                      <th className="label-caps py-1.5 pr-3 text-muted-foreground">Event</th>
-                      <th className="label-caps py-1.5 text-muted-foreground">Reason</th>
+                      <th className="label-quiet py-1.5 pr-3 text-muted-foreground">Symbol</th>
+                      <th className="label-quiet py-1.5 pr-3 text-muted-foreground">Event</th>
+                      <th className="label-quiet py-1.5 text-muted-foreground">Reason</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-hairline-faint">
@@ -634,12 +636,12 @@ function TransactionTable({ rows }: { rows: ImportTransactionDTO[] }) {
       <table className="w-full text-left text-xs">
         <thead className="border-b border-hairline">
           <tr>
-            <th className="label-caps py-1.5 pr-3 text-muted-foreground">Date</th>
-            <th className="label-caps py-1.5 pr-3 text-muted-foreground">Symbol</th>
-            <th className="label-caps py-1.5 pr-3 text-muted-foreground">Type</th>
-            <th className="label-caps py-1.5 pr-3 text-right text-muted-foreground">Qty</th>
-            <th className="label-caps py-1.5 pr-3 text-right text-muted-foreground">Price</th>
-            <th className="label-caps py-1.5 text-right text-muted-foreground">Fee</th>
+            <th className="label-quiet py-1.5 pr-3 text-muted-foreground">Date</th>
+            <th className="label-quiet py-1.5 pr-3 text-muted-foreground">Symbol</th>
+            <th className="label-quiet py-1.5 pr-3 text-muted-foreground">Type</th>
+            <th className="label-quiet py-1.5 pr-3 text-right text-muted-foreground">Qty</th>
+            <th className="label-quiet py-1.5 pr-3 text-right text-muted-foreground">Price</th>
+            <th className="label-quiet py-1.5 text-right text-muted-foreground">Fee</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-hairline-faint">

@@ -28,10 +28,10 @@ export function AuthShell({
         <div className="mb-7 flex flex-col items-center gap-4 text-center">
           <span className="flex items-center gap-2">
             <SageMark size={22} color="var(--foreground)" accent="var(--primary)" />
-            <span className="font-display text-base font-medium tracking-[-0.02em]">Sage</span>
+            <span className="text-lg font-semibold">Sage</span>
           </span>
           <span>
-            <h1 className="font-display text-2xl font-medium tracking-[-0.02em]">{title}</h1>
+            <h1 className="font-display text-title font-normal tracking-[-0.015em]">{title}</h1>
             {subtitle && <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>}
           </span>
         </div>

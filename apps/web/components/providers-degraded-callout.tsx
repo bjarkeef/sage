@@ -69,7 +69,7 @@ export function ProvidersDegradedCallout() {
   if (fetching) {
     const n = providers.pricesMissing;
     return (
-      <Callout tone="info" className="mb-4">
+      <Callout tone="info" className="mb-8">
         {`Fetching prices for ${n} ${n === 1 ? "holding" : "holdings"}.`}
       </Callout>
     );
@@ -82,7 +82,7 @@ export function ProvidersDegradedCallout() {
     : `Prices last updated ${formatSecondsAgo(providers.pricesAgeSeconds)}`;
 
   return (
-    <Callout tone="info" className="mb-4">
+    <Callout tone="info" className="mb-8">
       {causes ? `${lead} — ${causes}. See Settings → System.` : `${lead}. See Settings → System.`}
     </Callout>
   );

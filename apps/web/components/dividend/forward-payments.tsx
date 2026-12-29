@@ -22,7 +22,13 @@ import { sumIncome } from "../../lib/dividend-year";
 import { formatMoney } from "../../lib/format";
 import { corners } from "./income-timeline";
 import { AXIS_TICK, CURSOR_FILL, GRID_STROKE } from "../charts/chart-theme";
-import { CERTAINTY_FILL as FILL, CertaintyBarsLegend, type Cert } from "../charts/certainty-bars";
+import {
+  CERTAINTY_FILL as FILL,
+  CERTAINTY_LINE,
+  CERTAINTY_STYLE,
+  CertaintyBarsLegend,
+  type Cert,
+} from "../charts/certainty-bars";
 
 /** Strongest certainty wins when a holding pays more than once in a month. */
 const CERT_RANK: Record<Cert, number> = { paid: 0, confirmed: 1, estimated: 2 };
@@ -327,7 +333,7 @@ export function ForwardTooltip({
     : (
         [
           ["paid", "Paid", datum.paid],
-          ["confirmed", "Confirmed", datum.confirmed],
+          ["confirmed", "Declared", datum.confirmed],
           ["estimated", "Estimated", datum.estimated],
         ] as const
       ).filter(([, , v]) => v > 0);
@@ -338,8 +344,8 @@ export function ForwardTooltip({
   return (
     <div className="min-w-[11rem] max-w-[16rem] rounded-control border border-border bg-popover/95 px-3 py-2 shadow-lg backdrop-blur-sm">
       <div className="mb-1.5 flex items-center justify-between gap-4">
-        <span className="label-caps text-muted-foreground">{monthFull(month)}</span>
-        <span className="font-mono text-xs tabular-nums text-foreground">
+        <span className="label-quiet text-muted-foreground">{monthFull(month)}</span>
+        <span className="text-xs tabular-nums text-foreground">
           {datum.mixedCurrency ? "—" : fmt(datum.total)}
         </span>
       </div>
@@ -347,9 +353,9 @@ export function ForwardTooltip({
         <div className="flex flex-col gap-0.5 border-b border-border pb-1.5">
           {certRows.map(([key, name, value]) => (
             <div key={key} className="flex items-center gap-2 text-xs">
-              <span className="h-2 w-2 flex-none rounded-full" style={{ background: FILL[key] }} />
+              <span className="h-2 w-2 flex-none rounded-full" style={CERTAINTY_STYLE[key]} />
               <span className="text-muted-foreground">{name}</span>
-              <span className="ml-auto font-mono tabular-nums text-foreground">{fmt(value)}</span>
+              <span className="ml-auto tabular-nums text-foreground">{fmt(value)}</span>
             </div>
           ))}
         </div>
@@ -357,14 +363,9 @@ export function ForwardTooltip({
       <div className="mt-1.5 flex flex-col gap-0.5">
         {shown.map((h) => (
           <div key={`${h.symbol}|${h.currency}`} className="flex items-center gap-2 text-xs">
-            <span
-              className="h-1.5 w-1.5 flex-none rounded-full"
-              style={{ background: FILL[h.cert] }}
-            />
-            <span className="truncate font-mono text-xs text-foreground">{h.symbol}</span>
-            <span className="ml-auto font-mono tabular-nums text-muted-foreground">
-              {fmtRow(h)}
-            </span>
+            <span className="h-1.5 w-1.5 flex-none rounded-full" style={CERTAINTY_STYLE[h.cert]} />
+            <span className="truncate tabular-nums text-xs text-foreground">{h.symbol}</span>
+            <span className="ml-auto tabular-nums text-muted-foreground">{fmtRow(h)}</span>
           </div>
         ))}
         {hidden > 0 && <div className="pl-3.5 text-xs text-muted-foreground">+{hidden} more</div>}
@@ -439,7 +440,8 @@ export function ForwardPayments({
                   tickFormatter={(month: string) =>
                     monthTick(month, byMonth.get(month)?.dateEstimated ?? false)
                   }
-                  interval={0}
+                  interval="preserveStartEnd"
+                  minTickGap={6}
                   dy={4}
                 />
                 <YAxis
@@ -448,21 +450,15 @@ export function ForwardPayments({
                   axisLine={false}
                   tickLine={false}
                   tick={AXIS_TICK}
-                  width={36}
+                  width={44}
                   tickFormatter={(v: number) => Math.round(v).toLocaleString()}
                 />
                 {avg != null && avg > 0 && (
                   <ReferenceLine
                     y={avg}
-                    stroke={FILL.estimated}
+                    stroke="var(--chart-comparison-1)"
                     strokeDasharray="4 4"
                     strokeOpacity={0.5}
-                    label={{
-                      value: "avg",
-                      position: "insideTopLeft",
-                      fill: FILL.estimated,
-                      fontSize: 10,
-                    }}
                   />
                 )}
                 <Tooltip
@@ -506,7 +502,7 @@ export function ForwardPayments({
                 </Bar>
                 <Bar
                   dataKey="confirmed"
-                  name="Confirmed"
+                  name="Declared"
                   stackId="a"
                   fill={FILL.confirmed}
                   maxBarSize={30}
@@ -528,6 +524,8 @@ export function ForwardPayments({
                   {chartData.map((d) => (
                     <Cell
                       key={d.month}
+                      stroke={d.estimated > 0 ? CERTAINTY_LINE : "none"}
+                      strokeWidth={1.5}
                       {...corners(capSegment(d) === "estimated" ? [4, 4, 0, 0] : [0, 0, 0, 0])}
                     />
                   ))}

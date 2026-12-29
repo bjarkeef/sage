@@ -43,7 +43,7 @@ export function AssetHeader({
         <CompanyLogo website={profile.website} symbol={profile.symbol} size={48} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-title font-semibold tracking-[-0.03em]">
+            <h1 className="font-display text-title font-normal tracking-[-0.015em]">
               {profile.symbol}
               {basisMismatch && (
                 <BasisMismatchMark symbol={profile.symbol} finding={basisMismatch} />
@@ -70,7 +70,7 @@ export function AssetHeader({
         </div>
       </div>
       {shown && (
-        <div className="text-right">
+        <div className="sm:text-right">
           <div className="hero-num">{formatMoney(shown)}</div>
           {readout && <ChartReadoutLine readout={readout} />}
           {/* Hidden while scrubbing (the quote's date is not true of a hovered

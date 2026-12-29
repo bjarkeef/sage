@@ -42,14 +42,16 @@ class StubProvider implements IMarketDataProvider {
   barGate: Promise<void> | null = null;
   quoteCalls = 0;
   barCalls = 0;
+  barFroms: Date[] = [];
 
   getQuote(symbol: string): Promise<Quote> {
     this.quoteCalls += 1;
     if (this.quote instanceof Error) return Promise.reject(this.quote);
     return Promise.resolve({ ...this.quote, symbol });
   }
-  async getHistoricalPrices(): Promise<PriceBar[]> {
+  async getHistoricalPrices(_symbol?: string, from?: Date): Promise<PriceBar[]> {
     this.barCalls += 1;
+    if (from) this.barFroms.push(from);
     if (this.barGate) await this.barGate;
     if (this.bars instanceof Error) throw this.bars;
     return this.bars;
@@ -409,12 +411,53 @@ describeDb("PersistedPriceProvider", () => {
     release();
     await drainPriceRefreshesForTests();
 
-    // B6 was skipped for budget, not attempted. If the budget check and the
-    // attempt-recording were reversed, B6 would have been marked attempted
-    // anyway and this request would be silently throttled for BAR_TTL_MS.
-    await provider.getHistoricalPrices("B6", dayOffset(-5), dayOffset(0));
+    // The other three waited their turn. Nobody had to load the page again.
+    expect(upstream.barCalls).toBe(8);
+  });
+
+  it("queues a symbol once, however many windows ask for it", async () => {
+    let release!: () => void;
+    upstream.barGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const staleFetch = new Date(NOW - 3 * 86_400_000);
+    for (const s of ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"]) {
+      await store.writeBars(s, [bar(dayOffset(-1), "1")], staleFetch);
+      await provider.getHistoricalPrices(s, dayOffset(-5), dayOffset(0));
+    }
+    await provider.getHistoricalPrices("Q6", dayOffset(-30), dayOffset(0));
+    await provider.getHistoricalPrices("Q6", dayOffset(-5), dayOffset(0));
+
+    release();
     await drainPriceRefreshesForTests();
     expect(upstream.barCalls).toBe(6);
+    expect(upstream.barFroms.at(-1)).toEqual(dayOffset(-30));
+  });
+
+  it("refreshes from the newest stored bar when the window starts after it", async () => {
+    await store.writeBars("HOLE", [bar(dayOffset(-90), "1")], new Date(NOW - 90 * 86_400_000));
+    await provider.getHistoricalPrices("HOLE", dayOffset(-30), dayOffset(0));
+    await drainPriceRefreshesForTests();
+    expect(upstream.barFroms[0]!.toISOString().slice(0, 10)).toBe(
+      dayOffset(-90).toISOString().slice(0, 10),
+    );
+  });
+
+  it("lets the cache in front go once new bars are stored", async () => {
+    const caching: CachingMarketDataProvider = new CachingMarketDataProvider(
+      new PersistedPriceProvider(
+        store,
+        upstream,
+        () => NOW,
+        (s) => caching.dropHistory(s),
+      ),
+    );
+    await store.writeBars("FRESHEN", [bar(dayOffset(-9), "1")], new Date(NOW - 9 * 86_400_000));
+    upstream.bars = [bar(dayOffset(-1), "2")];
+    const read = () => caching.getHistoricalPrices("FRESHEN", dayOffset(-10), dayOffset(0));
+    await read();
+    await drainPriceRefreshesForTests();
+    expect((await read()).at(-1)!.close.amount.toString()).toBe("2");
   });
 
   it("blocks on upstream when stored history starts after requireFrom", async () => {

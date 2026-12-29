@@ -4,11 +4,11 @@ import { cn } from "../../lib/utils";
 const sizeClass = {
   hero: "hero-num",
   md: "stat-num",
-  sm: "font-display text-xl font-light tracking-[-0.01em] tabular-nums",
+  sm: "font-display text-heading font-medium leading-snug tracking-[-0.01em]",
 } as const;
 
 export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Usually a caps word. A node is allowed so a figure can carry the swatch of
+  /** Usually a word or two. A node is allowed so a figure can carry the swatch of
    *  the series it belongs to — a legend entry and its value are one thing, and
    *  splitting them into a chart legend plus a separate stat makes the reader
    *  match them up by colour across a gap. */
@@ -22,8 +22,8 @@ export interface StatProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Stat({ label, value, context, size = "md", className, ...props }: StatProps) {
   return (
     <div className={cn("min-w-0", className)} {...props}>
-      <div className="label-caps text-muted-foreground">{label}</div>
-      <div className={cn("mt-1.5", sizeClass[size])}>{value}</div>
+      <div className="label-quiet text-muted-foreground">{label}</div>
+      <div className={cn("mt-0.5", sizeClass[size])}>{value}</div>
       {context != null && <div className="mt-1 text-xs text-muted-foreground">{context}</div>}
     </div>
   );

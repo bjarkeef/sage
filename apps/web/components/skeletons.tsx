@@ -79,65 +79,6 @@ export function CalendarSkeleton() {
   );
 }
 
-/** Mirrors the ambient PortfolioChart block (range control row + 200px chart +
- *  legend row) so the lazy-chunk fallback, first-load, and the route skeleton
- *  all reserve the same height the loaded chart occupies — no layout shift. */
-export function AmbientChartSkeleton() {
-  return (
-    <div role="status" aria-label="Loading chart" className="space-y-4">
-      <div className="flex justify-end">
-        <Skeleton className="h-8 w-60 rounded-full" />
-      </div>
-      <Skeleton className="h-50 w-full rounded-card" />
-      <div className="flex gap-2">
-        <Skeleton className="h-7 w-20 rounded-full" />
-        <Skeleton className="h-7 w-24 rounded-full" />
-        <Skeleton className="h-7 w-28 rounded-full" />
-      </div>
-    </div>
-  );
-}
-
-/**
- * The overview's own shape: eyebrow, figure, the line under it, a full-bleed
- * plot and the three-figure ledger.
- *
- * Every measurement here is the real one — `horizon-num`'s clamp resolves to a
- * 108px line at desktop width, the plot is `h-65`, the ledger's rows are what
- * `Stat` at `size="md"` occupies — because a skeleton whose proportions are
- * approximate is a layout shift with extra steps.
- */
-export function HorizonSkeleton() {
-  return (
-    <div role="status" aria-label="Loading portfolio" className="space-y-4">
-      <div className="flex flex-col gap-5">
-        {/* `horizon-num`'s own clamp times its 0.94 line-height — the figure
-            measures 102px at 1440, not the 108px the clamp alone suggests. */}
-        <Skeleton className="h-[calc(clamp(48px,8vw,108px)*0.94)] w-[min(560px,80%)]" />
-        {/* text-lg/relaxed: 18px x 1.625. */}
-        <Skeleton className="h-[29px] w-[min(420px,70%)]" />
-      </div>
-      {/* Out through the column's gutters, exactly as the plot is — and rounded
-          like every other placeholder on the page, because a square-cornered
-          slab among rounded ones reads as the one thing that failed to load. */}
-      <Skeleton className="-mx-4 h-65 w-auto rounded-card sm:-mx-8" />
-      <div className="grid grid-flow-row gap-6 pt-1 sm:grid-flow-col sm:auto-cols-fr sm:gap-0">
-        {[0, 1, 2].map((i) => (
-          // 85px + the strip's own pt-1 is the 89px a `size="md"` Stat with a
-          // context line actually occupies. Measured, not estimated: the drift
-          // between guessed proportions and real ones was 12px, which is a
-          // visible jump on the one path this component exists to smooth.
-          <div key={i} className="space-y-2 sm:min-h-[85px] sm:px-6 sm:first:pl-0">
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-8 w-36" />
-            <Skeleton className="h-4 w-28" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Mirrors the overview hero layout so loading causes no layout shift. */
 export function HeroSkeleton() {
   return (
@@ -201,38 +142,20 @@ export function StatStripSkeleton() {
 // twelve-column grid — three shapes for one navigation).
 // ---------------------------------------------------------------------------
 
-/** `/` — greeting header, value hero, ambient chart, then the 2x2 card grid
- *  (Performance/Income/Portfolio/Upcoming). No in-page loading branch exists
- *  for this route (OverviewClient returns `null` while its prefetched query
- *  hydrates, which resolves before first paint), so only `loading.tsx`
- *  renders this. */
-export function OverviewPageSkeleton() {
+/** `/`: the lead sentence, the monthly chart, then two rows of two cards.
+ *  Shared by `loading.tsx` and `HomeClient`. */
+export function HomePageSkeleton() {
   return (
-    <div data-skeleton-shape="overview">
-      {/* One eyebrow and the two quiet controls — the greeting is no longer up
-          here, so neither is its placeholder. */}
-      {/* 26px, not the eyebrow's 16: the currency picker is the tallest thing
-          in this row and it is what sets the header's height. Measured. */}
-      <header className="mb-12 flex items-center justify-between pt-6 sm:mb-16 sm:pt-12">
-        <Skeleton className="h-[26px] w-48" />
-        <Skeleton className="h-[26px] w-32" />
-      </header>
-
-      <section className="mb-14 sm:mb-20">
-        <HorizonSkeleton />
-        {/* The goal band's own reserved height, so the shape below it does not
-            move when the goal query lands. */}
-        <div className="mt-5 space-y-3 border-t border-hairline-faint pt-5">
-          <Skeleton className="h-5 w-[min(440px,70%)]" />
-          <Skeleton className="h-[3px] w-full rounded-full" />
-        </div>
-      </section>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        <Skeleton className="h-40 rounded-card" />
-        <Skeleton className="h-40 rounded-card" />
-        <Skeleton className="h-40 rounded-card" />
-        <Skeleton className="h-40 rounded-card" />
+    <div data-skeleton-shape="home" role="status" aria-label="Loading home">
+      <div className="pb-9 pt-1 md:pt-3">
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="mt-6 h-[126px] w-full" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <Skeleton className="h-[440px] rounded-card lg:col-span-12" />
+        <Skeleton className="h-[460px] rounded-card lg:col-span-5" />
+        <Skeleton className="h-[460px] rounded-card lg:col-span-7" />
+        <Skeleton className="h-[190px] rounded-card lg:col-span-12" />
       </div>
     </div>
   );

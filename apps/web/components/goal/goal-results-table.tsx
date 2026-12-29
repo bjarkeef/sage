@@ -36,11 +36,11 @@ export function GoalResultsTable({
   // numbers in the app. A seven-figure "DKK 2,000,000.00" needed 125px in a
   // 120px column and rendered clipped. No pixel guess survives a long currency
   // code, a bigger book or a JPY ledger — sizing to the content does. The
-  // label column stays `1fr` and the wrapper is already `overflow-x-auto`, so
+  // columns then share what is left, and the wrapper is already `overflow-x-auto`, so
   // an extreme value scrolls rather than clipping.
   const columns = alternative
-    ? "minmax(0,1fr) max-content max-content max-content"
-    : "minmax(0,1fr) max-content max-content";
+    ? "minmax(4rem,1fr) minmax(max-content,1fr) minmax(max-content,1fr) minmax(max-content,1fr)"
+    : "minmax(4rem,1fr) minmax(max-content,1fr) minmax(max-content,1fr)";
 
   return (
     <div>

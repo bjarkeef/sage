@@ -19,9 +19,9 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={() => void handleSignOut()}
-      className="flex w-full items-center gap-2 rounded-control px-1.5 py-1.5 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
+      className="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-left text-sm transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
+      <LogOut className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
       Sign out
     </button>
   );

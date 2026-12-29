@@ -107,7 +107,7 @@ describe("DividendCalendarGrid", () => {
     expect(screen.getByText(/~\$2\.71/)).toBeInTheDocument();
   });
 
-  it("encodes status as ink density: filled paid, outlined announced, dashed projected", () => {
+  it("encodes status as ink density: filled paid, filled lighter when declared, outlined when estimated", () => {
     render(
       <DividendCalendarGrid
         retroactive={[paid]}
@@ -120,8 +120,8 @@ describe("DividendCalendarGrid", () => {
     const annChip = screen.getByText("ORCHRD").closest("[data-status]")!;
     const projChip = screen.getByText("HIVAR").closest("[data-status]")!;
     expect(paidChip.className).toContain("bg-certainty-paid");
-    expect(annChip.className).toContain("border-certainty-confirmed-border");
-    expect(projChip.className).toContain("border-dashed");
+    expect(annChip.className).toContain("border-certainty-confirmed");
+    expect(projChip.className).toContain("border-certainty-estimated-line");
     expect(projChip.className).toContain("opacity-6"); // low-confidence modifier (opacity-65)
   });
 
@@ -172,11 +172,9 @@ describe("DividendCalendarGrid", () => {
     );
     await user.click(screen.getByRole("button", { name: /ORCHRD/ }));
     // status line
-    expect(
-      screen.getByText("Confirmed", { selector: "[data-popover-status]" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Declared", { selector: "[data-popover-status]" })).toBeInTheDocument();
     // date chain — all four stops labeled
-    expect(screen.getByText("Declared")).toBeInTheDocument();
+    expect(screen.getByText("Declared", { selector: "[data-chain-label]" })).toBeInTheDocument();
     expect(screen.getByText("Ex-div")).toBeInTheDocument();
     expect(screen.getByText("Record")).toBeInTheDocument();
     expect(screen.getByText("Paid", { selector: "[data-chain-label]" })).toBeInTheDocument();
@@ -236,7 +234,7 @@ describe("DividendCalendarGrid", () => {
     );
     const chip = screen.getByText("O").closest("[data-status]")!;
     expect(chip.getAttribute("data-status")).toBe("announced");
-    expect(chip.className).toContain("border-certainty-confirmed-border");
+    expect(chip.className).toContain("border-certainty-confirmed");
     expect(chip.className).not.toContain("bg-certainty-paid");
   });
 

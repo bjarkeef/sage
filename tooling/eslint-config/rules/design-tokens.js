@@ -6,7 +6,7 @@
 const BANNED = [
   {
     re: /\btext-\[[0-9.]+(?:px|em|rem)\]/,
-    msg: "Arbitrary font size — use a type-role token (text-data, text-title, hero-num, stat-num, label-caps).",
+    msg: "Arbitrary font size — use a type-role token (text-xs, text-sm, text-data, text-lead, text-heading, text-title, lead-sentence, hero-num, stat-num).",
   },
   {
     re: /\brounded-(?:sm|md|lg|xl|2xl|3xl)\b/,

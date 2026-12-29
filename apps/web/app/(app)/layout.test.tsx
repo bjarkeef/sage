@@ -4,27 +4,25 @@ import { renderWithClient } from "@/lib/test/render-with-client";
 import AppLayout from "./layout";
 
 // The shell's own chrome draws company logos too — the command palette lives in
-// the sidebar. Stand each piece in with a logo so the test can see which side
+// the top bar. Stand each piece in with a logo so the test can see which side
 // of the MediaPrefsProvider it landed on.
-const navProps = vi.hoisted(() => ({ sidebar: [] as unknown[], mobile: [] as unknown[] }));
-vi.mock("../../components/sidebar", async () => {
+const navProps = vi.hoisted(() => ({ header: [] as unknown[], tabs: [] as unknown[] }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("../../components/app-header", async () => {
   const { CompanyLogo } = await import("../../components/company-logo");
   return {
-    Sidebar: (props: unknown) => {
-      navProps.sidebar.push(props);
+    AppHeader: (props: unknown) => {
+      navProps.header.push(props);
       return <CompanyLogo website="https://www.apple.com" symbol="AAPL" />;
     },
   };
 });
-vi.mock("../../components/mobile-nav", async () => {
-  const { CompanyLogo } = await import("../../components/company-logo");
-  return {
-    MobileNav: (props: unknown) => {
-      navProps.mobile.push(props);
-      return <CompanyLogo website="https://www.microsoft.com" symbol="MSFT" />;
-    },
-  };
-});
+vi.mock("../../components/section-tabs", () => ({
+  SectionTabs: (props: unknown) => {
+    navProps.tabs.push(props);
+    return null;
+  },
+}));
 vi.mock("../../components/providers-degraded-callout", () => ({
   ProvidersDegradedCallout: () => null,
 }));
@@ -49,16 +47,14 @@ vi.mock("../../lib/api", () => ({
 describe("AppLayout media prefs", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("gives the sidebar and the mobile nav the user's logo setting, not the default", async () => {
+  it("gives the top bar the user's logo setting, not the default", async () => {
     vi.stubEnv("NEXT_PUBLIC_LOGO_DEV_TOKEN", "");
 
     renderWithClient(await AppLayout({ children: <p>page</p> }));
 
-    for (const name of ["AAPL logo", "MSFT logo"]) {
-      const src = screen.getByRole("img", { name }).getAttribute("src") ?? "";
-      expect(src).toMatch(/^https:\/\/img\.logo\.dev\//);
-      expect(src).toContain("token=pk_mine");
-    }
+    const src = screen.getByRole("img", { name: "AAPL logo" }).getAttribute("src") ?? "";
+    expect(src).toMatch(/^https:\/\/img\.logo\.dev\//);
+    expect(src).toContain("token=pk_mine");
   });
 });
 
@@ -88,8 +84,8 @@ describe("AppLayout on the public demo", () => {
 
 describe("AppLayout navigation and news", () => {
   afterEach(() => {
-    navProps.sidebar.length = 0;
-    navProps.mobile.length = 0;
+    navProps.header.length = 0;
+    navProps.tabs.length = 0;
   });
 
   const render = async (config: { demo: boolean; news: boolean }) => {
@@ -105,20 +101,20 @@ describe("AppLayout navigation and news", () => {
 
   it("offers News on an instance that serves it", async () => {
     await render({ demo: false, news: true });
-    expect(navProps.sidebar.at(-1)).toEqual({ news: true });
-    expect(navProps.mobile.at(-1)).toEqual({ news: true });
+    expect(navProps.header.at(-1)).toEqual({ news: true });
+    expect(navProps.tabs.at(-1)).toEqual({ news: true });
   });
 
   // YAHOO_ENABLED=false: nothing supplies headlines, so the page could only be
   // empty.
   it("drops News when the instance serves none", async () => {
     await render({ demo: false, news: false });
-    expect(navProps.sidebar.at(-1)).toEqual({ news: false });
-    expect(navProps.mobile.at(-1)).toEqual({ news: false });
+    expect(navProps.header.at(-1)).toEqual({ news: false });
+    expect(navProps.tabs.at(-1)).toEqual({ news: false });
   });
 
   it("drops News on the demo even if the API claimed it", async () => {
     await render({ demo: true, news: true });
-    expect(navProps.sidebar.at(-1)).toEqual({ news: false });
+    expect(navProps.header.at(-1)).toEqual({ news: false });
   });
 });

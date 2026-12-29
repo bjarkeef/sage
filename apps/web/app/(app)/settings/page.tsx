@@ -7,7 +7,6 @@ import {
   deleteAllHoldings,
   getPublicConfig,
   getUserSettings,
-  patchOverviewPrefs,
   updateAutoAddDividends,
   updateDividendTaxRate,
   updateAllowNegativeDividendGrowth,
@@ -17,66 +16,11 @@ import {
 import { parseDecimalInput } from "@/lib/decimal-input";
 import { invalidateFor } from "@/lib/query/invalidation";
 import { qk } from "@/lib/query/keys";
-import type { OverviewPrefs } from "@/lib/types";
 import { authClient } from "@/lib/auth-client";
 import { runtimeConfig } from "@/lib/runtime-config";
 import { ExportSection } from "@/components/export-section";
 import { AgentAccessSection } from "@/components/agent-access-section";
 import { SystemSection } from "./system-section";
-
-const OVERVIEW_ROWS: { key: keyof OverviewPrefs; label: string; description: string }[] = [
-  {
-    key: "brief",
-    label: "Morning brief",
-    description: "A short written summary of your day above the page.",
-  },
-  {
-    key: "paydayGreeting",
-    label: "Payday greetings",
-    description: "Mention dividends that landed since your last visit.",
-  },
-  {
-    key: "marketState",
-    label: "Market status",
-    description: "Show whether markets are open, closed, or asleep.",
-  },
-  {
-    key: "statStrip",
-    label: "Stat strip",
-    description: "A compact top row: YTD return, income, and return vs cost.",
-  },
-  {
-    key: "goalBand",
-    label: "Goal progress",
-    description: "How close the income is to the goal, and the year you set for it.",
-  },
-  {
-    key: "performanceCard",
-    label: "Performance card",
-    description: "Year-to-date and total return.",
-  },
-  {
-    key: "incomeCard",
-    label: "Income card",
-    description: "Dividend income this month and the year ahead.",
-  },
-  {
-    key: "portfolioCard",
-    label: "Portfolio card",
-    description: "Your largest holdings at a glance.",
-  },
-  {
-    key: "upcomingCard",
-    label: "Upcoming card",
-    description: "The next dividends heading your way.",
-  },
-  {
-    key: "tapeMotion",
-    label: "Motion",
-    description:
-      "Glide, count and animate the income tape. Always off when your system asks for reduced motion.",
-  },
-];
 
 /** logo.dev publishable keys — the same shape the API accepts. */
 const LOGO_KEY_PATTERN = /^pk_[A-Za-z0-9_-]+$/;
@@ -87,10 +31,6 @@ export default function SettingsPage() {
   const [confirming, setConfirming] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
-
-  const [prefs, setPrefs] = useState<OverviewPrefs | null>(null);
-  const [saved, setSaved] = useState(false);
-  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Committed dividend tax rate (last value confirmed by the server) and the
   // raw text of the controlled input — kept separate so an in-flight edit
@@ -134,7 +74,6 @@ export default function SettingsPage() {
   useEffect(() => {
     if (settings && !hydrated.current) {
       hydrated.current = true;
-      setPrefs(settings.overviewPrefs);
       setTaxRate(settings.dividendTaxRate);
       setTaxRateInput(settings.dividendTaxRate != null ? String(settings.dividendTaxRate) : "");
       setAutoAdd(settings.autoAddDividends);
@@ -146,31 +85,6 @@ export default function SettingsPage() {
       setNameDraft(settings.name);
     }
   }, [settings]);
-
-  useEffect(() => {
-    return () => {
-      if (savedTimer.current) clearTimeout(savedTimer.current);
-    };
-  }, []);
-
-  async function handleToggle(key: keyof OverviewPrefs, value: boolean) {
-    if (!prefs) return;
-    // Snapshot only this key so concurrent toggles of other keys are not clobbered on revert.
-    const previousValue = prefs[key];
-    // Functional update so overlapping in-flight flips compose instead of racing on stale state.
-    setPrefs((cur) => (cur ? { ...cur, [key]: value } : cur));
-    setSaved(false);
-    try {
-      await patchOverviewPrefs({ [key]: value });
-      await invalidateFor(queryClient, "overview-prefs");
-      setSaved(true);
-      if (savedTimer.current) clearTimeout(savedTimer.current);
-      savedTimer.current = setTimeout(() => setSaved(false), 2000);
-    } catch {
-      // Revert only this key; leave any other keys the user changed meanwhile intact.
-      setPrefs((cur) => (cur ? { ...cur, [key]: previousValue } : cur));
-    }
-  }
 
   /** Commits a validated tax-rate value: no-op if unchanged, optimistic-free
    *  (only flips `taxRate` on confirmed success) so a failed PATCH just
@@ -276,8 +190,8 @@ export default function SettingsPage() {
     setNameSaving(true);
     try {
       await updateDisplayName(next);
-      // The greeting reads the SESSION, not this query, so invalidating
-      // user-settings alone would leave the overview greeting the old name
+      // The account button reads the SESSION, not this query, so invalidating
+      // user-settings alone would leave it on the old initial
       // until the next full load.
       await queryClient.invalidateQueries({ queryKey: qk.userSettings() });
       await authClient.getSession({ query: { disableCookieCache: true } });
@@ -304,13 +218,13 @@ export default function SettingsPage() {
   }
 
   return (
-    <PageShell width="narrow" className="py-10">
+    <PageShell width="narrow" className="pb-10">
       <PageHeader title="Settings" />
 
       <div id="you" className="mt-8 scroll-mt-8">
         <SectionHeader title="You" className="mb-0" />
         <p className="mt-1 text-xs text-muted-foreground">
-          What the overview greets you by. A first name is enough.
+          What Sage calls you. A first name is enough.
         </p>
         <form
           className="mt-3 flex flex-wrap items-end gap-2"
@@ -341,27 +255,6 @@ export default function SettingsPage() {
           </Button>
           {nameSaved && <span className="text-xs text-muted-foreground">Saved</span>}
         </form>
-      </div>
-
-      <div id="overview" className="mt-8 scroll-mt-8">
-        <SectionHeader title="Overview" meta={saved ? "Saved" : undefined} className="mb-0" />
-        <p className="mt-1 text-xs text-muted-foreground">Choose what your frontpage shows.</p>
-        <div className="mt-3 divide-y divide-hairline">
-          {OVERVIEW_ROWS.map((row) => (
-            <div key={row.key} className="flex items-center justify-between py-3">
-              <div>
-                <p className="text-sm font-medium">{row.label}</p>
-                <p className="text-xs text-muted-foreground">{row.description}</p>
-              </div>
-              <Switch
-                aria-label={row.label}
-                checked={prefs?.[row.key] ?? true}
-                disabled={!prefs}
-                onCheckedChange={(value) => void handleToggle(row.key, value)}
-              />
-            </div>
-          ))}
-        </div>
       </div>
 
       <div className="mt-8">
@@ -400,7 +293,7 @@ export default function SettingsPage() {
               value={taxRateInput}
               onChange={(e) => setTaxRateInput(e.target.value)}
               onBlur={handleTaxRateBlur}
-              className="w-20 text-right font-mono text-sm tabular-nums"
+              className="w-20 text-right text-sm tabular-nums"
             />
           </div>
           <div className="flex items-center justify-between py-3">
@@ -464,7 +357,7 @@ export default function SettingsPage() {
                       setLogoKeyError(undefined);
                     }}
                     onBlur={() => void handleLogoKeyBlur()}
-                    className="w-full max-w-sm font-mono text-sm"
+                    className="w-full max-w-sm tabular-nums text-sm"
                   />
                 </Field>
               </div>

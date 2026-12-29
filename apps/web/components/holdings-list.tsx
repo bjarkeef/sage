@@ -78,7 +78,7 @@ export function HoldingsList({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-2">
-        {/* Sans text-xs/font-medium, not label-caps: that token is a caps
+        {/* Sans text-xs/font-medium, not label-quiet: that token is a caps
             eyebrow over a figure, never a form label (DESIGN.md). */}
         <span id="holdings-sort-label" className="text-xs font-medium text-foreground">
           Sort
@@ -110,12 +110,12 @@ export function HoldingsList({
               data-testid={`currency-summary-${currency}`}
               className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-hairline pb-2"
             >
-              <span className="whitespace-nowrap label-caps text-muted-foreground">
+              <span className="whitespace-nowrap label-quiet text-muted-foreground">
                 {currency} · {rows.length} {rows.length === 1 ? "holding" : "holdings"}
               </span>
               {sub && (
                 <span className="whitespace-nowrap text-right">
-                  <span className="block font-mono text-data tabular-nums">
+                  <span className="block text-data tabular-nums">
                     {formatMoney(sub.marketValue)}
                   </span>
                   <Delta
@@ -129,12 +129,12 @@ export function HoldingsList({
 
             <div className={`${HOLDINGS_TABLE_GRID} gap-y-0.5`}>
               <div className={`${HOLDING_ROW_GRID} px-3 pb-1 pt-1`}>
-                <span className="label-caps text-muted-foreground">Holding</span>
-                <span className="hidden text-right label-caps text-muted-foreground md:block">
+                <span className="label-quiet text-muted-foreground">Holding</span>
+                <span className="hidden text-right label-quiet text-muted-foreground md:block">
                   Value
                 </span>
-                <span className="text-right label-caps text-muted-foreground">Return</span>
-                <span className="hidden text-right label-caps text-muted-foreground md:block">
+                <span className="text-right label-quiet text-muted-foreground">Return</span>
+                <span className="hidden text-right label-quiet text-muted-foreground md:block">
                   Weight
                 </span>
               </div>

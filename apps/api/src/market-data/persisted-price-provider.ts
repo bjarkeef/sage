@@ -74,7 +74,22 @@ const lastQuoteAttempt = new Map<string, number>();
  * Quote refresh is one cheap call and is deliberately NOT budgeted.
  */
 const REFRESH_BUDGET = 5;
-let refreshesInFlight = 0;
+/** History refreshes running now: symbol to the start of the window asked for. */
+const refreshing = new Map<string, number>();
+
+/** Refreshes waiting for a place in the budget, first come first served. */
+const refreshQueue = new Map<string, { from: Date; to: Date; start: () => void }>();
+
+/** Fills free places from the queue. An entry that no longer needs a fetch, for
+ *  one because the throttle now refuses it, drops out without taking a place. */
+function startQueuedRefreshes(): void {
+  for (const [symbol, next] of refreshQueue) {
+    if (refreshing.size >= REFRESH_BUDGET) return;
+    if (refreshing.has(symbol)) continue;
+    refreshQueue.delete(symbol);
+    next.start();
+  }
+}
 
 /**
  * Fire-and-forget background refreshes (quote and bars) currently in flight.
@@ -109,7 +124,8 @@ function trackRefresh(p: Promise<void>): void {
 export function resetPriceAttemptsForTests(): void {
   lastBarAttempt.clear();
   lastQuoteAttempt.clear();
-  refreshesInFlight = 0;
+  refreshing.clear();
+  refreshQueue.clear();
 }
 
 /**
@@ -148,6 +164,9 @@ export class PersistedPriceProvider implements IMarketDataProvider {
     private readonly store: PriceStore,
     private readonly inner: IMarketDataProvider,
     private readonly now: () => number = () => Date.now(),
+    /** Told when a background refresh has stored new bars, so the cache in front
+     *  can let go of the answer it gave while the refresh was running. */
+    private readonly onBarsStored: (symbol: string) => void = () => {},
   ) {}
 
   async getQuote(symbol: string): Promise<Quote> {
@@ -287,7 +306,11 @@ export class PersistedPriceProvider implements IMarketDataProvider {
     }
 
     if (!covered || !fresh) {
-      this.refreshBarsInBackground(symbol, from, to);
+      // Never leave a hole: after a long break a one-month window starts past
+      // the newest stored bar, and filling only that month would strand the
+      // time in between, since coverage looks at the two ends alone.
+      const newest = new Date(`${coverage.latest}T00:00:00Z`);
+      this.refreshBarsInBackground(symbol, newest < from ? newest : from, to);
     }
     return this.store.readBars(symbol, readFrom, to);
   }
@@ -354,22 +377,38 @@ export class PersistedPriceProvider implements IMarketDataProvider {
     );
   }
 
+  /**
+   * Starts a history refresh behind the response, or queues it when the budget
+   * is spent. Queued, not skipped: a skipped symbol waited for somebody to load
+   * the page again, so a large book opened after months away kept drawing most
+   * of its holdings at their last stored close.
+   */
   private refreshBarsInBackground(symbol: string, from: Date, to: Date): void {
-    // Budget BEFORE claiming the attempt, and the order matters: a symbol
-    // skipped for budget must NOT be recorded as attempted, or it would be
-    // locked out for a full BAR_TTL_MS despite never having been tried. Skipped
-    // symbols simply get their turn on a later request, which is what makes
-    // backfill converge over several page loads instead of stalling.
-    if (refreshesInFlight >= REFRESH_BUDGET) return;
     if (!this.mayAttempt(symbol, from)) return;
+    const running = refreshing.get(symbol);
+    if (running !== undefined && running <= from.getTime()) return;
 
-    refreshesInFlight += 1;
+    if (running !== undefined || refreshing.size >= REFRESH_BUDGET) {
+      // One place in line per symbol, wide enough for everyone who asked.
+      const queued = refreshQueue.get(symbol);
+      const widest = queued && queued.from < from ? queued.from : from;
+      const latest = queued && queued.to > to ? queued.to : to;
+      refreshQueue.set(symbol, {
+        from: widest,
+        to: latest,
+        start: () => this.refreshBarsInBackground(symbol, widest, latest),
+      });
+      return;
+    }
+
+    refreshing.set(symbol, from.getTime());
     trackRefresh(
       (async () => {
         try {
           const bars = await this.inner.getHistoricalPrices(symbol, from, to);
           await this.store.writeBars(symbol, bars, new Date(this.now()));
           this.recordAttempt(symbol, from);
+          this.onBarsStored(symbol);
         } catch (error) {
           if (error instanceof SymbolNotFoundError) {
             this.recordAttempt(symbol, from);
@@ -379,7 +418,8 @@ export class PersistedPriceProvider implements IMarketDataProvider {
           // request gets another try instead of waiting out a full
           // BAR_TTL_MS for an outage that may already be over.
         } finally {
-          refreshesInFlight -= 1;
+          refreshing.delete(symbol);
+          startQueuedRefreshes();
         }
       })(),
     );

@@ -4,7 +4,7 @@ import { AnnualIncomeCard, CashFlowCard } from "./kpi-cards";
 import { YearSummary } from "./year-summary";
 
 function assertNoChains(container: HTMLElement) {
-  for (const el of container.querySelectorAll(".label-caps")) {
+  for (const el of container.querySelectorAll(".label-quiet")) {
     expect(el.textContent).not.toContain("·");
   }
 }

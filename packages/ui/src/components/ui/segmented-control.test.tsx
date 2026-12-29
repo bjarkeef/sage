@@ -24,8 +24,10 @@ describe("SegmentedControl", () => {
 
   it("marks the active option with the raised-card treatment", () => {
     render(<SegmentedControl options={options} value="buy" onChange={() => {}} />);
-    expect(screen.getByRole("radio", { name: "Buy" }).className).toContain("bg-card");
-    expect(screen.getByRole("radio", { name: "Sell" }).className).not.toContain("bg-card");
+    expect(screen.getByRole("radio", { name: "Buy" }).className).toContain("bg-surface-selected");
+    expect(screen.getByRole("radio", { name: "Sell" }).className).not.toContain(
+      "bg-surface-selected",
+    );
   });
 
   it("draws its own focus ring rather than leaning on the UA outline", () => {

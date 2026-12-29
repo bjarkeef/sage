@@ -210,7 +210,7 @@ export function HoldingsDividendTable({
                 key={col.key}
                 type="button"
                 onClick={() => handleHeaderClick(col.key)}
-                className={`label-caps text-muted-foreground transition-colors hover:text-foreground ${
+                className={`label-quiet text-muted-foreground transition-colors hover:text-foreground ${
                   col.align === "left" ? "text-left" : "text-right"
                 }`}
               >
@@ -232,11 +232,11 @@ export function HoldingsDividendTable({
                 >
                   <div className="flex min-w-0 items-center gap-2 text-left">
                     <CompanyLogo website={r.website} symbol={r.symbol} size={22} />
-                    <span className="font-mono font-medium tabular-nums">{r.symbol}</span>
+                    <span className="font-medium tabular-nums">{r.symbol}</span>
                     <span className="min-w-0 truncate text-xs text-muted-foreground">{r.name}</span>
                   </div>
 
-                  <div className="text-right font-mono tabular-nums">
+                  <div className="text-right tabular-nums">
                     {formatMoney({ amount: r.annual.toFixed(2), currency: r.annualCurrency })}
                   </div>
 
@@ -252,23 +252,23 @@ export function HoldingsDividendTable({
                     </div>
                     <span
                       data-testid="share-of-income"
-                      className="w-10 text-right font-mono text-xs tabular-nums text-muted-foreground"
+                      className="w-10 text-right text-xs tabular-nums text-muted-foreground"
                     >
                       {(r.incomeShare * 100).toFixed(1)}%
                     </span>
                   </div>
 
-                  <div data-testid="yield" className="text-right font-mono tabular-nums">
+                  <div data-testid="yield" className="text-right tabular-nums">
                     {r.yieldPct != null ? `${r.yieldPct.toFixed(1)}%` : "—"}
                   </div>
 
-                  <div data-testid="yield-on-cost" className="text-right font-mono tabular-nums">
+                  <div data-testid="yield-on-cost" className="text-right tabular-nums">
                     {r.yieldOnCostPct != null ? `${r.yieldOnCostPct.toFixed(1)}%` : "—"}
                   </div>
 
                   <div
                     data-testid="growth"
-                    className={`text-right font-mono tabular-nums ${
+                    className={`text-right tabular-nums ${
                       r.cagrPct == null
                         ? "text-muted-foreground"
                         : positive

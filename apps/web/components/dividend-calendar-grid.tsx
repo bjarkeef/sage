@@ -174,7 +174,7 @@ export function DividendCalendarGrid({
         {(monthTotal ? monthTotal.total > 0 : monthEvents.length > 0) && (
           <span
             data-testid="calendar-header-total"
-            className="rounded-full bg-surface-active px-3 py-1 font-mono text-sm font-medium text-foreground"
+            className="rounded-full bg-surface-active px-3 py-1 tabular-nums text-sm font-medium text-foreground"
           >
             {monthTotal && monthTotal.currency
               ? `+${formatMoney({ amount: monthTotal.total.toFixed(2), currency: monthTotal.currency })}`
@@ -198,7 +198,7 @@ export function DividendCalendarGrid({
             {DAY_LABELS.map((d) => (
               <div
                 key={d}
-                className="bg-card px-2 py-2 text-center font-mono text-xs font-medium text-muted-foreground"
+                className="bg-card px-2 py-2 text-center tabular-nums text-xs font-medium text-muted-foreground"
               >
                 {d}
               </div>
@@ -235,16 +235,16 @@ export function DividendCalendarGrid({
                         pill rather than a sage one (DESIGN.md §1). */}
                     <span
                       data-today={isToday ? "" : undefined}
-                      className={`font-mono text-sm ${
+                      className={`tabular-nums text-sm ${
                         isToday
-                          ? "flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background"
+                          ? "flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background"
                           : "text-muted-foreground"
                       }`}
                     >
                       {day}
                     </span>
                     {(daySum ? daySum.total > 0 : events.length > 0) && (
-                      <span className="font-mono text-xs font-medium text-primary">
+                      <span className="tabular-nums text-xs font-medium text-income">
                         {daySum && daySum.currency
                           ? `+${formatMoneyWhole({ amount: daySum.total.toFixed(2), currency: daySum.currency })}`
                           : "—"}
@@ -261,23 +261,23 @@ export function DividendCalendarGrid({
                             data-status={event.type}
                             className={`w-full cursor-pointer rounded-control px-2 py-1.5 text-left text-xs ${
                               event.type === "paid"
-                                ? "border border-certainty-paid-border bg-certainty-paid"
+                                ? "border border-certainty-paid bg-certainty-paid text-card"
                                 : event.type === "announced"
-                                  ? "border border-certainty-confirmed-border"
-                                  : "border border-dashed border-certainty-estimated-border"
+                                  ? "border border-certainty-confirmed bg-certainty-confirmed/45"
+                                  : "border border-certainty-estimated-line bg-certainty-estimated"
                             } ${event.type === "projected" && event.lowConfidence ? "opacity-65" : ""}`}
                           >
-                            <div className="font-mono text-xs font-semibold">
+                            <div className="tabular-nums text-xs font-semibold">
                               {event.symbol.split(".")[0]}
                             </div>
-                            <div className="mt-0.5 font-mono text-sm font-medium">
+                            <div className="mt-0.5 tabular-nums text-sm font-medium">
                               {event.estimated ? "~" : ""}
                               {event.currency
                                 ? formatMoney({ amount: event.income, currency: event.currency })
                                 : "—"}
                             </div>
                             {!event.longRange && yieldBySymbol?.has(event.symbol) && (
-                              <div className="font-mono text-xs text-income">
+                              <div className="tabular-nums text-xs opacity-80">
                                 {yieldBySymbol.get(event.symbol)!.toFixed(2)}%
                               </div>
                             )}
@@ -285,7 +285,7 @@ export function DividendCalendarGrid({
                         </PopoverTrigger>
                         <PopoverContent align="start" className="w-96 p-5">
                           <div className="flex items-baseline gap-2">
-                            <span className="font-mono text-sm font-semibold">{event.symbol}</span>
+                            <span className="text-sm font-semibold">{event.symbol}</span>
                             <span className="truncate text-xs text-muted-foreground">
                               {event.name}
                             </span>
@@ -294,7 +294,7 @@ export function DividendCalendarGrid({
                             {event.type === "paid"
                               ? "Paid"
                               : event.type === "announced"
-                                ? "Confirmed"
+                                ? "Declared"
                                 : event.longRange
                                   ? "Estimated · long range"
                                   : event.lowConfidence
@@ -320,18 +320,18 @@ export function DividendCalendarGrid({
                             ).map(([label, date, est]) => (
                               <div key={label} className="text-center">
                                 <div
-                                  className={`mx-auto mb-1.5 h-2 w-2 rounded-full ${date ? "bg-certainty-paid-border" : "border border-certainty-estimated-border"}`}
+                                  className={`mx-auto mb-1.5 h-2 w-2 rounded-full ${date ? "bg-certainty-paid" : "border border-certainty-estimated-line"}`}
                                 />
-                                <div data-chain-label className="label-caps text-muted-foreground">
+                                <div data-chain-label className="label-quiet text-muted-foreground">
                                   {label}
                                 </div>
-                                <div data-chain-date className="mt-0.5 font-mono text-xs">
+                                <div data-chain-date className="mt-0.5 tabular-nums text-xs">
                                   {date ? `${est ? "~" : ""}${date}` : "—"}
                                 </div>
                               </div>
                             ))}
                           </div>
-                          <div className="mt-4 space-y-1.5 border-t border-border pt-3 font-mono text-xs">
+                          <div className="mt-4 space-y-1.5 border-t border-border pt-3 tabular-nums text-xs">
                             {event.amountPerShare != null && (
                               <div className="flex justify-between">
                                 <span className="font-body text-muted-foreground">Per share</span>
@@ -348,7 +348,7 @@ export function DividendCalendarGrid({
                             )}
                             <div className="flex justify-between">
                               <span className="font-body text-muted-foreground">Income</span>
-                              <span className="text-primary">
+                              <span className="text-income">
                                 {event.estimated ? "~" : ""}
                                 {event.currency
                                   ? formatMoney({
@@ -361,7 +361,7 @@ export function DividendCalendarGrid({
                           </div>
                           <Link
                             href={`/asset/${event.symbol}`}
-                            className="mt-4 inline-block text-xs text-primary hover:underline"
+                            className="mt-4 inline-block text-xs text-link"
                           >
                             View {event.symbol} →
                           </Link>

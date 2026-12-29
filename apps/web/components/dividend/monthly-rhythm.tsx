@@ -189,7 +189,7 @@ export function MonthlyRhythm({
                   x={C + LABEL_R * Math.cos(mid)}
                   y={C + LABEL_R * Math.sin(mid) + 3.5}
                   textAnchor="middle"
-                  className="label-caps"
+                  className="label-quiet"
                   fill="var(--muted-foreground)"
                   opacity={hovered === i ? 1 : 0.55}
                 >
@@ -210,15 +210,8 @@ export function MonthlyRhythm({
           >
             {money(total)}
           </text>
-          <text
-            x={C}
-            y={C + 13}
-            textAnchor="middle"
-            className="label-caps"
-            fill="var(--muted-foreground)"
-            opacity={0.7}
-          >
-            12 MONTHS
+          <text x={C} y={C + 13} textAnchor="middle" fontSize={9} fill="var(--muted-foreground)">
+            12 months
           </text>
         </svg>
       </div>

@@ -59,8 +59,10 @@ async function main() {
   const leaf = env.DEMO_MODE
     ? new OfflineDemoProvider(db)
     : createMarketDataProvider(env, providerHealth);
-  const upstream = new CachingMarketDataProvider(
-    new PersistedPriceProvider(new PriceStore(db), leaf),
+  const upstream: CachingMarketDataProvider = new CachingMarketDataProvider(
+    new PersistedPriceProvider(new PriceStore(db), leaf, undefined, (symbol) =>
+      upstream.dropHistory(symbol),
+    ),
   );
   const provider = new CustomRoutingProvider(db, new ManualPriceProvider(db), upstream);
   const isinResolver = new IsinResolver(env.EODHD_API_TOKEN);

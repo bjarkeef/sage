@@ -2,7 +2,7 @@
  *  values resolve against the themed token layer (light/dark) inside the SVG. */
 
 /** Muted, tabular tick text for category/value axes. */
-export const AXIS_TICK = { fill: "var(--muted-foreground)", fontSize: 11 } as const;
+export const AXIS_TICK = { fill: "var(--muted-foreground)", fontSize: 13 } as const;
 
 /** Hairline grid lines — depth from a whisper, not a box. */
 export const GRID_STROKE = "var(--hairline)";
@@ -10,11 +10,10 @@ export const GRID_STROKE = "var(--hairline)";
 /** The soft wash Recharts paints behind the hovered category. */
 export const CURSOR_FILL = "var(--surface-hover)";
 
-/** Mono numerals for value labels drawn onto the plot (LabelList). */
+/** Numerals for value labels drawn onto the plot (LabelList). */
 export const LABEL_STYLE = {
   fill: "var(--muted-foreground)",
-  fontSize: 11,
-  fontFamily: "var(--ff-mono)",
+  fontSize: 13,
 } as const;
 
 /** The segment ramp (`--seg-*` in packages/ui tokens.css), keyed by a row's

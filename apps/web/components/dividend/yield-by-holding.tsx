@@ -66,7 +66,7 @@ export function YieldByHolding({
             <YAxis
               type="category"
               dataKey="symbol"
-              width={56}
+              width={72}
               tickLine={false}
               axisLine={false}
               tick={AXIS_TICK}

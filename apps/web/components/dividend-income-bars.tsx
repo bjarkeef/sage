@@ -4,7 +4,7 @@
 import type { MonthlyBreakdownDTO } from "../lib/types";
 import { filterMonthlyBreakdown, monthsOfYear, sumIncome } from "../lib/dividend-year";
 import type { CalendarStatus } from "../lib/dividend-events";
-import { CERTAINTY_FILL, CertaintyBarsLegend } from "./charts/certainty-bars";
+import { CERTAINTY_STYLE, CertaintyBarsLegend } from "./charts/certainty-bars";
 
 const COMPACT = new Intl.NumberFormat("en-US", {
   notation: "compact",
@@ -81,10 +81,12 @@ export function DividendIncomeBars({
       <div className="relative">
         {monthSum && avg > 0 && (
           <div
-            className="absolute left-0 right-0 border-t border-dashed border-primary/40"
+            className="absolute left-0 right-0 border-t border-dashed border-chart-comparison-1"
             style={{ top: `calc(${avgPercent}% + 10px)` }}
           >
-            <span className="absolute -top-3 right-0 font-mono text-xs text-primary/60">avg</span>
+            <span className="absolute -top-2.5 right-1 rounded-full bg-surface-card px-2 text-xs text-muted-foreground">
+              avg
+            </span>
           </div>
         )}
         {/* Twelve columns share a ~303px content box at 375px. The gap tightens
@@ -120,7 +122,7 @@ export function DividendIncomeBars({
             // the exact figure stays in the tooltip, and a wide card shows it.
             const fullValue = String(Math.round(total));
             const shortValue = COMPACT.format(total);
-            const tooltip = `${d.month}: paid ${retroVal.toFixed(2)}, confirmed ${annVal.toFixed(2)}, estimated ${projVal.toFixed(2)} ${d.currency}${payerNote}`;
+            const tooltip = `${d.month}: paid ${retroVal.toFixed(2)}, declared ${annVal.toFixed(2)}, estimated ${projVal.toFixed(2)} ${d.currency}${payerNote}`;
 
             return (
               <button
@@ -129,19 +131,17 @@ export function DividendIncomeBars({
                 title={tooltip}
                 aria-current={isSelected ? "true" : undefined}
                 onClick={() => onMonthSelect?.(d.month)}
-                className={`flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1 rounded-control border-0 p-0 pb-0.5 ${isSelected ? "bg-surface-active ring-1 ring-inset ring-primary/60" : "bg-transparent"}`}
+                className={`flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1 rounded-control border-0 p-0 pb-0.5 ${isSelected ? "bg-surface-active ring-1 ring-inset ring-input" : "bg-transparent"}`}
               >
                 {total > 0 &&
                   (shortValue === fullValue ? (
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                      {fullValue}
-                    </span>
+                    <span className="text-xs tabular-nums text-muted-foreground">{fullValue}</span>
                   ) : (
                     <>
-                      <span className="hidden font-mono text-xs tabular-nums text-muted-foreground @md:inline">
+                      <span className="hidden text-xs tabular-nums text-muted-foreground @md:inline">
                         {fullValue}
                       </span>
-                      <span className="font-mono text-xs tabular-nums text-muted-foreground @md:hidden">
+                      <span className="text-xs tabular-nums text-muted-foreground @md:hidden">
                         {shortValue}
                       </span>
                     </>
@@ -151,24 +151,21 @@ export function DividendIncomeBars({
                     <div
                       data-seg="estimated"
                       className="w-full rounded-t-badge"
-                      style={{
-                        height: projHeight,
-                        background: CERTAINTY_FILL.estimated,
-                      }}
+                      style={{ height: projHeight, ...CERTAINTY_STYLE.estimated }}
                     />
                   )}
                   {annHeight > 0 && (
                     <div
                       data-seg="confirmed"
                       className={`w-full ${projHeight === 0 ? "rounded-t-badge" : ""} ${retroHeight === 0 ? "rounded-b-badge" : ""}`}
-                      style={{ height: annHeight, background: CERTAINTY_FILL.confirmed }}
+                      style={{ height: annHeight, ...CERTAINTY_STYLE.confirmed }}
                     />
                   )}
                   {retroHeight > 0 && (
                     <div
                       data-seg="paid"
                       className={`w-full ${projHeight === 0 && annHeight === 0 ? "rounded-t-badge" : ""} rounded-b-badge`}
-                      style={{ height: retroHeight, background: CERTAINTY_FILL.paid }}
+                      style={{ height: retroHeight, ...CERTAINTY_STYLE.paid }}
                     />
                   )}
                   {total === 0 && (
@@ -176,11 +173,11 @@ export function DividendIncomeBars({
                   )}
                 </div>
                 <span
-                  className={`whitespace-nowrap font-mono text-xs ${
+                  className={`whitespace-nowrap tabular-nums text-xs ${
                     isSelected
                       ? "font-semibold text-foreground"
                       : isCurrent
-                        ? "font-medium text-primary"
+                        ? "font-medium text-foreground"
                         : "text-muted-foreground"
                   }`}
                 >

@@ -67,7 +67,7 @@ export function HoldingRow({
       </Link>
 
       <div className="hidden text-right md:block">
-        <div className="whitespace-nowrap font-mono text-data tabular-nums">
+        <div className="whitespace-nowrap text-data tabular-nums">
           {p.marketValue ? formatMoney(p.marketValue) : UNAVAILABLE}
         </div>
         <div className="whitespace-nowrap text-xs text-muted-foreground">
@@ -96,10 +96,10 @@ export function HoldingRow({
       </div>
 
       <div className="hidden text-right md:block">
-        <div className="whitespace-nowrap font-mono text-data tabular-nums">
+        <div className="whitespace-nowrap text-data tabular-nums">
           {weight != null ? `${weight.toFixed(1)}%` : "—"}
         </div>
-        <div className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
+        <div className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
           {p.yieldOnCost != null ? `${(p.yieldOnCost * 100).toFixed(2)}% yld` : "—"}
         </div>
       </div>

@@ -194,7 +194,7 @@ describe("TransactionsSection", () => {
     seed([row()]);
     renderWithClient(<TransactionsSection symbol="AAPL" held />);
     await expand();
-    const figure = screen.getAllByRole("cell")[2]!.querySelector(".font-mono")!;
+    const figure = screen.getAllByRole("cell")[2]!.querySelector(".tabular-nums")!;
     expect(figure).not.toHaveClass("truncate");
   });
 

@@ -80,7 +80,7 @@ export function GoalProjectionChart({
   return (
     <div className="flex flex-col">
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="label-caps">Projection</span>
+        <span className="label-quiet">Projection</span>
         <span className="inline-flex items-center gap-1.5">
           <i className="h-0.5 w-4 rounded-full" style={{ background: "var(--primary)" }} />{" "}
           Portfolio
@@ -96,16 +96,16 @@ export function GoalProjectionChart({
           Goal
         </span>
       </div>
-      <div style={{ height: 240 }}>
+      <div style={{ height: 280 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
+          <LineChart data={data} margin={{ top: 28, right: 32, left: 8, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID_STROKE} />
             <XAxis dataKey="year" tickLine={false} axisLine={false} tick={AXIS_TICK} dy={4} />
             <YAxis
               tickLine={false}
               axisLine={false}
               tick={AXIS_TICK}
-              width={48}
+              width={56}
               tickFormatter={(v: number) => formatAxisValue(v, axisMax)}
             />
             <Tooltip
@@ -121,9 +121,9 @@ export function GoalProjectionChart({
               stroke="var(--muted-foreground)"
               strokeDasharray="4 4"
               label={{
-                value: `🏁 ${targetYear}`,
+                value: `Target ${targetYear}`,
                 position: "top",
-                fontSize: 10,
+                fontSize: 13,
                 fill: "var(--muted-foreground)",
               }}
             />

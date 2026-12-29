@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "../../lib/utils";
 
 export interface FieldProps {
-  /** Visible label. Sans, not `label-caps` — see DESIGN.md. */
+  /** Visible label. Sans, not `label-quiet` — see DESIGN.md. */
   label: string;
   /** Id of the control this labels — the normal case, and what makes the
    *  label a real `<label for>` binding instead of the placeholder-as-label
@@ -27,10 +27,10 @@ export interface FieldProps {
 }
 
 /** One labelled form control. The label is sans `text-xs font-medium`, never
- *  `label-caps`: that token is a caps eyebrow over a figure, and a stack of
+ *  `label-quiet`: that token is a caps eyebrow over a figure, and a stack of
  *  them in one dialog both shouts and breaks the one-caps-per-region rule. */
 export function Field({ label, htmlFor, id, hint, error, action, children }: FieldProps) {
-  const labelClassName = "text-xs font-medium text-foreground";
+  const labelClassName = "text-sm font-medium text-foreground";
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">

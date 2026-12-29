@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils";
  *  things that float over arbitrary content — `Popover`, `Dialog`, `Toast`.
  *  The tinted tones already carry a 10% fill, which reads on its own. */
 const toneClass = {
-  info: "bg-surface-card text-foreground",
+  info: "bg-muted text-foreground",
   error: "bg-destructive/10 text-destructive",
   success: "bg-gain/10 text-gain",
 } as const;
@@ -21,7 +21,7 @@ export function Callout({ tone = "info", className, ...props }: CalloutProps) {
   return (
     <div
       role={tone === "error" ? "alert" : undefined}
-      className={cn("rounded-card px-4 py-3 text-sm", toneClass[tone], className)}
+      className={cn("rounded-card px-6 py-4 text-sm", toneClass[tone], className)}
       {...props}
     />
   );

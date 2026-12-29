@@ -16,20 +16,6 @@ import * as api from "../../../lib/api";
 const FIXTURE_SETTINGS: UserSettingsDTO = {
   name: "Test User",
   displayCurrency: "EUR",
-  overviewPrefs: {
-    brief: true,
-    paydayGreeting: true,
-    marketState: true,
-    incomeRoom: true,
-    portfolioRoom: true,
-    statStrip: false,
-    goalBand: true,
-    performanceCard: true,
-    incomeCard: true,
-    portfolioCard: true,
-    upcomingCard: true,
-    tapeMotion: true,
-  },
   dividendTaxRate: null,
   autoAddDividends: true,
   allowNegativeDividendGrowth: true,
@@ -255,7 +241,7 @@ describe("DiversificationClient toggles", () => {
 
   it("renders header and no charts for an empty portfolio", async () => {
     seedAndRender(EMPTY);
-    await waitFor(() => expect(screen.getByText("Diversification")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Allocation")).toBeInTheDocument());
     expect(screen.queryByText("All holdings")).not.toBeInTheDocument();
   });
 

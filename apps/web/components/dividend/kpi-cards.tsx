@@ -25,7 +25,7 @@ export function AnnualIncomeCard({
       data-testid="kpi-card-income"
       className="relative flex h-full min-h-[138px] flex-col"
     >
-      <div className="flex items-center gap-2 label-caps text-muted-foreground">
+      <div className="flex items-center gap-2 label-quiet text-muted-foreground">
         <span className="h-2 w-2 rounded-full bg-income-fill" />
         <span>Annual income</span>
         <InfoTooltip label="About this figure">
@@ -71,7 +71,7 @@ export function YieldCard({
       data-testid="kpi-card-yield"
       className="relative flex h-full min-h-[138px] flex-col"
     >
-      <div className="flex items-center gap-1 label-caps text-muted-foreground">
+      <div className="flex items-center gap-1 label-quiet text-muted-foreground">
         <span>Yield</span>
         <InfoTooltip label="About this figure">
           Headline is forward yield: next-12-month income ÷ market value. Gross is before tax; net
@@ -89,13 +89,13 @@ export function YieldCard({
       <div className="mt-auto flex border-t border-hairline-faint pt-3">
         {hasTaxRate && (
           <div className="flex-1">
-            <div className="label-caps text-muted-foreground">Before tax</div>
-            <div className="mt-1 font-mono text-base tabular-nums">{pct(gross)}</div>
+            <div className="label-quiet text-muted-foreground">Before tax</div>
+            <div className="mt-1 text-base tabular-nums">{pct(gross)}</div>
           </div>
         )}
         <div className={hasTaxRate ? "flex-1 border-l border-hairline-faint pl-3.5" : "flex-1"}>
-          <div className="label-caps text-muted-foreground">On cost</div>
-          <div className="mt-1 font-mono text-base tabular-nums">{pct(onCost)}</div>
+          <div className="label-quiet text-muted-foreground">On cost</div>
+          <div className="mt-1 text-base tabular-nums">{pct(onCost)}</div>
         </div>
       </div>
       {!hasTaxRate && (
@@ -130,7 +130,7 @@ export function CashFlowCard({
       data-testid="kpi-card-cashflow"
       className="relative flex h-full min-h-[138px] flex-col"
     >
-      <div className="flex items-center gap-1 label-caps text-muted-foreground">
+      <div className="flex items-center gap-1 label-quiet text-muted-foreground">
         <span>Cash flow</span>
         <InfoTooltip label="About this figure">
           Average monthly dividend income over the next 12 months, after dividend tax when a rate is
@@ -160,7 +160,7 @@ export function CashFlowCard({
                 </span>{" "}
                 · {formatDate(r.date)}
               </span>
-              <span className="font-mono tabular-nums">{formatMoney(r.amount)}</span>
+              <span className="tabular-nums">{formatMoney(r.amount)}</span>
             </div>
           ))
         )}

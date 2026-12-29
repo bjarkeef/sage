@@ -63,7 +63,7 @@ export function RelativeScale({ ratio, pinLabel, srLabel, className }: RelativeS
           )}
         />
       </div>
-      <div className="label-caps mt-2 text-center text-muted-foreground">{pinLabel}</div>
+      <div className="label-quiet mt-2 text-center text-muted-foreground">{pinLabel}</div>
     </div>
   );
 }

@@ -1,292 +1,150 @@
 /* ─────────────────────────────────────────────────────────────
-   Layer 1 — primitives. Raw palette. Never referenced by components.
+   Sage 2.0. Two themes, one set of roles. Components consume the roles and
+   never a raw value. The reasoning behind the palette is in ../../DESIGN.md.
+
+   Two hues carry meaning and nothing else does:
+     green = dividends    blue = what the portfolio is worth
+   Gain and loss colours belong on small change figures only.
    ───────────────────────────────────────────────────────────── */
 :root {
-  --gray-50: #f9f9f8;
-  --gray-100: #f2f2f0;
-  --gray-200: #e8e8e5;
-  --gray-300: #d8d8d4;
-  --gray-400: #adadaa;
-  --gray-500: #878783;
-  --gray-600: #616160;
-  --gray-700: #434342;
-  --gray-800: #292928;
-  --gray-850: #1c1c1b;
-  --gray-900: #161615;
-  --gray-925: #101010;
-  --gray-950: #0d0d0c;
+  /* ground and text */
+  --background: #f7f6f4;
+  --foreground: #1e1d1b;
+  --card: #ffffff;
+  --card-foreground: #1e1d1b;
+  --popover: #ffffff;
+  --popover-foreground: #1e1d1b;
+  --muted: #efeeeb;
+  --muted-foreground: #66645f;
 
-  --sage-50: #eaf2e3;
-  --sage-100: #dde9d8;
-  --sage-200: #bacdc2;
-  --sage-300: #93b0a0;
-  --sage-400: #86ab7c;
-  --sage-500: #3d6a4d;
-  --sage-600: #1f4a35;
-  --sage-700: #3a4f44;
-  --sage-800: #2f4036;
-  --sage-900: #26332c;
+  /* actions. `--primary` is the filled button, `--link-rule` the underline
+     that marks a text link (links are ink, never coloured). */
+  --primary: #22211f;
+  --primary-foreground: #ffffff;
+  --secondary: #efeeeb;
+  --secondary-foreground: #1e1d1b;
+  --accent: #efeeeb;
+  --accent-foreground: #1e1d1b;
+  --destructive: #b5402f;
+  --destructive-foreground: #ffffff;
+  --link-rule: #b7b4ad;
 
-  /* brand indirection — repoint these 8 aliases to rebrand the whole app off sage */
-  --brand-100: var(--sage-100);
-  --brand-200: var(--sage-200);
-  --brand-300: var(--sage-300);
-  --brand-400: var(--sage-400);
-  --brand-500: var(--sage-500);
-  --brand-600: var(--sage-600);
-  --brand-700: var(--sage-700);
-  --brand-800: var(--sage-800);
+  --border: #e8e6e2;
+  --input: #d3d0ca;
+  --ring: #1b7a53;
+  --radius: 20px;
 
-  --green-300: #3dbe86;
-  --green-400: #1f9d67;
-  --green-500: #147d52;
+  /* surfaces. A card is a solid sheet on the ground: no border, no shadow. */
+  --surface-card: #ffffff;
+  --surface-hover: rgba(30, 29, 27, 0.04);
+  --surface-active: #e9e7e3;
+  --surface-focus: #e2e0db;
+  --surface-selected: #ffffff;
+  --hairline: #e8e6e2;
+  --hairline-faint: #eeece9;
+  --track: #eae8e4;
 
-  --red-300: #e87468;
-  --red-400: #d85a4c;
-  --red-500: #c0392b;
+  /* change figures */
+  --gain: #17784c;
+  --gain-foreground: #ffffff;
+  --loss: #b5402f;
+  --loss-foreground: #ffffff;
+  --neutral: #66645f;
+  --neutral-foreground: #ffffff;
 
-  --gold-300: #d6b483;
-  --gold-400: #9a7430;
-  --gold-500: #7a5c1f;
+  /* Dividends, by how sure they are: solid, lighter, outlined. The estimated
+     fill is nearly the card itself, so it must always be drawn with its line. */
+  --certainty-paid: #1f8259;
+  --certainty-confirmed: #5f9f80;
+  --certainty-estimated: #eaf5ef;
+  --certainty-estimated-line: #5f9f80;
 
-  /* Warm paper — the LIGHT theme's ground family, and deliberately not part of
-     the `--gray-*` ramp above. Those greys are true neutrals (R≈G≈B) and have
-     to stay that way: they were made neutral to fix a green cast in dark, and
-     dark still depends on it. Light wants the opposite — a ground with a
-     little warmth in it, so that gold (this file's reserved income hue) reads
-     as chosen rather than as a neutral that got dirty. Two steps are enough;
-     `--paper-200` is here for a third region if one ever earns it. */
-  --paper-50: #faf8f4;
-  --paper-100: #f1ede4;
-  --paper-200: #e6e0d3;
-  --ink-900: #1a1714;
+  --income: #1f8259;
+  --income-fill: #1f8259;
+  --income-muted: #5f9f80;
 
-  --white: #ffffff;
-}
-
-/* ─────────────────────────────────────────────────────────────
-   Layer 2 — semantic roles. The ONLY thing components consume.
-   Light theme.
-   ───────────────────────────────────────────────────────────── */
-:root {
-  --background: var(--paper-50);
-  /* The shell ground. Dark keeps Fey's one-flat-ground rule (identical to
-     --background); light steps it down, because two near-whites separated by
-     a 7%-alpha hairline do not read as two regions. */
-  --sidebar: var(--paper-100);
-  --foreground: var(--ink-900);
-  --card: var(--white);
-  --card-foreground: var(--ink-900);
-  --popover: var(--white);
-  --popover-foreground: var(--ink-900);
-  --muted: var(--paper-100);
-  --muted-foreground: rgba(26, 23, 20, 0.62);
-
-  --primary: var(--brand-600);
-  --primary-foreground: var(--white);
-  --secondary: var(--paper-100);
-  --secondary-foreground: var(--ink-900);
-  --accent: var(--brand-100);
-  --accent-foreground: var(--brand-700);
-  --destructive: var(--red-500);
-  --destructive-foreground: var(--white);
-
-  /* Every alpha below composites over warm paper, so the ink being layered has
-     to be warm too (48 38 22, not the old neutral 20 20 19). A neutral-grey
-     alpha over a warm ground reads as a faint cool film — the thing that made
-     the old light theme look washed out rather than quiet. */
-  --border: rgba(48, 38, 22, 0.12);
-  --input: rgba(48, 38, 22, 0.12);
-  --ring: var(--brand-400);
-  --radius: 16px;
-
-  /* layering — depth from washes and hairlines, not borders (round 3)
-     `--surface-card` carries the card on its own: `Card` draws no border, so
-     this value IS the card edge. It was 0.015 while `--hairline` was 0.07,
-     which meant every card read as an outline with nothing inside it — the
-     exact inversion of this section's name. See DESIGN.md §1 "Depth". */
-  --surface-hover: rgba(48, 38, 22, 0.04);
-  --surface-active: rgba(48, 38, 22, 0.07);
-  --hairline: rgba(48, 38, 22, 0.08);
-  --surface-card: rgba(48, 38, 22, 0.035);
-  --surface-focus: rgba(48, 38, 22, 0.09);
-  --hairline-faint: rgba(48, 38, 22, 0.05);
-  --bloom: color-mix(in srgb, var(--primary) 8%, transparent);
-
-  /* finance semantics — first-class, themeable */
-  --gain: var(--green-500);
-  --gain-foreground: var(--white);
-  --loss: var(--red-500);
-  --loss-foreground: var(--white);
-  --neutral: var(--gray-700);
-  --neutral-foreground: var(--white);
-
-  /* certainty vocabulary — dividend status encoding (paid/confirmed/estimated) */
-  --certainty-paid-bg: color-mix(in srgb, var(--brand-500) 14%, transparent);
-  --certainty-paid-border: color-mix(in srgb, var(--brand-500) 35%, transparent);
-  --certainty-confirmed-border: color-mix(in srgb, var(--brand-500) 55%, transparent);
-  --certainty-estimated-border: color-mix(in srgb, var(--brand-500) 30%, transparent);
-
-  /* Bar fills, light theme — an ordinal confidence ramp, so the steps step in
-     lightness. Inverted relative to dark: on white the darkest gold reads as
-     the most certain, so `paid` is the darkest step here and the lightest one
-     there.
-
-     REVISED 2026-09-14, and it is a deliberate trade. The previous ramp was
-     #3d2a00 / #725200 / #ac7d00, chosen to hold adjacent ΔE 16.3 with the
-     lightest step at 3.69:1. Holding that separation with the lightest step
-     pinned near the 3:1 floor forced the darkest step down to L* ~18, where
-     gold is gamut-starved and simply renders black-brown — the previous
-     comment said as much, noting its own chroma check "reads gray" there. On
-     a real page the /dividends month bars read as a row of near-black blocks
-     with no family resemblance to the gold legend beside them.
-
-     This ramp keeps every step on the pure gold hue (blue channel at 0, so
-     chroma is maximal for that hue at each lightness) and spaces it evenly in
-     lightness at L* ~30 / 45 / 60. Contrast against the white card is
-     9.0 : 5.3 : 3.25 — all still clear of the 3:1 floor. The cost is adjacent
-     separation, now ~15 points of L* rather than ~20: the three steps are
-     closer together than they were, in exchange for all three reading as gold.
-
-     The alternative — outlining or hatching the faintest step so the ramp
-     needs only two fills — is NOT available: see certainty-bars.tsx, where
-     that was tried and reverted because at twelve-thin-bar scale the chart
-     read as a row of near-empty dashed boxes. */
-  --certainty-paid: #5e4000;
-  --certainty-confirmed: #8a6200;
-  --certainty-estimated: #b98600;
-
-  /* income vocabulary — gold's reserved job: dividend/income surfaces only.
-     Two roles, because one value cannot serve both on a light ground:
-     `--income` is TEXT and must clear 4.5:1 against the card, which on white
-     pushes gold down to a brown; `--income-fill` is for AREAS (progress bars,
-     dots, swatches), which only need 3:1 and so can sit where gold still
-     looks like gold. Using the text value as a bar fill is what made the
-     overview's income bar read muddy. In dark the two coincide. */
-  --income: var(--gold-500);
-  --income-fill: var(--gold-400);
-  --income-muted: color-mix(in srgb, var(--gold-500) 55%, transparent);
-
-  /* chart language — line is always the accent; comparisons are muted, dashed.
-     Trade markers are deliberately NOT the accent: --chart-line IS --primary,
-     so a marker in the accent is invisible on the line it sits on. They are
-     drawn in ink over a card-coloured halo that punches them out of the line,
-     and direction is carried by arrow shape rather than colour — a trade is an
-     event, not a verdict, and this file's colours already mean something
-     specific (gold = income, --loss = a loss). */
+  /* portfolio value and anything measured against it */
+  --chart-line: #3b6ea8;
+  --chart-area: #e8eff7;
+  --chart-comparison-1: #8b8881;
+  --chart-comparison-2: #a0713a;
   --chart-marker: var(--foreground);
   --chart-marker-halo: var(--card);
-  --chart-line: var(--primary);
-  --chart-comparison-1: var(--gray-500);
-  --chart-comparison-2: var(--seg-4);
 
-  /* categorical income ramp — curated, income-toned (gold-led), NOT a rainbow.
-     Shared by the dividend composition donut and the holdings "share of income"
-     bars so a holding keeps one color across both. --seg-rest = the "N others"
-     roll-up slice. Light theme. */
-  --seg-1: #c99f4f;
-  --seg-2: #5c8a58;
-  --seg-3: #2f9585;
-  --seg-4: #3d8fce;
-  --seg-5: #8a5fc0;
-  --seg-6: #cf6b4b;
-  --seg-7: #c25574;
-  --seg-rest: #9a9a97;
+  /* categories, in fixed order. Data only. */
+  --seg-1: #117ab2;
+  --seg-2: #966621;
+  --seg-3: #179469;
+  --seg-4: #ad5f9c;
+  --seg-5: #00a6ba;
+  --seg-6: #94483f;
+  --seg-7: #917cc2;
+  --seg-rest: #929d96;
 
-  --ff-display: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --ff-body: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --ff-mono: "Geist Mono", ui-monospace, monospace;
+  --ff-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --ff-sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Dark theme — same roles, remapped. */
 .dark {
-  --background: var(--gray-950);
-  --sidebar: var(--gray-950);
-  --foreground: #ececea;
-  --card: #161615;
-  --card-foreground: #ececea;
-  --popover: #161615;
-  --popover-foreground: #ececea;
-  --muted: var(--gray-800);
-  --muted-foreground: rgba(236, 236, 234, 0.64);
+  --background: #121211;
+  --foreground: #f4f3f0;
+  --card: #1c1c1a;
+  --card-foreground: #f4f3f0;
+  --popover: #262624;
+  --popover-foreground: #f4f3f0;
+  --muted: #262624;
+  --muted-foreground: #a9a7a1;
 
-  --primary: var(--brand-400);
-  --primary-foreground: var(--gray-950);
-  --secondary: var(--gray-800);
-  --secondary-foreground: #ececea;
-  --accent: var(--brand-800);
-  --accent-foreground: var(--brand-100);
-  --destructive: var(--red-400);
-  --destructive-foreground: var(--gray-950);
+  --primary: #f4f3f0;
+  --primary-foreground: #161615;
+  --secondary: #2e2e2b;
+  --secondary-foreground: #f4f3f0;
+  --accent: #262624;
+  --accent-foreground: #f4f3f0;
+  --destructive: #f2907d;
+  --destructive-foreground: #161615;
+  --link-rule: #5c5b56;
 
-  --border: rgba(255, 255, 255, 0.09);
-  --input: rgba(255, 255, 255, 0.09);
-  --ring: var(--brand-500);
+  --border: #2d2d2a;
+  --input: #45443f;
+  --ring: #4fbd8b;
 
-  --surface-hover: rgba(255, 255, 255, 0.04);
-  --surface-active: rgba(255, 255, 255, 0.07);
-  --hairline: rgba(255, 255, 255, 0.07);
-  --surface-card: rgba(255, 255, 255, 0.035);
-  --surface-focus: rgba(255, 255, 255, 0.09);
-  --hairline-faint: rgba(255, 255, 255, 0.05);
-  --bloom: color-mix(in srgb, var(--primary) 10%, transparent);
+  --surface-card: #1c1c1a;
+  --surface-hover: rgba(244, 243, 240, 0.05);
+  --surface-active: #2a2a27;
+  --surface-focus: #33332f;
+  --surface-selected: #3a3a36;
+  --hairline: #2d2d2a;
+  --hairline-faint: #272725;
+  --track: #30302d;
 
-  --gain: var(--green-300);
-  --gain-foreground: var(--gray-950);
-  --loss: var(--red-300);
-  --loss-foreground: var(--gray-950);
-  --neutral: var(--gray-400);
-  --neutral-foreground: var(--gray-950);
+  --gain: #5cc896;
+  --gain-foreground: #161615;
+  --loss: #f2907d;
+  --loss-foreground: #161615;
+  --neutral: #a9a7a1;
+  --neutral-foreground: #161615;
 
-  --certainty-paid-bg: color-mix(in srgb, var(--brand-400) 20%, transparent);
-  --certainty-paid-border: color-mix(in srgb, var(--brand-400) 40%, transparent);
-  --certainty-confirmed-border: color-mix(in srgb, var(--brand-400) 55%, transparent);
-  --certainty-estimated-border: color-mix(in srgb, var(--brand-400) 32%, transparent);
+  --certainty-paid: #45b583;
+  --certainty-confirmed: #2f7a5a;
+  --certainty-estimated: #1d2b24;
+  --certainty-estimated-line: #40866a;
 
-  /* Bar fills — an ordinal confidence ramp, not a categorical palette, so the
-     steps step in lightness. Validated against this surface: adjacent ΔE 16.1
-     (normal vision, floor 15) and the lowest step 3.42:1 against the card. The
-     previous ramp was --primary at 90/52/24% alpha, which resolved to ΔE 14.2
-     and 1.47:1 — indistinguishable, and invisible, respectively. Sage green
-     cannot carry this ramp: stepped properly its darkest tone still lands at
-     2.93:1, under the 3:1 floor. Gold can, and gold is already this file's
-     reserved income hue. */
-  --certainty-paid: #e8cfa6;
-  --certainty-confirmed: #c2985c;
-  --certainty-estimated: #8a6a3f;
+  --income: #45b583;
+  --income-fill: #45b583;
+  --income-muted: #40866a;
 
-  /* Dark needs no text/fill split: gold is comfortably chromatic at the
-     lightness that reads on near-black, so both roles take the same value.
-     The alias exists so components can name the role they mean. */
-  --income: var(--gold-300);
-  --income-fill: var(--gold-300);
-  --income-muted: color-mix(in srgb, var(--gold-300) 55%, transparent);
+  --chart-line: #82b1e4;
+  --chart-area: #1f2a37;
+  --chart-comparison-1: #8b8982;
+  --chart-comparison-2: #d9ab6e;
 
-  --chart-marker: var(--foreground);
-  --chart-marker-halo: var(--card);
-  --chart-line: var(--primary);
-  --chart-comparison-1: var(--gray-400);
-  --chart-comparison-2: var(--seg-4);
-
-  /* categorical income ramp — dark theme (brighter to hold up on gray-950). */
-  --seg-1: #e0c184;
-  --seg-2: #8fbf82;
-  --seg-3: #4fc2ad;
-  --seg-4: #6fb6f0;
-  --seg-5: #b691e0;
-  --seg-6: #ef9576;
-  --seg-7: #e485a0;
-  --seg-rest: #5a5a57;
+  --seg-1: #6197d3;
+  --seg-2: #d2883a;
+  --seg-3: #40b38d;
+  --seg-4: #bb678f;
+  --seg-5: #18b1c5;
+  --seg-6: #d98269;
+  --seg-7: #8b80d3;
+  --seg-rest: #7f8e86;
 }
-
-/* ─────────────────────────────────────────────────────────────
-   Adding a theme = copy this block, rename the selector, retarget
-   the roles. No component changes required.
-   ───────────────────────────────────────────────────────────── */
-/*
-[data-theme="warm"] {
-  --background: #f7f4ec;
-  --foreground: #2f4538;
-  ...
-}
-*/

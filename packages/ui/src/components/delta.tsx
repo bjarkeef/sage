@@ -64,7 +64,8 @@ export function Delta({
       className={cn(
         "inline-flex items-center gap-1 tabular-nums",
         toneClass[tone],
-        variant === "chip" && cn("rounded-full px-2 py-0.5 font-mono text-xs", chipToneClass[tone]),
+        variant === "chip" &&
+          cn("rounded-full px-2 py-0.5 tabular-nums text-xs", chipToneClass[tone]),
         className,
       )}
       data-tone={tone}

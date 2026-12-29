@@ -9,11 +9,11 @@ import {
   CardTitle,
   EmptyState,
   ErrorState,
+  PageHeader,
   PageShell,
   Switch,
   buttonVariants,
 } from "@sage/ui";
-import { AppPageHeader } from "../../../components/app-page-header";
 import { getDiversification, getUserSettings } from "../../../lib/api";
 import { qk } from "../../../lib/query/keys";
 import { formatMoney } from "../../../lib/format";
@@ -61,14 +61,14 @@ function HoldingRows({ buckets }: { buckets: BucketRow[] }) {
     <div className="mt-4 space-y-3 border-t border-hairline-faint pt-3">
       {buckets.map((bucket) => (
         <div key={bucket.label}>
-          <p className="label-caps text-muted-foreground">{bucket.label}</p>
+          <p className="label-quiet text-muted-foreground">{bucket.label}</p>
           {bucket.holdings.map((holding, i) => (
             <div
               key={`${holding.symbol ?? holding.name}-${holding.label}-${i}`}
               className="flex items-baseline justify-between gap-3 py-1"
             >
               <span className="min-w-0 flex-1 truncate text-sm">{holding.label}</span>
-              <span className="font-mono text-data tabular-nums text-muted-foreground">
+              <span className="text-data tabular-nums text-muted-foreground">
                 {holding.percentOfBucket.toFixed(1)}%
               </span>
             </div>
@@ -111,7 +111,7 @@ export function DiversificationClient() {
   if (isError || !data) {
     return (
       <PageShell>
-        <AppPageHeader title="Diversification" />
+        <PageHeader title="Allocation" />
         <ErrorState message="Could not load diversification data." onRetry={() => void refetch()} />
       </PageShell>
     );
@@ -151,7 +151,7 @@ export function DiversificationClient() {
   if (!hasPositions) {
     return (
       <PageShell>
-        <AppPageHeader title="Diversification" description="How your portfolio is spread." />
+        <PageHeader title="Allocation" description="How your portfolio is spread." />
         <EmptyState
           message="Nothing to spread yet. Add a holding or import your transactions, and this page will break them down by sector, country, asset class and currency."
           action={
@@ -166,7 +166,7 @@ export function DiversificationClient() {
 
   return (
     <PageShell>
-      <AppPageHeader title="Diversification" description="How your portfolio is spread." />
+      <PageHeader title="Allocation" description="How your portfolio is spread." />
       <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2">
         <ToggleField label="X-Ray funds" checked={xray} onChange={setXray} />
         <ToggleField label="Buy in" checked={buyIn} onChange={setBuyIn} />

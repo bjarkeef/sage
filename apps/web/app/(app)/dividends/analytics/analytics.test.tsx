@@ -145,7 +145,9 @@ describe("DividendAnalyticsPage — Yield card gross/net", () => {
 
     renderWithClient(<DividendAnalyticsPage />, qc);
 
-    await waitFor(() => expect(screen.getByText("Dividend analytics")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Income" })).toBeInTheDocument(),
+    );
 
     // Gross forward yield = 100 / 1000 * 100 = 10%, computed from the raw
     // (un-netted) payload the hook exposes as `gross`.
@@ -161,7 +163,9 @@ describe("DividendAnalyticsPage — Yield card gross/net", () => {
 
     renderWithClient(<DividendAnalyticsPage />, qc);
 
-    await waitFor(() => expect(screen.getByText("Dividend analytics")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Income" })).toBeInTheDocument(),
+    );
 
     // Position yieldOnCost = 0.08 (8%, gross) × factor 0.65 = 5.2%.
     // Yield card ("On cost" slot, 2 decimals):
@@ -177,7 +181,9 @@ describe("DividendAnalyticsPage — Yield card gross/net", () => {
 
     renderWithClient(<DividendAnalyticsPage />, qc);
 
-    await waitFor(() => expect(screen.getByText("Dividend analytics")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Income" })).toBeInTheDocument(),
+    );
 
     // Forward 12m income = 1000 gross × 0.65 = 650.
     expect(screen.getByTestId("annual-income")).toHaveTextContent("$650");
@@ -192,7 +198,9 @@ describe("DividendAnalyticsPage — Yield card gross/net", () => {
 
     renderWithClient(<DividendAnalyticsPage />, qc);
 
-    await waitFor(() => expect(screen.getByText("Dividend analytics")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Income" })).toBeInTheDocument(),
+    );
 
     // Gross forward yield is unaffected by the tax rate — still 10%. Computing
     // it from the raw `gross` payload (rather than dividing the netted figure
@@ -212,10 +220,12 @@ describe("DividendAnalyticsPage — Yield card gross/net", () => {
 
     renderWithClient(<DividendAnalyticsPage />, qc);
 
-    await waitFor(() => expect(screen.getByText("Dividend analytics")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Income" })).toBeInTheDocument(),
+    );
 
     const ticker = screen.getByTestId("cashflow-symbol-O");
-    expect(ticker.className).not.toMatch(/font-mono/);
+    expect(ticker.className).not.toMatch(/tabular-nums/);
   });
 
   it("shows the FX-unavailable banner only when fxIncomplete is set", async () => {
@@ -225,7 +235,9 @@ describe("DividendAnalyticsPage — Yield card gross/net", () => {
 
     renderWithClient(<DividendAnalyticsPage />, qc);
 
-    await waitFor(() => expect(screen.getByText("Dividend analytics")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Income" })).toBeInTheDocument(),
+    );
     expect(
       screen.queryByText(/Exchange rates are temporarily unavailable/),
     ).not.toBeInTheDocument();
@@ -238,7 +250,9 @@ describe("DividendAnalyticsPage — Yield card gross/net", () => {
 
     renderWithClient(<DividendAnalyticsPage />, qc2);
 
-    await waitFor(() => expect(screen.getByText("Dividend analytics")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Income" })).toBeInTheDocument(),
+    );
     expect(screen.getByText(/Exchange rates are temporarily unavailable/)).toBeInTheDocument();
   });
 

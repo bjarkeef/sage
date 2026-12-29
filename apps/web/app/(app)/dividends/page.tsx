@@ -5,6 +5,7 @@ import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Card,
+  PageHeader,
   PageShell,
   SegmentedControl,
   Button,
@@ -13,8 +14,9 @@ import {
   PopoverContent,
   EmptyState,
   buttonVariants,
+  cn,
+  fieldClass,
 } from "@sage/ui";
-import { AppPageHeader } from "../../../components/app-page-header";
 import { getPortfolio, syncDividends } from "../../../lib/api";
 import { qk } from "../../../lib/query/keys";
 import { invalidateFor } from "../../../lib/query/invalidation";
@@ -212,7 +214,7 @@ export default function DividendsPage() {
   if (portfolio && portfolio.positions.length === 0 && events.length === 0) {
     return (
       <PageShell>
-        <AppPageHeader title="Dividends" description={null} />
+        <PageHeader title="Dividends" description={null} />
         <EmptyState
           message="No dividends yet. Import your transactions and Sage fills this calendar from each holding's payment history — what has been paid, what is confirmed, and what is still an estimate."
           action={
@@ -227,7 +229,7 @@ export default function DividendsPage() {
 
   return (
     <PageShell>
-      <AppPageHeader
+      <PageHeader
         title="Dividends"
         description={incomeLoading ? null : <TaxBasisNote rate={income?.dividendTaxRate ?? null} />}
         actions={
@@ -238,7 +240,7 @@ export default function DividendsPage() {
               onChange={(e) =>
                 setCalendarDate((d) => new Date(Number(e.target.value), d.getMonth(), 1))
               }
-              className="h-8 rounded-control border border-border bg-transparent px-2 text-sm"
+              className={cn(fieldClass, "h-10 w-auto rounded-full px-3 text-sm")}
             >
               {yearOptions.map((y) => (
                 <option key={y} value={y}>

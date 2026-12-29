@@ -6,7 +6,7 @@ export default function SettingsLoading() {
     <PageShell
       animate={false}
       width="narrow"
-      className="py-10"
+      className="pb-10"
       role="status"
       aria-label="Loading settings"
     >

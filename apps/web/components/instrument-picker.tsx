@@ -37,7 +37,9 @@ export function InstrumentPicker({
         <div className="truncate text-sm font-medium">{instrument.symbol}</div>
         <div className="truncate text-xs text-muted-foreground">{instrument.name}</div>
       </div>
-      <span className="ml-auto font-mono text-xs text-muted-foreground">{instrument.currency}</span>
+      <span className="ml-auto tabular-nums text-xs text-muted-foreground">
+        {instrument.currency}
+      </span>
       {!locked && (
         <Button variant="ghost" size="sm" onClick={() => onClear?.()}>
           Change

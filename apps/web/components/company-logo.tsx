@@ -72,7 +72,7 @@ export function CompanyLogo({ website, symbol, size = 40 }: CompanyLogoProps) {
     return (
       <div
         aria-hidden="true"
-        className="flex shrink-0 items-center justify-center rounded-control bg-muted font-mono text-xs font-medium text-muted-foreground"
+        className="flex shrink-0 items-center justify-center rounded-control bg-muted tabular-nums text-xs font-medium text-muted-foreground"
         style={{ width: size, height: size }}
       >
         {initials}

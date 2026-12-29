@@ -183,7 +183,7 @@ export function TransactionsSection({
                           </div>
                           <div role="cell" className="relative flex min-w-0 flex-col items-end">
                             <div className="min-w-0 text-right">
-                              <div className="font-mono text-data tabular-nums">
+                              <div className="text-data tabular-nums">
                                 {r.type === "split"
                                   ? `${formatQuantity(r.quantity)} : 1`
                                   : totalLabel(r)}

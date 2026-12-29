@@ -76,12 +76,12 @@ function healthValue(health: ProviderHealthDTO): string {
 function InfoGroup({ label, rows }: { label: string; rows: [string, string][] }) {
   return (
     <div>
-      <h4 className="label-caps text-muted-foreground">{label}</h4>
+      <h4 className="label-quiet text-muted-foreground">{label}</h4>
       <dl className="mt-2 space-y-1.5">
         {rows.map(([key, value]) => (
           <div key={key} className="flex items-baseline justify-between gap-4">
             <dt className="text-xs text-muted-foreground">{key}</dt>
-            <dd className="font-mono text-data tabular-nums">{value}</dd>
+            <dd className="text-data tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
@@ -204,7 +204,7 @@ export function SystemSection() {
                   looking through Settings for a control that was in the page
                   header all along. */}
               <div className="flex items-center justify-between gap-3">
-                <h4 className="label-caps text-muted-foreground">Exchange rates</h4>
+                <h4 className="label-quiet text-muted-foreground">Exchange rates</h4>
                 <CurrencyPicker initialCurrency={status.fx.displayCurrency} />
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{fxSummary(status.fx)}</p>

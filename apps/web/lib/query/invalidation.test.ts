@@ -21,7 +21,7 @@ describe("invalidateFor", () => {
     }
   });
 
-  it("currency changes invalidate only currency-keyed families + settings", async () => {
+  it("a currency change refreshes every converted figure, from whichever page it is made", async () => {
     const qc = new QueryClient();
     const spy = vi.spyOn(qc, "invalidateQueries").mockResolvedValue();
     await invalidateFor(qc, "currency");
@@ -29,7 +29,13 @@ describe("invalidateFor", () => {
     expect(invalidated.sort()).toEqual(
       [
         "dashboard",
+        "portfolio",
+        "performance",
+        "dividend-income",
         "diversification",
+        "transactions",
+        "asset-detail",
+        "corporate-actions",
         "portfolio-history",
         "user-settings",
         "categories",

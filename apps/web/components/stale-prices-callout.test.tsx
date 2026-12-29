@@ -42,4 +42,18 @@ describe("StalePricesCallout", () => {
     expect(text).toMatch(/OLDCO is priced from/);
     expect(text).toMatch(/chart history for LAGCO stops/i);
   });
+
+  // The server and the browser can receive the rows in different orders, and
+  // two different sentences would make React redraw the page.
+  it("reads the same whichever order holdings with one date arrive in", () => {
+    const rows = ["OLDCO", "LAGCO", "MIDCO"].map((symbol) => ({
+      symbol,
+      asOf: "2026-08-12",
+      quotedToday: false,
+    }));
+    const text = (stale: typeof rows) =>
+      render(<StalePricesCallout stale={stale} />).container.textContent;
+    expect(text(rows)).toBe(text([...rows].reverse()));
+    expect(text(rows)).toMatch(/LAGCO.*MIDCO.*OLDCO/);
+  });
 });

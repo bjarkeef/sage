@@ -129,7 +129,7 @@ export function PerformanceStudio() {
     <div className="space-y-8">
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4">
-          <span className="label-caps text-muted-foreground">Time-weighted return</span>
+          <span className="label-quiet text-muted-foreground">Time-weighted return</span>
           <SegmentedControl options={RANGES} value={range} onChange={setRange} size="sm" />
         </div>
         <div>
