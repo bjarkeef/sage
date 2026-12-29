@@ -245,7 +245,7 @@ export function MonthlyIncomeChart({
           ))}
           {hovered.total === 0 && <div>Nothing due</div>}
           {markedAverage !== null && (
-            <ChartTipRow label="Average per month" value={exact(markedAverage)} />
+            <ChartTipRow label="Average" value={exact(markedAverage)} />
           )}
         </ChartTip>
       )}

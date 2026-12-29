@@ -34,8 +34,11 @@ export function StalePricesCallout({
 }) {
   if (stale.length === 0) return null;
 
-  // Oldest first: the one furthest behind is the one worth looking at.
-  const sorted = [...stale].sort((a, b) => (a.asOf < b.asOf ? -1 : 1));
+  // Oldest first: the one furthest behind is the one worth looking at. Then by
+  // symbol, so the order never depends on how the rows happened to arrive.
+  const sorted = [...stale].sort(
+    (a, b) => a.asOf.localeCompare(b.asOf) || a.symbol.localeCompare(b.symbol),
+  );
   const oldPrice = sorted.filter((s) => !s.quotedToday);
   const oldHistory = sorted.filter((s) => s.quotedToday);
 
