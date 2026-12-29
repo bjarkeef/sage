@@ -244,9 +244,7 @@ export function MonthlyIncomeChart({
             <ChartTipRow key={c} label={CERTAINTY_LABEL[c]} value={exact(hovered[c])} />
           ))}
           {hovered.total === 0 && <div>Nothing due</div>}
-          {markedAverage !== null && (
-            <ChartTipRow label="Average" value={exact(markedAverage)} />
-          )}
+          {markedAverage !== null && <ChartTipRow label="Average" value={exact(markedAverage)} />}
         </ChartTip>
       )}
       <p className="sr-only" aria-live="polite">
