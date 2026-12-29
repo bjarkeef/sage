@@ -32,6 +32,10 @@ type Props =
       triggerSize?: "default" | "sm";
       /** Render the trigger as an icon-only button (holdings rows). */
       triggerIconOnly?: boolean;
+      /** Set both to open the dialog from somewhere else, such as a menu that
+       *  closes behind it. No trigger is drawn then. */
+      open?: boolean;
+      onOpenChange?: (open: boolean) => void;
     }
   | { mode: "edit"; row: TransactionRow; open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -56,7 +60,7 @@ export function TransactionDialog(props: Props) {
   // `props.mode === "edit"` check — TypeScript narrows the discriminated union
   // through that check directly, not through a `const isEdit` alias.
   const [addOpen, setAddOpen] = React.useState(false);
-  const open = props.mode === "edit" ? props.open : addOpen;
+  const open = props.open ?? addOpen;
 
   const fixedInstrument = props.mode === "add" ? props.instrument : undefined;
 
@@ -70,6 +74,7 @@ export function TransactionDialog(props: Props) {
 
   function handleOpenChange(next: boolean) {
     if (props.mode === "edit") props.onOpenChange(next);
+    else if (props.onOpenChange) props.onOpenChange(next);
     else setAddOpen(next);
     if (!next) {
       setFormError(null);
@@ -201,7 +206,7 @@ export function TransactionDialog(props: Props) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {props.mode === "add" && (
+      {props.mode === "add" && props.open === undefined && (
         <DialogTrigger asChild>
           <Button
             variant={props.triggerVariant}

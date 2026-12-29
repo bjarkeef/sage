@@ -14,11 +14,11 @@ describe("RowGrid family", () => {
       </RowGrid>,
     );
     expect(screen.getByTestId("grid")).toHaveAttribute("role", "table");
-    expect(screen.getByText("Name").className).toContain("label-caps");
+    expect(screen.getByText("Name").className).toContain("label-quiet");
     expect(screen.getByText("Value").className).toContain("text-right");
     const row = screen.getByTestId("row");
     expect(row.className).toContain("hover:bg-surface-hover");
-    expect(screen.getByText("$4,976.85").className).toContain("font-mono");
+    expect(screen.getByText("$4,976.85").className).toContain("tabular-nums");
     expect(screen.getByText("Apple Inc.").className).toContain("text-muted-foreground");
   });
 
@@ -30,6 +30,6 @@ describe("RowGrid family", () => {
         </DataRow>
       </RowGrid>,
     );
-    expect(screen.getByText("Apple").className).not.toContain("font-mono");
+    expect(screen.getByText("Apple").className).not.toContain("tabular-nums");
   });
 });

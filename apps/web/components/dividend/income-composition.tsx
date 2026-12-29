@@ -108,9 +108,7 @@ export function IncomeComposition({ groups }: { groups: DividendIncomeDTO["incom
                 style={{ background: segColor(i) }}
               />
               <span className="min-w-0 flex-1 truncate">{r.label}</span>
-              <span className="font-mono tabular-nums text-muted-foreground">
-                {formatShare(r.share)}
-              </span>
+              <span className="tabular-nums text-muted-foreground">{formatShare(r.share)}</span>
             </div>
           ))}
         </div>

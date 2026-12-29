@@ -1,99 +1,80 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 let pathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
-vi.mock("./sign-out-button", () => ({ SignOutButton: () => <button>Sign out</button> }));
-
-import { mobileTabs, navItems } from "../lib/nav";
+import { places } from "../lib/nav";
 import { MobileNav } from "./mobile-nav";
+import { SectionTabs } from "./section-tabs";
 
 function renderNav(at = "/") {
   pathname = at;
-  return render(<MobileNav />);
+  render(<MobileNav />);
+  return screen.getByRole("navigation", { name: "Main" });
 }
 
+const current = (nav: HTMLElement) => within(nav).queryAllByRole("link", { current: "page" });
+
 describe("MobileNav", () => {
-  it("is the phone's navigation only — the sidebar takes over from md up", () => {
-    const { container } = renderNav();
-    const bar = container.querySelector("nav") as HTMLElement;
+  it("is the phone's navigation only: the top bar takes over from md up", () => {
+    const bar = renderNav();
     expect(bar.className).toContain("md:hidden");
     expect(bar.className).toContain("fixed");
   });
 
-  it("shows a tab for each daily route", () => {
-    renderNav();
-    const bar = screen.getByRole("navigation");
-    for (const tab of mobileTabs) {
-      expect(within(bar).getByRole("link", { name: tab.label })).toBeInTheDocument();
-    }
+  it("shows the five places and nothing else", () => {
+    const names = within(renderNav())
+      .getAllByRole("link")
+      .map((a) => a.textContent);
+    expect(names).toEqual(places.map((p) => p.label));
   });
 
-  // The bar is a shortcut, not the whole map. Every route stays reachable, or a
-  // phone user simply cannot get to Import or Settings.
-  it("reaches every remaining route through More", async () => {
-    const user = userEvent.setup();
-    renderNav();
-    await user.click(screen.getByRole("button", { name: /more/i }));
-
-    const sheet = await screen.findByRole("dialog");
-    for (const item of navItems) {
-      expect(
-        within(sheet).getByRole("link", { name: item.label }),
-        `${item.label} unreachable on a phone`,
-      ).toBeInTheDocument();
-    }
+  // "/" is a prefix of every route, so a startsWith test would light Home on
+  // every page.
+  it.each([
+    ["/", "Home"],
+    ["/holdings", "Portfolio"],
+    ["/news", "Portfolio"],
+    ["/asset/KO", "Portfolio"],
+    ["/dividends", "Income"],
+    ["/dividends/analytics", "Income"],
+    ["/goal", "Goal"],
+  ])("marks one place on %s", (path, label) => {
+    const lit = current(renderNav(path));
+    expect(lit).toHaveLength(1);
+    expect(lit[0]).toHaveAccessibleName(label);
   });
 
-  it("carries the account controls the sidebar keeps in its footer", async () => {
-    const user = userEvent.setup();
-    renderNav();
-    await user.click(screen.getByRole("button", { name: /more/i }));
+  it("marks no place on a page outside all five", () => {
+    expect(current(renderNav("/settings"))).toHaveLength(0);
+  });
+});
 
-    const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+describe("SectionTabs", () => {
+  const tabs = (at: string, news = true) => {
+    pathname = at;
+    render(<SectionTabs news={news} />);
+    return screen.queryByRole("navigation");
+  };
+
+  // `/dividends` is a prefix of `/dividends/analytics`; only the page itself
+  // may be marked.
+  it("marks only the open page", () => {
+    const lit = current(tabs("/dividends/analytics")!);
+    expect(lit).toHaveLength(1);
+    expect(lit[0]).toHaveAttribute("href", "/dividends/analytics");
   });
 
-  it("marks the current route so the bar says where you are", () => {
-    renderNav("/holdings");
-    const bar = screen.getByRole("navigation");
-    const current = within(bar).getByRole("link", { name: "Holdings" });
-    expect(current).toHaveAttribute("aria-current", "page");
-    expect(within(bar).getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
+  it("leaves News out when the instance serves none", () => {
+    expect(within(tabs("/holdings", false)!).queryByRole("link", { name: "News" })).toBeNull();
   });
 
-  // `/dividends` is a prefix of `/dividends/analytics`. Under a plain
-  // startsWith both dividend entries claim the page: two highlighted rows in
-  // the sheet, and aria-current on the bar's Calendar tab while the user is
-  // looking at Analytics.
-  it("marks only the deepest entry on a nested dividends route", async () => {
-    const user = userEvent.setup();
-    renderNav("/dividends/analytics");
-
-    const bar = screen.getByRole("navigation");
-    expect(within(bar).queryByRole("link", { current: "page" })).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: /more/i }));
-    const sheet = await screen.findByRole("dialog");
-    const current = within(sheet).getAllByRole("link", { current: "page" });
-    expect(current).toHaveLength(1);
-    expect(current[0]).toHaveAccessibleName("Analytics");
+  it("offers News when the instance serves it", () => {
+    expect(within(tabs("/holdings")!).getByRole("link", { name: "News" })).toBeInTheDocument();
   });
 
-  // "/" is a prefix of every route, so a startsWith test lights every tab at
-  // once. Overview is active only on Overview.
-  it("does not light Overview while on another route", () => {
-    renderNav("/dividends");
-    const bar = screen.getByRole("navigation");
-    expect(within(bar).getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
-    // The bottom bar keeps saying "Dividends" even though the sidebar entry
-    // behind it is called "Calendar" — the bar has no group header to supply
-    // the topic.
-    expect(within(bar).getByRole("link", { name: "Dividends" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+  it.each(["/", "/goal", "/settings", "/asset/KO"])("draws nothing on %s", (path) => {
+    expect(tabs(path)).toBeNull();
   });
 });

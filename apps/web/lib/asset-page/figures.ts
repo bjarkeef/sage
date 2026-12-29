@@ -1,5 +1,4 @@
 import { formatMonthYear } from "../format";
-import { payFrequency } from "../income-tape/aggregates";
 import type {
   AssetDetailDTO,
   AssetDividendsDTO,
@@ -67,8 +66,17 @@ export function nextPayment(
   );
 }
 
+export function payFrequency(perYear: number): string | null {
+  if (perYear >= 11) return "pays monthly";
+  if (perYear >= 4) return "pays quarterly";
+  if (perYear === 3) return "pays three times a year";
+  if (perYear === 2) return "pays twice a year";
+  if (perYear === 1) return "pays once a year";
+  return null;
+}
+
 /** "pays quarterly" etc., from the busier of the last 12 months' ex-dates and
- *  the next 12 months' — `payFrequency`, shared with the income tape. */
+ *  the next 12 months'. */
 export function payFrequencyOf(
   history: AssetDividendsDTO["history"],
   upcoming: AssetUpcomingDTO[],

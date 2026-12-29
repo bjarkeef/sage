@@ -16,7 +16,7 @@ function WeightRow({ label, weight, max }: { label: string; weight: number; max:
           style={{ width: `${max > 0 ? (weight / max) * 100 : 0}%`, background: "var(--seg-2)" }}
         />
       </div>
-      <span className="w-14 shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground">
+      <span className="w-14 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
         {(weight * 100).toFixed(2)}%
       </span>
     </div>

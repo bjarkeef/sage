@@ -13,6 +13,7 @@ import {
   Input,
   PageHeader,
   PageShell,
+  fieldClass,
 } from "@sage/ui";
 import { saveCategories } from "../../../lib/api";
 import { invalidateFor } from "../../../lib/query/invalidation";
@@ -24,7 +25,7 @@ import type {
   SaveCategoryInput,
 } from "../../../lib/types";
 
-const selectClass = "h-9 rounded-control border border-border bg-transparent px-2 text-sm";
+const selectClass = cn(fieldClass, "w-auto px-3 text-sm");
 
 interface EditorHolding {
   symbol: string;
@@ -278,7 +279,7 @@ export function CategoriesEditor({
           <div className="flex flex-wrap items-center gap-4">
             <span
               className={cn(
-                "font-mono text-data tabular-nums",
+                "text-data tabular-nums",
                 targetSum > 100 ? "text-loss" : "text-muted-foreground",
               )}
             >
@@ -401,7 +402,7 @@ export function CategoriesEditor({
                         placeholder="—"
                         onChange={(e) => retarget(category.key, e.target.value)}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-16 text-right font-mono text-data tabular-nums"
+                        className="w-16 text-right text-data tabular-nums"
                       />
                       <span className="text-xs text-muted-foreground">%</span>
                     </div>
@@ -438,7 +439,7 @@ export function CategoriesEditor({
                             retargetHolding(category.key, holding.symbol, e.target.value)
                           }
                           onClick={(e) => e.stopPropagation()}
-                          className="w-16 text-right font-mono text-data tabular-nums"
+                          className="w-16 text-right text-data tabular-nums"
                         />
                         <span className="text-xs text-muted-foreground">%</span>
                         <Button
@@ -482,7 +483,7 @@ export function CategoriesEditor({
                     value={h.targetPct}
                     placeholder="0"
                     onChange={(e) => retargetRootHolding(h.symbol, e.target.value)}
-                    className="w-16 text-right font-mono text-data tabular-nums"
+                    className="w-16 text-right text-data tabular-nums"
                   />
                   <span className="text-xs text-muted-foreground">%</span>
                   <Button

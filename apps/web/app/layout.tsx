@@ -1,26 +1,21 @@
 import "./globals.css";
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Hanken_Grotesk, Newsreader } from "next/font/google";
 import { ThemeProvider } from "@sage/ui";
 import Script from "next/script";
 import { Providers } from "./providers";
 
-const geistDisplay = Geist({
-  subsets: ["latin"],
+const serif = Newsreader({
+  subsets: ["latin", "latin-ext"],
   display: "swap",
-  variable: "--ff-display",
+  axes: ["opsz"],
+  variable: "--ff-serif",
 });
 
-const geistBody = Geist({
-  subsets: ["latin"],
+const sans = Hanken_Grotesk({
+  subsets: ["latin", "latin-ext"],
   display: "swap",
-  variable: "--ff-body",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--ff-mono",
+  variable: "--ff-sans",
 });
 
 export const metadata = {
@@ -45,25 +40,21 @@ export const metadata = {
 export const viewport = {
   viewportFit: "cover" as const,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9f9f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0d0c" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f5f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b2420" },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geistDisplay.variable} ${geistBody.variable} ${geistMono.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${sans.variable}`}>
       <body className="h-screen overflow-hidden bg-background font-body text-foreground antialiased">
         {/* The API URL and the default logo key, read from the server's
             environment at run time so one published image serves any address.
             beforeInteractive puts it ahead of every app chunk, so the auth
             client and the first fetch already see it. lib/runtime-config.ts. */}
         <Script src="/runtime-config.js" strategy="beforeInteractive" />
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Providers>{children}</Providers>
         </ThemeProvider>
       </body>

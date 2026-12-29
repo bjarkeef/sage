@@ -6,7 +6,6 @@ type MutationKind =
   | "import"
   | "dividend-sync"
   | "currency"
-  | "overview-prefs"
   | "dividend-tax-rate"
   | "allow-negative-dividend-growth"
   | "categories";
@@ -39,21 +38,16 @@ const MAP: Record<MutationKind, readonly string[]> = {
   holdings: PORTFOLIO_WIDE,
   import: PORTFOLIO_WIDE,
   "dividend-sync": ["dividend-income", "dashboard"],
-  // `system-status` carries the FX block, which is display-currency-derived:
-  // it reports the pairs the book has to convert, so switching currency
-  // changes the whole answer.
+  // Every converted figure changes with the display currency, and the picker is
+  // in the account menu, so it can be used from any page.
   currency: [
-    "dashboard",
-    "diversification",
+    ...PORTFOLIO_WIDE,
     "portfolio-history",
     "user-settings",
-    "categories",
-    "system-status",
     // Goal refuses a multi-currency book with no display currency, so setting
     // one changes its answer outright.
     "goal",
   ],
-  "overview-prefs": ["user-settings", "dashboard"],
   "dividend-tax-rate": ["user-settings", "dividend-income"],
   "allow-negative-dividend-growth": ["user-settings", "goal"],
   categories: ["categories"],

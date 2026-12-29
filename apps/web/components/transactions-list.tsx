@@ -118,19 +118,21 @@ export function TransactionsList() {
             data-testid="txn-month"
             className="flex items-baseline justify-between border-b border-hairline px-3 pb-2"
           >
-            <span className="label-caps text-muted-foreground">{group.label}</span>
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="label-quiet text-muted-foreground">{group.label}</span>
+            <span className="text-xs tabular-nums text-muted-foreground">
               {group.rows.length} {group.rows.length === 1 ? "transaction" : "transactions"}
             </span>
           </div>
           <div className="mt-1 space-y-0.5">
             {group.rows.map((r) => (
+              // On a phone the kind of transaction and the two buttons take a
+              // second line; five columns in 350px left no room for the amount.
               <div
                 key={r.id}
-                className="group grid grid-cols-[64px_auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-control px-3 py-2 transition-colors hover:bg-surface-hover"
+                className="group grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-control px-3 py-2 transition-colors hover:bg-surface-hover sm:grid-cols-[64px_auto_minmax(0,1fr)_auto_auto]"
               >
                 <span className="text-xs text-muted-foreground">{dayLabel(r.tradeDate)}</span>
-                <span className="flex items-center gap-1">
+                <span className="col-start-2 row-start-2 flex items-center gap-1 sm:col-auto sm:row-auto">
                   <Chip tone={typeChipTone[r.type]}>{r.type}</Chip>
                   {r.source === "auto" && (
                     <Chip
@@ -142,13 +144,14 @@ export function TransactionsList() {
                     </Chip>
                   )}
                 </span>
-                <span className="min-w-0 truncate">
+                <span className="col-start-2 row-start-1 min-w-0 truncate sm:col-auto sm:row-auto">
                   <span className="text-sm font-medium">{r.instrumentSymbol}</span>
                   <span className="ml-2 text-xs text-muted-foreground">{r.name}</span>
                 </span>
                 <RowCell
                   role="none"
                   align="right"
+                  className="col-start-3 row-start-1 sm:col-auto sm:row-auto"
                   primary={r.type === "split" ? `${formatQuantity(r.quantity)} : 1` : totalLabel(r)}
                   secondary={
                     r.type === "split"
@@ -156,7 +159,7 @@ export function TransactionsList() {
                       : `${formatShares(r.quantity)} sh @ ${formatQuantity(r.price)}`
                   }
                 />
-                <span className="flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                <span className="col-start-3 row-start-2 flex justify-end gap-1 text-muted-foreground transition-opacity focus-within:opacity-100 group-hover:opacity-100 sm:col-auto sm:row-auto sm:opacity-0">
                   <Button
                     variant="ghost"
                     size="icon"

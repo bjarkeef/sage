@@ -78,7 +78,7 @@ describe("ForwardPayments", () => {
       />,
     );
     expect(screen.getByText("Next 12 months")).toBeInTheDocument();
-    expect(screen.getByText("Confirmed")).toBeInTheDocument();
+    expect(screen.getByText("Declared")).toBeInTheDocument();
   });
 
   it("renders an empty state when there are no forward payments", () => {
@@ -93,7 +93,7 @@ describe("ForwardPayments", () => {
     );
     expect(screen.getByText("Next 12 months")).toBeInTheDocument();
     expect(screen.getByText("No forward payments yet")).toBeInTheDocument();
-    expect(screen.queryByText("Confirmed")).not.toBeInTheDocument();
+    expect(screen.queryByText("Declared")).not.toBeInTheDocument();
   });
 
   it("treats trailing-window paid rows outside the forward window as empty", () => {
@@ -339,7 +339,7 @@ describe("ForwardTooltip", () => {
     );
     expect(screen.getByText("—")).toBeInTheDocument();
     expect(screen.queryByText("Paid")).not.toBeInTheDocument();
-    expect(screen.queryByText("Confirmed")).not.toBeInTheDocument();
+    expect(screen.queryByText("Declared")).not.toBeInTheDocument();
   });
 
   it("formats the total normally for a currency-agreeing month", () => {

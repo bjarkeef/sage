@@ -108,7 +108,7 @@ describe("DividendList", () => {
     // Five columns below sm, six from sm up — one implementation, not a
     // separate stacked layout.
     const row = container.querySelector("[data-testid='month-section-2026-08'] .grid")!;
-    expect(row.className).toContain("grid-cols-[3.5rem_3rem_1fr_5rem_5.5rem]");
+    expect(row.className).toContain("grid-cols-[3.25rem_4.75rem_minmax(0,1fr)_4.25rem_5rem]");
     expect(row.className).toContain("sm:grid-cols-[4.5rem_5rem_1fr_7rem_5rem_5.5rem]");
 
     // shares × per-share is the widest inflexible column and the least

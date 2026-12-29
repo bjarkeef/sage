@@ -3,8 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Button, Card, CardTitle, Chip, ErrorState, PageShell } from "@sage/ui";
-import { AppPageHeader } from "../../../components/app-page-header";
+import { Button, Card, CardTitle, Chip, ErrorState, PageHeader, PageShell } from "@sage/ui";
 import { getCategoriesView, getUserSettings } from "../../../lib/api";
 import { qk } from "../../../lib/query/keys";
 import { CategoriesEditor } from "./categories-editor";
@@ -47,7 +46,7 @@ export function CategoriesClient() {
   if (isError || !data) {
     return (
       <PageShell>
-        <AppPageHeader title="Categories" />
+        <PageHeader title="Categories" />
         <ErrorState message="Could not load categories." onRetry={() => void refetch()} />
       </PageShell>
     );
@@ -81,7 +80,7 @@ function ReadMode({ data, onEdit }: { data: CategoriesViewDTO; onEdit: () => voi
 
   return (
     <PageShell>
-      <AppPageHeader
+      <PageHeader
         title="Categories"
         description="Group your holdings and track target allocations."
         actions={

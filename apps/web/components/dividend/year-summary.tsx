@@ -54,7 +54,7 @@ export function YearSummary({ progress, year }: { progress: YearProgress; year: 
   return (
     <Card className="flex flex-col gap-5">
       <div>
-        <div className="label-caps text-muted-foreground">{year}</div>
+        <div className="label-quiet text-muted-foreground">{year}</div>
         <div data-testid="year-total" className="stat-num mt-1">
           {money(progress.total)}
         </div>
@@ -69,7 +69,7 @@ export function YearSummary({ progress, year }: { progress: YearProgress; year: 
             <dt className="text-sm text-muted-foreground">{row.label}</dt>
             <dd
               data-testid={row.id}
-              className={`font-mono text-sm tabular-nums ${row.accent ? "text-income" : ""}`}
+              className={`text-sm tabular-nums ${row.accent ? "text-income" : ""}`}
             >
               {money(row.value)}
             </dd>

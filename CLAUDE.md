@@ -1,12 +1,12 @@
 ## Design system
 
 All UI work follows `packages/ui/DESIGN.md` — tokens, primitives, and the
-readable-row/mono/caps contracts. Compose pages from @sage/ui primitives;
+sentence-first, colour and readable-row contracts. Compose pages from @sage/ui primitives;
 never inline card shells, arbitrary font sizes, or off-token radii.
 
 Forms use `Field` / `FieldRow` from @sage/ui. Never name a control with only a
-placeholder — it disappears on first keystroke. `label-caps` is a caps eyebrow
-over a figure, never a form label.
+placeholder — it disappears on first keystroke. `label-quiet` names a figure
+or a column, never a form control.
 
 ## Verification gates
 

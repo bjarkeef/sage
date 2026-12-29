@@ -478,30 +478,10 @@ export interface ImportResultDTO {
   instrumentsCreated: number;
 }
 
-export interface OverviewPrefs {
-  brief: boolean;
-  paydayGreeting: boolean;
-  marketState: boolean;
-  /** @deprecated superseded by incomeCard; still honored via fillDefaults. */
-  incomeRoom: boolean;
-  /** @deprecated superseded by portfolioCard; still honored via fillDefaults. */
-  portfolioRoom: boolean;
-  statStrip: boolean;
-  /** The "living on it by <year>" progress band on the overview. */
-  goalBand: boolean;
-  performanceCard: boolean;
-  incomeCard: boolean;
-  portfolioCard: boolean;
-  upcomingCard: boolean;
-  /** Glide, count and animate the income tape. */
-  tapeMotion: boolean;
-}
-
 export interface UserSettingsDTO {
-  /** Display name — what the overview greets you by. */
+  /** Display name — the account button shows its initial. */
   name: string;
   displayCurrency: string | null;
-  overviewPrefs: OverviewPrefs;
   dividendTaxRate: number | null;
   autoAddDividends: boolean;
   allowNegativeDividendGrowth: boolean;

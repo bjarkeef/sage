@@ -48,17 +48,17 @@ export function groupListRows(
 
 const STATUS_LABEL: Record<CalendarStatus, string> = {
   paid: "Paid",
-  announced: "Confirmed",
+  announced: "Declared",
   projected: "Estimated",
 };
 
 function StatusChip({ status }: { status: CalendarStatus }) {
   const cls =
     status === "paid"
-      ? "border-certainty-paid-border bg-certainty-paid text-foreground/80"
+      ? "border-certainty-paid bg-certainty-paid text-card"
       : status === "announced"
-        ? "border-certainty-confirmed-border text-foreground/80"
-        : "border-dashed border-certainty-estimated-border text-muted-foreground";
+        ? "border-certainty-confirmed text-foreground"
+        : "border-certainty-estimated-line bg-certainty-estimated text-muted-foreground";
   return (
     <Chip variant="outline" className={cls}>
       {STATUS_LABEL[status]}
@@ -153,12 +153,12 @@ export function DividendList({
               <h3 className="text-sm font-medium">
                 {monthLabel(g.month)}
                 {g.month === currentMonth && (
-                  <span className="ml-2 text-xs font-normal text-primary">this month</span>
+                  <span className="ml-2 text-xs font-normal text-income">this month</span>
                 )}
               </h3>
               <span
                 data-testid={`month-total-${g.month}`}
-                className="font-mono text-sm tabular-nums text-income"
+                className="text-sm tabular-nums text-income"
               >
                 {subtotalMoney(g.sum)}
               </span>
@@ -167,15 +167,15 @@ export function DividendList({
             {g.rows.map((r, i) => (
               <div
                 key={`${r.symbol}-${r.date}-${i}`}
-                className="grid grid-cols-[3.5rem_3rem_1fr_5rem_5.5rem] items-center gap-2 border-b border-hairline py-2 text-sm last:border-b-0 sm:grid-cols-[4.5rem_5rem_1fr_7rem_5rem_5.5rem] sm:gap-3"
+                className="grid grid-cols-[3.25rem_4.75rem_minmax(0,1fr)_4.25rem_5rem] items-center gap-2 border-b border-hairline py-2 text-sm last:border-b-0 sm:grid-cols-[4.5rem_5rem_1fr_7rem_5rem_5.5rem] sm:gap-3"
               >
-                <span className="font-mono tabular-nums text-muted-foreground">
+                <span className="tabular-nums text-muted-foreground">
                   {new Date(`${r.date}T00:00:00`).toLocaleDateString("en-US", {
                     day: "numeric",
                     month: "short",
                   })}
                 </span>
-                <Link href={`/asset/${r.symbol}`} className="font-mono font-medium hover:underline">
+                <Link href={`/asset/${r.symbol}`} className="truncate font-medium hover:underline">
                   {r.symbol.split(".")[0]}
                 </Link>
                 <span className="truncate text-muted-foreground">{r.name}</span>
@@ -183,12 +183,12 @@ export function DividendList({
                     essential on a phone: it exists to check a payment against
                     a statement, which is a desk task. Hidden below sm so the
                     income and its status fit on screen instead. */}
-                <span className="hidden text-right font-mono text-xs tabular-nums text-muted-foreground sm:block">
+                <span className="hidden text-right text-xs tabular-nums text-muted-foreground sm:block">
                   {r.shares && r.amountPerShare
                     ? `${r.shares} × ${perShareMoney(r.amountPerShare, r.currency)}`
                     : "—"}
                 </span>
-                <span className="text-right font-mono tabular-nums">
+                <span className="text-right tabular-nums">
                   {money(Number(r.income), r.currency)}
                 </span>
                 <span className="text-right">

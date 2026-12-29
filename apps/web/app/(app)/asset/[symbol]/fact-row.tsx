@@ -26,12 +26,7 @@ export function FactRow({ fact, todayISO }: { fact: Fact; todayISO: string }) {
       className="flex items-baseline justify-between gap-4 border-b border-hairline-faint py-2.5 last:border-0"
     >
       <dt className="shrink-0 text-sm text-muted-foreground">{fact.label}</dt>
-      <dd
-        className={cn(
-          "min-w-0 text-right",
-          fact.text ? "text-sm" : "font-mono text-data tabular-nums",
-        )}
-      >
+      <dd className={cn("min-w-0 text-right", fact.text ? "text-sm" : "text-data tabular-nums")}>
         {fact.value}
         {fact.flag && <CheckMark flag={fact.flag} />}
         <StaleNote note={staleAsOf(fact.asOf, todayISO)} />

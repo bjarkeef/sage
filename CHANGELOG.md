@@ -9,6 +9,25 @@ release has them. Each entry is written for someone running Sage.
 
 ## [Unreleased]
 
+### A new look
+
+The first part of Sage 2.0: a calmer interface in light and dark, and a Home page
+that answers first.
+
+- Home opens with what your portfolio should pay you a month, a day and a year,
+  then shows two years of dividends, the next payments, what the portfolio is
+  worth, and your daily income against your goal.
+- The menu has five places instead of twelve pages: Home, Portfolio, Income,
+  Performance and Goal. Categories, allocation and news are tabs under Portfolio;
+  import and corporate actions are under your account. No address has changed.
+- New colours and typefaces. Green now always means dividends and blue what the
+  portfolio is worth. Sage follows your device's light or dark setting until you
+  choose one.
+- "Confirmed" payments are now called "Declared".
+- The display currency is chosen in the account menu.
+- Removed: the scrolling income track, the greeting, and the switches in Settings
+  that turned parts of the old overview on and off.
+
 ### Dividends
 
 - When Yahoo already lists a company's next dividend, Sage now uses that

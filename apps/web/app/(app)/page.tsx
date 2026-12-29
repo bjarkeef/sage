@@ -1,19 +1,25 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getQueryClient } from "../../lib/query/client";
 import { qk } from "../../lib/query/keys";
-import { getDashboard, getUserSettings } from "../../lib/api";
-import { OverviewClient } from "./overview-client";
+import { getCategoriesView, getDashboard, getGoal } from "../../lib/api";
+import { HomeClient } from "./home-client";
 
-export default async function OverviewPage() {
+export default async function HomePage() {
   const queryClient = getQueryClient();
-  // YTD TWR ships on the dashboard DTO — no separate /performance prefetch.
+  // The goal and the categories feed the first screen, so they come with it
+  // rather than pushing the page around when they land. `prefetchQuery` never
+  // throws: a card whose data failed asks again in the browser.
   await Promise.all([
     queryClient.prefetchQuery({ queryKey: qk.dashboard(), queryFn: () => getDashboard() }),
-    queryClient.prefetchQuery({ queryKey: qk.userSettings(), queryFn: getUserSettings }),
+    queryClient.prefetchQuery({ queryKey: qk.goal(), queryFn: getGoal }),
+    queryClient.prefetchQuery({
+      queryKey: qk.categoriesView(null),
+      queryFn: () => getCategoriesView(),
+    }),
   ]);
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <OverviewClient />
+      <HomeClient />
     </HydrationBoundary>
   );
 }

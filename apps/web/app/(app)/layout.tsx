@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { PageShell } from "@sage/ui";
-import { Sidebar } from "../../components/sidebar";
+import { AppHeader } from "../../components/app-header";
 import { MobileNav } from "../../components/mobile-nav";
+import { SectionTabs } from "../../components/section-tabs";
 import { DisplayCurrencyProvider } from "../../components/display-currency-context";
 import { MediaPrefsProvider } from "../../components/media-prefs-context";
 import { ProvidersDegradedCallout } from "../../components/providers-degraded-callout";
@@ -30,20 +31,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     settings = {
       name: "Test User",
       displayCurrency: null,
-      overviewPrefs: {
-        brief: true,
-        paydayGreeting: true,
-        marketState: true,
-        incomeRoom: true,
-        portfolioRoom: true,
-        statStrip: false,
-        goalBand: true,
-        performanceCard: true,
-        incomeCard: true,
-        portfolioCard: true,
-        upcomingCard: true,
-        tapeMotion: true,
-      },
       dividendTaxRate: null,
       autoAddDividends: true,
       allowNegativeDividendGrowth: true,
@@ -54,9 +41,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    // Around the whole shell, not just <main>: the sidebar's command palette
-    // and the mobile nav draw company logos too, and outside the provider they
-    // would read its default and stay on initials whatever the user chose.
+    // Around the whole shell, not just the page: the search palette draws
+    // company logos too, and outside the provider it would stay on initials.
     <MediaPrefsProvider
       initial={{
         showCompanyLogos: settings.showCompanyLogos,
@@ -64,34 +50,28 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         logoDevToken: settings.logoDevToken,
       }}
     >
-      <div className="flex h-screen">
-        <Sidebar news={news} />
-        {/* Bottom padding below md clears the fixed tab bar plus the iPhone home
-            indicator, so the last row of a page is never trapped underneath it. */}
-        <main className="relative flex-1 overflow-y-auto py-7 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-7">
-          <DisplayCurrencyProvider value={settings.displayCurrency}>
-            {/* A container, so a single element can measure the full content
-                width and escape the centred column — see the overview's plot.
-                A container query rather than `100vw`: the sidebar is part of the
-                viewport and not part of this, so vw units would push the plot
-                under it and put a horizontal scrollbar on every page. */}
-            <div className="@container/main">
-              <PageShell>
-                {demo && (
-                  <div className="mb-4">
-                    <DemoBanner />
-                  </div>
-                )}
-                <ProvidersDegradedCallout />
-              </PageShell>
-              {demo && <DemoReadOnlyNotice />}
-              {children}
-              <AppDisclaimer />
-            </div>
-          </DisplayCurrencyProvider>
-        </main>
-        <MobileNav news={news} />
-      </div>
+      <DisplayCurrencyProvider value={settings.displayCurrency}>
+        {/* One scroller. Bottom padding below md clears the fixed tab bar and the
+            iPhone home indicator. */}
+        <div className="h-dvh overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-10">
+          <AppHeader news={news} />
+          <main className="@container/main pt-4 md:pt-8">
+            <PageShell>
+              {demo && (
+                <div className="mb-4">
+                  <DemoBanner />
+                </div>
+              )}
+              <ProvidersDegradedCallout />
+            </PageShell>
+            {demo && <DemoReadOnlyNotice />}
+            <SectionTabs news={news} />
+            {children}
+            <AppDisclaimer />
+          </main>
+        </div>
+        <MobileNav />
+      </DisplayCurrencyProvider>
     </MediaPrefsProvider>
   );
 }

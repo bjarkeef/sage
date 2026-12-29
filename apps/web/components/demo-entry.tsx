@@ -47,7 +47,7 @@ export function DemoEntry({ operator = null }: { operator?: string | null }) {
       footer={
         <p>
           Want your own? Sage is open source and runs on your own machine.{" "}
-          <a href="https://github.com/bjarkeef/sage" className="text-primary underline">
+          <a href="https://github.com/bjarkeef/sage" className="text-link">
             Get Sage on GitHub
           </a>
         </p>

@@ -80,7 +80,7 @@ function donutRow(row: Row): DonutRow {
  *  is set — never 0%, which would read as a deliberate target of nothing. */
 function ActualTarget({ actualPct, targetPct }: { actualPct: number; targetPct: number | null }) {
   return (
-    <span data-testid="allocation" className="whitespace-nowrap font-mono text-data tabular-nums">
+    <span data-testid="allocation" className="whitespace-nowrap text-data tabular-nums">
       {actualPct.toFixed(1)}%
       <span className="text-muted-foreground"> / {targetPct != null ? `${targetPct}%` : "—"}</span>
     </span>
@@ -157,7 +157,7 @@ export function CategoryBrowser({
           {anyTarget && (
             <span
               className={cn(
-                "font-mono text-data tabular-nums",
+                "text-data tabular-nums",
                 levelTargetSum > 100 ? "text-loss" : "text-muted-foreground",
               )}
             >
@@ -269,7 +269,7 @@ function BrowserRow({
             </div>
           </div>
         </TableCell>
-        <TableCell className="text-right font-mono text-data tabular-nums">
+        <TableCell className="text-right text-data tabular-nums">
           {formatMoney({ amount: value.toFixed(2), currency })}
         </TableCell>
         <TableCell />
@@ -298,7 +298,7 @@ function BrowserRow({
           </div>
         </TableCell>
         <TableCell className="text-right">
-          <div className="font-mono text-data tabular-nums">{formatMoney(node.value)}</div>
+          <div className="text-data tabular-nums">{formatMoney(node.value)}</div>
           <div className="text-xs text-muted-foreground">{formatMoney(node.invested)} cost</div>
         </TableCell>
         <TableCell className="text-right">
@@ -322,12 +322,12 @@ function BrowserRow({
             <Link href={`/asset/${holding.symbol}`} className={cn("block truncate", overlay)}>
               {holding.name}
             </Link>
-            <div className="font-mono text-xs text-muted-foreground">{holding.symbol}</div>
+            <div className="text-xs text-muted-foreground">{holding.symbol}</div>
           </div>
         </div>
       </TableCell>
       <TableCell className="text-right">
-        <div className="font-mono text-data tabular-nums">{formatMoney(holding.value)}</div>
+        <div className="text-data tabular-nums">{formatMoney(holding.value)}</div>
         <div className="text-xs text-muted-foreground">{formatMoney(holding.invested)} cost</div>
       </TableCell>
       <TableCell className="text-right">

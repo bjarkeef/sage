@@ -25,8 +25,8 @@ export interface BasisChipProps {
  * no bar.
  *
  * Built on the shared `Chip` primitive rather than a hand-tuned near-copy of
- * it: `Chip` already composes `rounded-badge px-1.5 py-0.5 label-caps`, and
- * `label-caps` is DESIGN.md's one caps utility, explicitly shared by `Stat`
+ * it: `Chip` already composes `rounded-badge px-1.5 py-0.5 label-quiet`, and
+ * `label-quiet` is DESIGN.md's one caps utility, explicitly shared by `Stat`
  * labels, `Chip` text, and `RowHeader` column headers — not a separate size
  * per use. None of this chip's six call sites (`IncomeCard`, `UpcomingCard`,
  * `ForwardPayments`, `MonthlyRhythm`, `YieldByHolding`, `IncomeTimeline`)

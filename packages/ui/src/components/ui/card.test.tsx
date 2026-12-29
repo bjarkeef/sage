@@ -21,9 +21,10 @@ describe("Card", () => {
     expect(screen.getByTestId("card").className).not.toMatch(/\bborder\b|border-hairline/);
   });
 
-  it("compact variant uses p-5", () => {
+  it("compact variant uses p-6 at every width", () => {
     render(<Card compact data-testid="card" />);
-    expect(screen.getByTestId("card").className).toContain("p-5");
+    expect(screen.getByTestId("card").className).toMatch(/(^| )p-6( |$)/);
+    expect(screen.getByTestId("card").className).not.toContain("sm:p-8");
   });
 });
 

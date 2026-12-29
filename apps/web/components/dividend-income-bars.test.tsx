@@ -31,7 +31,7 @@ describe("DividendIncomeBars", () => {
 
   it("renders the legend", () => {
     render(<DividendIncomeBars data={breakdown} year={2026} currentMonth="2026-07" />);
-    expect(screen.getByText("Confirmed")).toBeInTheDocument();
+    expect(screen.getByText("Declared")).toBeInTheDocument();
   });
 
   it("fires onMonthSelect with the clicked bar's YYYY-MM", async () => {
@@ -287,7 +287,7 @@ describe("DividendIncomeBars", () => {
       />,
     );
     expect(screen.getByText("Estimated")).toBeInTheDocument();
-    expect(screen.getByText("Confirmed")).toBeInTheDocument();
+    expect(screen.getByText("Declared")).toBeInTheDocument();
   });
 
   it("says '1 payer', not '1 payers'", () => {

@@ -48,12 +48,12 @@ export function GoalProgressHero({
               strokeDasharray={`${(pct / 100) * C} ${C}`}
             />
           </svg>
-          <div className="absolute inset-0 flex items-center justify-center font-mono text-sm tabular-nums">
+          <div className="absolute inset-0 flex items-center justify-center text-sm tabular-nums">
             {Math.round(result.progressPct)}%
           </div>
         </div>
         <div>
-          <div className="font-mono text-2xl font-light leading-none tabular-nums">
+          <div className="text-2xl font-light leading-none tabular-nums">
             {formatMoneyWhole({ amount: result.currentMetric, currency: result.currency })}
             <span className="text-muted-foreground">
               {" / "}
@@ -63,7 +63,7 @@ export function GoalProgressHero({
               <span className="ml-1 font-sans text-xs text-muted-foreground">annually</span>
             )}
           </div>
-          <div className="mt-1 flex items-center gap-1 label-caps text-muted-foreground">
+          <div className="mt-1 flex items-center gap-1 label-quiet text-muted-foreground">
             {metricLabel}
             {mode === "passive_income" && (
               <InfoTooltip label="About this figure">
@@ -75,7 +75,7 @@ export function GoalProgressHero({
           </div>
         </div>
       </div>
-      <div className="text-right">
+      <div className="sm:text-right">
         <div className={`text-sm font-medium ${achievability.tone}`}>{achievability.text}</div>
         <div className="mt-0.5 text-xs text-muted-foreground">
           {result.targetYear <= currentYear

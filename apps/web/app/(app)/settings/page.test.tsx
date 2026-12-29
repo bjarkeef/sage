@@ -5,7 +5,6 @@ import { renderWithClient, makeTestQueryClient } from "@/lib/test/render-with-cl
 
 const {
   getUserSettingsMock,
-  patchOverviewPrefsMock,
   updateDividendTaxRateMock,
   updateAutoAddDividendsMock,
   updateAllowNegativeDividendGrowthMock,
@@ -13,7 +12,6 @@ const {
   getPublicConfigMock,
 } = vi.hoisted(() => ({
   getUserSettingsMock: vi.fn(),
-  patchOverviewPrefsMock: vi.fn(),
   updateDividendTaxRateMock: vi.fn(),
   updateAutoAddDividendsMock: vi.fn(),
   updateAllowNegativeDividendGrowthMock: vi.fn(),
@@ -23,7 +21,6 @@ const {
 
 vi.mock("@/lib/api", () => ({
   getUserSettings: getUserSettingsMock,
-  patchOverviewPrefs: patchOverviewPrefsMock,
   updateDividendTaxRate: updateDividendTaxRateMock,
   updateAutoAddDividends: updateAutoAddDividendsMock,
   updateAllowNegativeDividendGrowth: updateAllowNegativeDividendGrowthMock,
@@ -65,28 +62,10 @@ function render(ui: ReactElement) {
   return renderWithClient(ui, makeTestQueryClient());
 }
 
-function settings(
-  overrides: Partial<UserSettingsDTO["overviewPrefs"]> = {},
-  dividendTaxRate: number | null = null,
-): UserSettingsDTO {
+function settings(dividendTaxRate: number | null = null): UserSettingsDTO {
   return {
     name: "Test User",
     displayCurrency: null,
-    overviewPrefs: {
-      brief: true,
-      paydayGreeting: true,
-      marketState: true,
-      incomeRoom: true,
-      portfolioRoom: true,
-      statStrip: false,
-      goalBand: true,
-      performanceCard: true,
-      incomeCard: true,
-      portfolioCard: true,
-      upcomingCard: true,
-      tapeMotion: true,
-      ...overrides,
-    },
     dividendTaxRate,
     autoAddDividends: true,
     allowNegativeDividendGrowth: true,
@@ -106,152 +85,19 @@ beforeEach(() => {
     news: true,
     mode: "open",
   });
-  patchOverviewPrefsMock.mockResolvedValue(undefined);
   updateDividendTaxRateMock.mockResolvedValue(undefined);
   updateAutoAddDividendsMock.mockResolvedValue(undefined);
   updateAllowNegativeDividendGrowthMock.mockResolvedValue(undefined);
   updateMediaPrefsMock.mockResolvedValue(undefined);
 });
 
-describe("SettingsPage — Overview section", () => {
-  it("renders eight toggle rows reflecting the loaded prefs", async () => {
-    render(<SettingsPage />);
-
-    expect(await screen.findByText("Morning brief")).toBeInTheDocument();
-    expect(screen.getByText("Payday greetings")).toBeInTheDocument();
-    expect(screen.getByText("Market status")).toBeInTheDocument();
-    expect(screen.getByText("Stat strip")).toBeInTheDocument();
-    expect(screen.getByText("Performance card")).toBeInTheDocument();
-    expect(screen.getByText("Income card")).toBeInTheDocument();
-    expect(screen.getByText("Portfolio card")).toBeInTheDocument();
-    expect(screen.getByText("Upcoming card")).toBeInTheDocument();
-    expect(screen.getByText("Motion")).toBeInTheDocument();
-
-    // 10 overview rows + "Add dividends automatically" + "Allow negative dividend growth"
-    // in Dividends + "Company logos" + "News thumbnails" in Privacy.
-    const switches = screen.getAllByRole("switch");
-    expect(switches).toHaveLength(14);
-    // The settings query resolves a tick after the static labels render — wait
-    // for the load-driven enable before asserting on disabled/checked state.
-    await waitFor(() => expect(switches[0]).not.toBeDisabled());
-    // brief, paydayGreeting, marketState, statStrip, goalBand, performanceCard, incomeCard, portfolioCard, upcomingCard, tapeMotion, autoAdd, allowNegativeGrowth, logos, thumbnails
-    // statStrip and both privacy switches default off.
-    const offByDefault = [switches[3]!, switches[12]!, switches[13]!];
-    for (const s of offByDefault) expect(s).toHaveAttribute("data-state", "unchecked");
-    for (const s of switches) {
-      if (offByDefault.includes(s)) continue;
-      expect(s).toHaveAttribute("data-state", "checked");
-    }
-    for (const s of switches) {
-      expect(s).not.toBeDisabled();
-    }
-  });
-
-  it("renders the stat-strip and card toggles and PATCHes the right key", async () => {
-    render(<SettingsPage />);
-    const stripSwitch = await screen.findByRole("switch", { name: /stat strip/i });
-    await waitFor(() => expect(stripSwitch).not.toBeDisabled());
-    expect(stripSwitch).toHaveAttribute("data-state", "unchecked"); // off by default
-    fireEvent.click(stripSwitch);
-    await waitFor(() => expect(patchOverviewPrefsMock).toHaveBeenCalledWith({ statStrip: true }));
-  });
-
-  it("disables switches until prefs have loaded", () => {
+describe("SettingsPage — switches", () => {
+  it("disables switches until the settings have loaded", () => {
     getUserSettingsMock.mockReturnValue(new Promise(() => {})); // never resolves
     render(<SettingsPage />);
     const switches = screen.getAllByRole("switch");
-    for (const s of switches) {
-      expect(s).toBeDisabled();
-    }
-  });
-
-  it("clicking a switch calls patchOverviewPrefs with only the changed key, flips optimistically, and invalidates the settings cache", async () => {
-    const qc = makeTestQueryClient();
-    const invalidateSpy = vi.spyOn(qc, "invalidateQueries");
-    renderWithClient(<SettingsPage />, qc);
-    await screen.findByText("Market status");
-
-    const switches = screen.getAllByRole("switch");
-    const marketSwitch = switches[2]!; // brief, paydayGreeting, marketState, ...
-    expect(marketSwitch).toHaveAttribute("data-state", "checked");
-    await waitFor(() => expect(marketSwitch).not.toBeDisabled());
-
-    fireEvent.click(marketSwitch);
-
-    expect(marketSwitch).toHaveAttribute("data-state", "unchecked");
-    await waitFor(() =>
-      expect(patchOverviewPrefsMock).toHaveBeenCalledWith({ marketState: false }),
-    );
-    expect(patchOverviewPrefsMock).toHaveBeenCalledTimes(1);
-    await waitFor(() =>
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["user-settings"] }),
-    );
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["dashboard"] });
-  });
-
-  it("reverts the switch when the PATCH fails", async () => {
-    patchOverviewPrefsMock.mockRejectedValueOnce(new Error("fail"));
-    render(<SettingsPage />);
-    await screen.findByText("Market status");
-
-    const switches = screen.getAllByRole("switch");
-    const marketSwitch = switches[2]!;
-    expect(marketSwitch).toHaveAttribute("data-state", "checked");
-    await waitFor(() => expect(marketSwitch).not.toBeDisabled());
-
-    fireEvent.click(marketSwitch);
-    expect(marketSwitch).toHaveAttribute("data-state", "unchecked");
-
-    await waitFor(() => expect(marketSwitch).toHaveAttribute("data-state", "checked"));
-  });
-
-  it("reverts only the failed key when two toggles race and one rejects", async () => {
-    function deferred() {
-      let resolve!: () => void;
-      let reject!: (e: Error) => void;
-      const promise = new Promise<void>((res, rej) => {
-        resolve = () => res();
-        reject = (e) => rej(e);
-      });
-      return { promise, resolve, reject };
-    }
-
-    const first = deferred(); // marketState — will reject
-    const second = deferred(); // performanceCard — will resolve
-    patchOverviewPrefsMock.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
-
-    render(<SettingsPage />);
-    await screen.findByText("Market status");
-
-    const switches = screen.getAllByRole("switch");
-    const marketSwitch = switches[2]!; // key A
-    const performanceSwitch = switches[5]!; // key B — index shifts when a row is added above
-    await waitFor(() => expect(marketSwitch).not.toBeDisabled());
-
-    // Both flipped off before either request settles.
-    fireEvent.click(marketSwitch);
-    fireEvent.click(performanceSwitch);
-    expect(marketSwitch).toHaveAttribute("data-state", "unchecked");
-    expect(performanceSwitch).toHaveAttribute("data-state", "unchecked");
-
-    expect(patchOverviewPrefsMock).toHaveBeenNthCalledWith(1, { marketState: false });
-    expect(patchOverviewPrefsMock).toHaveBeenNthCalledWith(2, { performanceCard: false });
-
-    // First (marketState) fails, second (performanceCard) succeeds.
-    second.resolve();
-    first.reject(new Error("fail"));
-
-    // marketState reverts to its original ON state; performanceCard stays flipped OFF.
-    await waitFor(() => expect(marketSwitch).toHaveAttribute("data-state", "checked"));
-    expect(performanceSwitch).toHaveAttribute("data-state", "unchecked");
-  });
-
-  it("offers the tape's Motion switch among the overview settings", async () => {
-    render(<SettingsPage />);
-    expect(await screen.findByText("Motion")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Always off when your system asks for reduced motion/),
-    ).toBeInTheDocument();
+    expect(switches.length).toBeGreaterThan(0);
+    for (const s of switches) expect(s).toBeDisabled();
   });
 });
 
@@ -263,7 +109,7 @@ describe("SettingsPage — Dividend tax rate", () => {
   });
 
   it("pre-fills the input with the loaded tax rate", async () => {
-    getUserSettingsMock.mockResolvedValue(settings({}, 27));
+    getUserSettingsMock.mockResolvedValue(settings(27));
     render(<SettingsPage />);
     const input = await screen.findByLabelText<HTMLInputElement>(/dividend tax rate/i);
     await waitFor(() => expect(input.value).toBe("27"));
@@ -300,7 +146,7 @@ describe("SettingsPage — Dividend tax rate", () => {
   });
 
   it("clears the rate back to null when the input is emptied", async () => {
-    getUserSettingsMock.mockResolvedValue(settings({}, 27));
+    getUserSettingsMock.mockResolvedValue(settings(27));
     render(<SettingsPage />);
     const input = await screen.findByLabelText<HTMLInputElement>(/dividend tax rate/i);
     await waitFor(() => expect(input.value).toBe("27"));
@@ -312,7 +158,7 @@ describe("SettingsPage — Dividend tax rate", () => {
   });
 
   it("reverts the input when the save fails", async () => {
-    getUserSettingsMock.mockResolvedValue(settings({}, 10));
+    getUserSettingsMock.mockResolvedValue(settings(10));
     updateDividendTaxRateMock.mockRejectedValueOnce(new Error("fail"));
     render(<SettingsPage />);
     const input = await screen.findByLabelText<HTMLInputElement>(/dividend tax rate/i);
@@ -335,7 +181,7 @@ describe("SettingsPage — Dividend tax rate", () => {
     expect(input.value).toBe("");
   });
 
-  it("does not clobber an in-flight (un-blurred) tax-rate edit when an Overview switch refetches settings", async () => {
+  it("does not clobber an in-flight (un-blurred) tax-rate edit when another switch refetches settings", async () => {
     // The initial load and the invalidation-triggered refetch must resolve with
     // DISTINCT object references whose content actually differs (mirroring what
     // the real API would return once the toggle's PATCH has landed server-side).
@@ -344,7 +190,7 @@ describe("SettingsPage — Dividend tax rate", () => {
     // and this test would pass even against the pre-fix (unconditional-sync) code.
     getUserSettingsMock.mockResolvedValueOnce({ ...settings() }).mockResolvedValueOnce({
       ...settings(),
-      overviewPrefs: { ...settings().overviewPrefs, marketState: false },
+      showCompanyLogos: true,
     });
 
     render(<SettingsPage />);
@@ -355,14 +201,11 @@ describe("SettingsPage — Dividend tax rate", () => {
     fireEvent.change(input, { target: { value: "42" } });
     expect(input.value).toBe("42");
 
-    const switches = screen.getAllByRole("switch");
-    const marketSwitch = switches[2]!;
-    await waitFor(() => expect(marketSwitch).not.toBeDisabled());
-    fireEvent.click(marketSwitch);
+    const other = screen.getByRole("switch", { name: /company logos/i });
+    await waitFor(() => expect(other).not.toBeDisabled());
+    fireEvent.click(other);
 
-    await waitFor(() =>
-      expect(patchOverviewPrefsMock).toHaveBeenCalledWith({ marketState: false }),
-    );
+    await waitFor(() => expect(updateMediaPrefsMock).toHaveBeenCalled());
     // Wait for the settings-invalidation refetch (triggered by the toggle) to
     // actually land, i.e. getUserSettings has been called again beyond the
     // initial mount fetch — this is the refetch that used to re-sync local

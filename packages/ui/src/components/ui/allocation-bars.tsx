@@ -58,7 +58,7 @@ export function AllocationBars({
       .join(", ")}`;
     return (
       <div className={cn("space-y-3", className)}>
-        {!hideTitle && <h3 className="label-caps text-muted-foreground">{title}</h3>}
+        {!hideTitle && <h3 className="label-quiet text-muted-foreground">{title}</h3>}
         <div
           role="img"
           aria-label={ariaLabel}
@@ -107,7 +107,7 @@ export function AllocationBars({
               />
               <span className="min-w-0 flex-1 truncate text-sm">{row.label}</span>
               {row.value && <span className="text-xs text-muted-foreground">{row.value}</span>}
-              <span className="font-mono text-data tabular-nums text-muted-foreground">
+              <span className="text-data tabular-nums text-muted-foreground">
                 {row.percent.toFixed(1)}%
               </span>
             </div>
@@ -119,7 +119,7 @@ export function AllocationBars({
 
   return (
     <div className={cn("space-y-3", className)}>
-      {!hideTitle && <h3 className="label-caps text-muted-foreground">{title}</h3>}
+      {!hideTitle && <h3 className="label-quiet text-muted-foreground">{title}</h3>}
       <div className="space-y-2.5">
         {display.map((row) => (
           <div key={row.label}>
@@ -127,7 +127,7 @@ export function AllocationBars({
               <span className="truncate text-sm">{row.label}</span>
               <span className="flex shrink-0 items-baseline gap-2">
                 {row.value && <span className="text-xs text-muted-foreground">{row.value}</span>}
-                <span className="font-mono text-data tabular-nums">{row.percent.toFixed(1)}%</span>
+                <span className="text-data tabular-nums">{row.percent.toFixed(1)}%</span>
               </span>
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">

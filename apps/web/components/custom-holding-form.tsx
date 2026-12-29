@@ -2,7 +2,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Callout, Card, Field, Switch, Input } from "@sage/ui";
+import { Button, Callout, Card, Field, Switch, Input, cn, fieldClass } from "@sage/ui";
 import { createCustomHolding, getCustomHolding, updateCustomHolding } from "../lib/api";
 import { invalidateFor } from "../lib/query/invalidation";
 import { qk } from "../lib/query/keys";
@@ -31,9 +31,8 @@ function blankToNull(v: string): string | null {
   return trimmed === "" ? null : trimmed;
 }
 
-const selectClass = "h-9 w-full rounded-control border border-border bg-transparent px-3 text-sm";
-const textareaClass =
-  "w-full rounded-control border border-border bg-transparent px-3 py-2 text-sm";
+const selectClass = fieldClass;
+const textareaClass = cn(fieldClass, "h-auto py-3");
 
 function ToggleRow({
   label,

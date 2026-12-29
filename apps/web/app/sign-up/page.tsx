@@ -73,7 +73,7 @@ export default function SignUpPage() {
           .
         </p>
         <p className="mt-5 border-t border-hairline pt-4 text-center text-sm text-muted-foreground">
-          <Link href="/sign-in" className="text-primary underline">
+          <Link href="/sign-in" className="text-link">
             Sign in
           </Link>
         </p>
@@ -135,7 +135,7 @@ export default function SignUpPage() {
         </Button>
         <p className="border-t border-hairline pt-4 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/sign-in" className="text-primary underline">
+          <Link href="/sign-in" className="text-link">
             Sign in
           </Link>
         </p>

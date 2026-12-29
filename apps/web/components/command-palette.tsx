@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import { Upload, SunMoon, type LucideIcon } from "lucide-react";
 import { getPortfolio, searchInstruments } from "../lib/api";
 import { formatMoney } from "../lib/format";
-import { visibleNavGroups } from "../lib/nav";
+import { searchablePages } from "../lib/nav";
 import type { PositionDTO, SearchResultDTO } from "../lib/types";
 import { CompanyLogo } from "./company-logo";
 
@@ -80,8 +80,7 @@ export function CommandPalette({ news = true }: { news?: boolean }) {
     const match = (...fields: string[]) =>
       q === "" || fields.some((f) => f.toLowerCase().includes(q));
 
-    const pages: PaletteItem[] = visibleNavGroups(news)
-      .flatMap((g) => g.items)
+    const pages: PaletteItem[] = searchablePages(news)
       .filter((n) => match(n.label))
       .map((n) => ({ kind: "page", label: n.label, href: n.href, icon: n.icon }));
 
@@ -99,7 +98,7 @@ export function CommandPalette({ news = true }: { news?: boolean }) {
       [
         {
           kind: "action" as const,
-          label: "Import transactions",
+          label: "Import from a broker CSV",
           icon: Upload,
           run: () => router.push("/import"),
         },
@@ -156,8 +155,8 @@ export function CommandPalette({ news = true }: { news?: boolean }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[18vh]">
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
-      <div className="relative w-full max-w-[560px] overflow-hidden rounded-card border border-hairline bg-popover shadow-md">
-        <div className="flex items-center gap-3 border-b border-hairline px-4 py-3">
+      <div className="relative w-full max-w-[600px] overflow-hidden rounded-card border border-hairline bg-popover shadow-md">
+        <div className="flex items-center gap-3 border-b border-hairline px-6 py-4">
           <svg
             className="h-4 w-4 text-muted-foreground"
             fill="none"
@@ -175,9 +174,9 @@ export function CommandPalette({ news = true }: { news?: boolean }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="flex-1 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
-          <kbd className="rounded-badge border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+          <kbd className="rounded-badge border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
             ESC
           </kbd>
         </div>
@@ -186,7 +185,7 @@ export function CommandPalette({ news = true }: { news?: boolean }) {
           <div className="max-h-[360px] divide-y divide-hairline overflow-auto">
             {groups.map((group) => (
               <div key={group.label} className="p-1.5">
-                <div className="label-caps px-2.5 pb-1 pt-1.5 text-muted-foreground">
+                <div className="label-quiet px-2.5 pb-1 pt-1.5 text-muted-foreground">
                   {group.label}
                 </div>
                 {group.items.map((item) => {
@@ -217,12 +216,12 @@ export function CommandPalette({ news = true }: { news?: boolean }) {
                         className={rowClass}
                       >
                         <CompanyLogo website={website} symbol={symbol} size={22} />
-                        <span className="font-mono text-data font-medium">{symbol}</span>
+                        <span className="text-data font-medium">{symbol}</span>
                         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                           {name}
                         </span>
                         {trailing && (
-                          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                          <span className="text-xs tabular-nums text-muted-foreground">
                             {trailing}
                           </span>
                         )}

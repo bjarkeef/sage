@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, ChartSkeleton, EmptyState, PageShell, buttonVariants } from "@sage/ui";
+import { Card, ChartSkeleton, EmptyState, PageHeader, PageShell, buttonVariants } from "@sage/ui";
 import { getGoal, putGoal, deleteGoal } from "../../../lib/api";
 import type { PutGoalInput } from "../../../lib/types";
 import { qk } from "../../../lib/query/keys";
@@ -13,7 +13,6 @@ import { GoalProgressHero } from "../../../components/goal/goal-progress-hero";
 import { GoalCallouts } from "../../../components/goal/goal-callouts";
 import { GoalResultsTable } from "../../../components/goal/goal-results-table";
 import { GoalPageSkeleton } from "../../../components/skeletons";
-import { AppPageHeader } from "../../../components/app-page-header";
 
 const GoalProjectionChart = dynamic(
   () => import("../../../components/goal/goal-projection-chart").then((m) => m.GoalProjectionChart),
@@ -43,7 +42,7 @@ export default function GoalPage() {
 
   return (
     <PageShell>
-      <AppPageHeader
+      <PageHeader
         title="Goal"
         description="Your path to financial independence — set a target, see when you get there."
       />

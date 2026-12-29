@@ -105,7 +105,7 @@ export default function SignInPage() {
         {allowSignup && (
           <p className="border-t border-hairline pt-4 text-center text-sm text-muted-foreground">
             No account yet?{" "}
-            <Link href="/sign-up" className="text-primary underline">
+            <Link href="/sign-up" className="text-link">
               Sign up
             </Link>
           </p>

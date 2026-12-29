@@ -3,12 +3,16 @@
 import type { CalendarStatus } from "../dividend-calendar-grid";
 
 const ITEMS: { status: CalendarStatus; label: string; dot: string }[] = [
-  { status: "paid", label: "Paid", dot: "border border-certainty-paid-border bg-certainty-paid" },
-  { status: "announced", label: "Confirmed", dot: "border border-certainty-confirmed-border" },
+  { status: "paid", label: "Paid", dot: "border border-certainty-paid bg-certainty-paid" },
+  {
+    status: "announced",
+    label: "Declared",
+    dot: "border border-certainty-confirmed bg-certainty-confirmed",
+  },
   {
     status: "projected",
     label: "Estimated",
-    dot: "border border-dashed border-certainty-estimated-border",
+    dot: "border border-certainty-estimated-line bg-certainty-estimated",
   },
 ];
 
@@ -17,7 +21,7 @@ export interface DividendStatusFilterProps {
   onToggle: (status: CalendarStatus) => void;
 }
 
-/** Clickable Paid/Confirmed/Estimated chips — replaces the static legend. One
+/** Clickable Paid/Declared/Estimated chips — replaces the static legend. One
  *  hue, three ink weights (filled / outlined / dashed), matching the grid. */
 export function DividendStatusFilter({ active, onToggle }: DividendStatusFilterProps) {
   return (

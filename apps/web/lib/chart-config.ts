@@ -270,7 +270,7 @@ export function attachHoverTooltip(
   const showValue = opts.showValue ?? true;
   const tip = document.createElement("div");
   tip.className =
-    "pointer-events-none absolute z-10 hidden rounded-control border border-hairline bg-popover px-2.5 py-1.5 text-popover-foreground font-mono text-xs shadow-md";
+    "pointer-events-none absolute z-10 hidden rounded-control border border-hairline bg-popover px-2.5 py-1.5 text-popover-foreground tabular-nums text-xs shadow-md";
   container.appendChild(tip);
 
   const place = (x0: number, y0: number) => {

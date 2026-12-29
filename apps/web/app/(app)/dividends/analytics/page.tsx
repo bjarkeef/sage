@@ -5,8 +5,7 @@ import * as React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
-import { PageShell, buttonVariants, ChartSkeleton, EmptyState } from "@sage/ui";
-import { AppPageHeader } from "../../../../components/app-page-header";
+import { PageHeader, PageShell, buttonVariants, ChartSkeleton, EmptyState } from "@sage/ui";
 import { getPortfolio } from "../../../../lib/api";
 import { qk } from "../../../../lib/query/keys";
 import { computePortfolioYields, computeGrossForwardYield } from "../../../../lib/portfolio-yields";
@@ -188,7 +187,7 @@ export default function DividendAnalyticsPage() {
   if (portfolio && portfolio.positions.length === 0 && upcoming.length === 0 && payers === 0) {
     return (
       <PageShell>
-        <AppPageHeader title="Dividend analytics" description={null} />
+        <PageHeader title="Income" description={null} />
         <EmptyState
           message="No income to analyse yet. Once you hold something that pays, this page shows the yield, what it makes a month, and which holdings the income leans on."
           action={
@@ -203,14 +202,9 @@ export default function DividendAnalyticsPage() {
 
   return (
     <PageShell>
-      <AppPageHeader
-        title="Dividend analytics"
+      <PageHeader
+        title="Income"
         description={incomeLoading ? null : <TaxBasisNote rate={income?.dividendTaxRate ?? null} />}
-        actions={
-          <Link href="/dividends" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            ← Dividends
-          </Link>
-        }
       />
 
       {income?.fxIncomplete && <FxUnavailableCallout className="mb-4" />}

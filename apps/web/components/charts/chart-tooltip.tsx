@@ -51,7 +51,7 @@ export function ChartTooltip({
 
   return (
     <div className="min-w-[8rem] rounded-control border border-hairline bg-popover px-2.5 py-1.5 text-popover-foreground shadow-md">
-      <div className="mb-1 label-caps text-muted-foreground">
+      <div className="mb-1 label-quiet text-muted-foreground">
         {labelFormatter ? labelFormatter(label, rows) : label}
       </div>
       <div className="flex flex-col gap-1">
@@ -64,7 +64,7 @@ export function ChartTooltip({
             {!hideName && entry.name != null && (
               <span className="text-muted-foreground">{entry.name}</span>
             )}
-            <span className="ml-auto font-mono tabular-nums text-foreground">
+            <span className="ml-auto tabular-nums text-foreground">
               {valueFormatter ? valueFormatter(entry.value, entry) : String(entry.value ?? "")}
             </span>
           </div>

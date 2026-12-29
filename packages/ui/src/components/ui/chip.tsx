@@ -1,13 +1,8 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 
-/** `primary` is emphasis by WEIGHT, not by hue: a brighter wash and full-strength
- *  text against `neutral`'s muted pair. It used to be `bg-primary/10
- *  text-primary`, which put the brand accent on status badges — "In portfolio",
- *  "Corrected" — and chrome is the one place DESIGN.md §1 says the accent may
- *  never go. Every call site's intent (this one matters more than that one)
- *  survives the change; only the colour does not. gain/loss/income stay hued
- *  because those three carry a meaning colour is the fastest way to read. */
+/** `primary` is emphasis by weight, not hue. Only gain, loss and income carry a
+ *  colour, because those are the ones a colour says something about. */
 const toneClass = {
   neutral: "bg-surface-active text-muted-foreground",
   primary: "bg-foreground/10 text-foreground",
@@ -26,7 +21,7 @@ export function Chip({ tone = "neutral", variant = "wash", className, ...props }
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-badge px-1.5 py-0.5 label-caps",
+        "inline-flex items-center rounded-badge px-2 py-0.5 text-xs font-medium",
         variant === "outline" ? "border border-hairline text-muted-foreground" : toneClass[tone],
         className,
       )}

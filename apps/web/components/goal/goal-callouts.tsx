@@ -23,7 +23,7 @@ function ParamChips({ s, currency }: { s: GoalScenarioDTO; currency: string }) {
           : "border border-hairline text-muted-foreground"
       }`}
     >
-      {label}: <span className="font-mono tabular-nums">{value}</span>
+      {label}: <span className="tabular-nums">{value}</span>
     </span>
   );
   return (
@@ -52,7 +52,7 @@ export function GoalCallouts({ result }: { result: GoalResultDTO }) {
     <div className="flex flex-col gap-3">
       {result.achievedInYears == null ? (
         <div className="rounded-card bg-loss/10 p-4 text-sm">
-          <span className="label-caps text-loss">Risk</span>
+          <span className="label-quiet text-loss">Risk</span>
           <p className="mt-1">
             This goal isn&apos;t reachable within 50 years with the current parameters.
           </p>
@@ -60,7 +60,7 @@ export function GoalCallouts({ result }: { result: GoalResultDTO }) {
         </div>
       ) : late != null ? (
         <div className="rounded-card bg-loss/10 p-4 text-sm">
-          <span className="label-caps text-loss">Risk</span>
+          <span className="label-quiet text-loss">Risk</span>
           <p className="mt-1">
             Your goal can be achieved in {result.achievedInYears} years (by {result.achievedYear}
             ). It&apos;s {late} {late === 1 ? "year" : "years"} later than your target.
@@ -69,7 +69,7 @@ export function GoalCallouts({ result }: { result: GoalResultDTO }) {
         </div>
       ) : (
         <div className="rounded-card bg-gain/10 p-4 text-sm">
-          <span className="label-caps text-gain">On track</span>
+          <span className="label-quiet text-gain">On track</span>
           <p className="mt-1">
             Your goal is achievable in {result.achievedInYears} years (by {result.achievedYear}) —
             within your target of {result.targetYear}.
@@ -80,7 +80,7 @@ export function GoalCallouts({ result }: { result: GoalResultDTO }) {
 
       {alternative && (
         <div className="rounded-card bg-surface-card p-4 text-sm">
-          <span className="label-caps">Insight</span>
+          <span className="label-quiet">Insight</span>
           <p className="mt-1">
             Your goal can be achieved{" "}
             {alternative.achievedInYears != null

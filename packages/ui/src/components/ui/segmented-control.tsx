@@ -35,10 +35,7 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   return (
     <div
-      className={cn(
-        "inline-flex items-center gap-0.5 rounded-full bg-surface-hover p-0.5",
-        className,
-      )}
+      className={cn("inline-flex items-center gap-0.5 rounded-full bg-muted p-1", className)}
       role="radiogroup"
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
@@ -60,12 +57,12 @@ export function SegmentedControl({
               // as Button, so the two agree wherever they sit in a row.
               // nowrap: a multi-word label ("Year to date") never breaks in two;
               // a caller short of room scrolls the control instead.
-              "whitespace-nowrap rounded-full font-mono font-medium transition-all",
+              "whitespace-nowrap rounded-full font-medium transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              size === "sm" ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-[13px]",
+              size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-xs",
               "disabled:cursor-not-allowed disabled:opacity-60",
               active
-                ? "bg-card text-foreground shadow-sm"
+                ? "bg-surface-selected font-semibold text-foreground"
                 : "text-muted-foreground enabled:hover:text-foreground",
             )}
           >

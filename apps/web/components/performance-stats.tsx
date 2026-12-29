@@ -14,7 +14,7 @@ export function formatRate(value: number | null, opts?: { sign?: boolean }): str
 export function PerformanceEmptyState() {
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
-      <span className="label-caps inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-muted-foreground">
+      <span className="label-quiet inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-muted-foreground">
         Not enough history
       </span>
       <p className="max-w-md text-sm text-muted-foreground">

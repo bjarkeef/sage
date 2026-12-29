@@ -68,7 +68,7 @@ describe("HoldingsList", () => {
     // Faint-caps column headers over the data columns ("Value"/"Return" also
     // exist as sort chips, hence getAllByText).
     for (const h of ["Holding", "Value", "Return", "Weight"]) {
-      const caps = screen.getAllByText(h).filter((el) => el.className.includes("label-caps"));
+      const caps = screen.getAllByText(h).filter((el) => el.className.includes("label-quiet"));
       expect(caps).toHaveLength(1);
     }
   });

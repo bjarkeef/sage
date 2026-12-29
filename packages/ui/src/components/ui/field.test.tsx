@@ -15,7 +15,7 @@ describe("Field", () => {
   });
 
   it("labels forms in sans, not the caps-mono eyebrow token", () => {
-    // DESIGN.md: label-caps is for eyebrows over figures. Six stacked in one
+    // DESIGN.md: label-quiet is for eyebrows over figures. Six stacked in one
     // dialog shout, and break the one-caps-per-region contract.
     render(
       <Field label="Price" htmlFor="price">
@@ -23,7 +23,7 @@ describe("Field", () => {
       </Field>,
     );
     const label = screen.getByText("Price");
-    expect(label.className).not.toContain("label-caps");
+    expect(label.className).not.toContain("label-quiet");
     expect(label.className).toContain("font-medium");
   });
 

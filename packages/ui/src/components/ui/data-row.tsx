@@ -33,7 +33,7 @@ export function RowHeader({ cells, align, className, ...props }: RowHeaderProps)
           key={i}
           role="columnheader"
           className={cn(
-            "label-caps text-muted-foreground",
+            "label-quiet text-muted-foreground",
             (align?.[i] ?? (i > 0 ? "right" : "left")) === "right" && "text-right",
           )}
         >
@@ -50,7 +50,7 @@ export function DataRow({ className, ...props }: React.HTMLAttributes<HTMLDivEle
       role="row"
       className={cn(
         rowTracks,
-        "min-h-11 rounded-control px-3 transition-colors hover:bg-surface-hover",
+        "min-h-13 rounded-control px-3 transition-colors hover:bg-surface-hover",
         className,
       )}
       {...props}
@@ -84,7 +84,7 @@ export function RowCell({
       <div
         className={cn(
           "truncate",
-          variant === "figure" ? "font-mono text-data tabular-nums" : "text-sm font-medium",
+          variant === "figure" ? "text-data tabular-nums" : "text-sm font-medium",
         )}
       >
         {primary}

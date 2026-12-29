@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Card, Field, SegmentedControl, Input, Switch, Button } from "@sage/ui";
+import { Card, Field, SegmentedControl, Input, Switch, Button, cn, fieldClass } from "@sage/ui";
 import type { GoalDTO, GoalDefaultsDTO, PutGoalInput } from "../../lib/types";
 import { parseDecimalInput } from "../../lib/decimal-input";
 
@@ -138,7 +138,7 @@ export function GoalForm({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
-          <span className="font-mono text-xs text-muted-foreground">{defaults.currency}</span>
+          <span className="tabular-nums text-xs text-muted-foreground">{defaults.currency}</span>
         </div>
       </Field>
 
@@ -148,7 +148,7 @@ export function GoalForm({
             id="goal-year"
             value={targetYear}
             onChange={(e) => setTargetYear(Number(e.target.value))}
-            className="h-9 w-full appearance-none rounded-control border border-border bg-transparent px-3 pr-8 text-sm"
+            className={cn(fieldClass, "appearance-none pr-10")}
           >
             {Array.from({ length: 50 }, (_, i) => currentYear + 1 + i).map((y) => (
               <option key={y} value={y}>
@@ -158,7 +158,7 @@ export function GoalForm({
           </select>
           <svg
             aria-hidden
-            className="pointer-events-none absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute right-4 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -274,7 +274,7 @@ export function GoalForm({
               id="goal-increase"
               value={increase}
               onChange={(e) => setIncrease(e.target.value as typeof increase)}
-              className="h-9 flex-1 rounded-control border border-border bg-transparent px-3 text-sm"
+              className={cn(fieldClass, "flex-1")}
             >
               {INCREASE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>

@@ -11,7 +11,7 @@ export function DemoBanner() {
     <Callout>
       You&rsquo;re in the Sage demo. The portfolio belongs to an investor we made up, and the demo
       is read-only, so nothing you change is saved.{" "}
-      <a href="https://github.com/bjarkeef/sage" className="text-primary underline">
+      <a href="https://github.com/bjarkeef/sage" className="text-link">
         Run your own Sage
       </a>
     </Callout>

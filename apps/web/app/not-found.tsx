@@ -6,8 +6,8 @@ export default function NotFound() {
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="fade-up flex flex-col items-center text-center">
         <SageMark size={28} className="text-muted-foreground" />
-        <span className="mt-6 label-caps text-muted-foreground">404</span>
-        <h1 className="mt-2 font-display text-title font-semibold tracking-[-0.03em]">
+        <span className="mt-6 label-quiet text-muted-foreground">404</span>
+        <h1 className="mt-2 font-display text-title font-normal tracking-[-0.015em]">
           This page doesn&apos;t exist
         </h1>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">

@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { Card, CardTitle, toneForValue } from "@sage/ui";
-import { CERTAINTY_FILL } from "../../../../components/charts/certainty-bars";
+import {
+  CERTAINTY_FILL,
+  CERTAINTY_LABEL,
+  CERTAINTY_STYLE,
+  CertaintySwatch,
+} from "../../../../components/charts/certainty-bars";
 import { cutNotes, perShareByYear, type YearBar } from "../../../../lib/asset-page/income-by-year";
 import { checkTrailingSum } from "../../../../lib/asset-page/reliability";
 import { formatPerShare, signedPct } from "../../../../lib/asset-page/labels";
@@ -11,6 +16,8 @@ function YearColumn({ bar, max, currency }: { bar: YearBar; max: number; currenc
   const h = (v: number) => `${max > 0 ? (v / max) * 100 : 0}%`;
   const total = formatPerShare({ amount: bar.total.toFixed(4), currency });
   const label = `${bar.year}: ${total} per share${bar.kind === "forecast" ? ", forecast" : ""}${bar.cutPct != null ? `, cut ${Math.round(-bar.cutPct)}%` : ""}`;
+  // Only the top of the stack is rounded; the foot stands flat on the baseline.
+  const top = bar.estimated > 0 ? "estimated" : bar.confirmed > 0 ? "confirmed" : "paid";
   return (
     <div
       role="listitem"
@@ -18,12 +25,13 @@ function YearColumn({ bar, max, currency }: { bar: YearBar; max: number; currenc
       title={label}
       className="flex h-full min-w-0 flex-1 flex-col items-center gap-1"
     >
-      <span className="hidden font-mono text-xs tabular-nums text-muted-foreground sm:block">
+      <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">
         {bar.total > 0 ? total : " "}
       </span>
-      <div className="flex w-full max-w-10 flex-1 flex-col-reverse overflow-hidden rounded-badge">
+      <div className="flex w-full max-w-10 flex-1 flex-col-reverse">
         <div
           data-segment="paid"
+          className={top === "paid" ? "rounded-t-badge" : undefined}
           data-fill={bar.cutPct != null ? "loss" : "paid"}
           style={{
             height: h(bar.paid),
@@ -32,13 +40,15 @@ function YearColumn({ bar, max, currency }: { bar: YearBar; max: number; currenc
         />
         <div
           data-segment="confirmed"
+          className={top === "confirmed" ? "rounded-t-badge" : undefined}
           data-fill="confirmed"
-          style={{ height: h(bar.confirmed), background: CERTAINTY_FILL.confirmed }}
+          style={{ height: h(bar.confirmed), ...CERTAINTY_STYLE.confirmed }}
         />
         <div
           data-segment="estimated"
+          className={top === "estimated" ? "rounded-t-badge" : undefined}
           data-fill="estimated"
-          style={{ height: h(bar.estimated), background: CERTAINTY_FILL.estimated }}
+          style={{ height: h(bar.estimated), ...CERTAINTY_STYLE.estimated }}
         />
       </div>
       <span className="flex flex-col items-center whitespace-nowrap text-xs text-muted-foreground">
@@ -115,12 +125,8 @@ export function IncomeByYear({
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         {(["paid", "confirmed", "estimated"] as const).map((k) => (
           <span key={k} className="inline-flex items-center gap-1.5">
-            <i
-              aria-hidden
-              className="h-2.5 w-2.5 rounded-badge"
-              style={{ background: CERTAINTY_FILL[k] }}
-            />
-            {k[0]!.toUpperCase() + k.slice(1)}
+            <CertaintySwatch cert={k} />
+            {CERTAINTY_LABEL[k]}
           </span>
         ))}
         {notes.length > 0 && (
